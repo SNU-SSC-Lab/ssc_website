@@ -16,7 +16,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
 
   return <header className="site-header">
     <div className="container site-header__inner">
-      <Link className="brand" href={`/${locale}`} aria-label="SNU SemiCon home"><Image src="/images/brand/logo-letter-alpha.png" alt="SNU SemiCon" width={184} height={60} /></Link>
+      <Link className="brand" href={`/${locale}`} aria-label="SNU SemiCon home"><Image className="brand-original" src="/images/brand/snu-semicon-wordmark.png" alt="SNU SemiCon" width={1983} height={793} unoptimized /></Link>
       <button className="menu-button" type="button" aria-expanded={open} aria-controls="main-nav" aria-label={open ? (locale === "ko" ? "메뉴 닫기" : "Close menu") : (locale === "ko" ? "메뉴 열기" : "Open menu")} onClick={() => setOpen(!open)}><span /><span /><span /></button>
       <div className={`site-header__menu ${open ? "is-open" : ""}`} id="main-nav">
         <nav aria-label="Primary navigation">

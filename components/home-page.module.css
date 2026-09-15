@@ -1,10 +1,12 @@
 :global(.hero-v2__otter) {
   position: absolute;
   z-index: 2;
-  right: clamp(-130px, -3vw, -30px);
-  bottom: -4px;
-  width: min(58vw, 890px);
-  height: min(58vw, 590px);
+  right: max(24px, calc((100vw - var(--max)) / 2));
+  bottom: 130px;
+  width: min(36vw, 560px);
+  aspect-ratio: 3 / 2;
+  background: #fff;
+  border: 1px solid var(--line);
   pointer-events: none;
   filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.28));
   animation: otter-float 7s ease-in-out infinite;
@@ -16,10 +18,11 @@
 }
 
 :global(.hero-v2__content),
-:global(.hero-v2__circuit),
 :global(.scroll-cue) {
   z-index: 3;
 }
+
+:global(.hero-v2__circuit) { z-index: 1; }
 
 :global(.hero-v2__content) {
   position: relative;
@@ -63,16 +66,14 @@
 
   :global(.hero-v2__content) {
     padding-top: 82px;
-    padding-bottom: 292px;
+    padding-bottom: calc(min(100vw - 48px, 420px) * 2 / 3 + 100px);
   }
 
   :global(.hero-v2__otter) {
     display: block;
-    right: -78px;
-    bottom: -30px;
-    width: min(92vw, 490px);
-    height: min(92vw, 490px);
-    opacity: .62;
+    right: 24px;
+    bottom: 66px;
+    width: min(calc(100% - 48px), 420px);
     filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .22));
     animation: none;
   }
@@ -85,6 +86,10 @@
 
   :global(.hero-v2__metrics) { position: relative; z-index: 4; }
   :global(.scroll-cue) { bottom: 17px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.hero-v2__otter) { animation: none; }
 }
 
 :global(.topbar a:focus-visible),

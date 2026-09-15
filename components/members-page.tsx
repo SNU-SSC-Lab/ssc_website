@@ -6,7 +6,7 @@ import { memberGroups, type Locale } from "@/lib/site-data";
 export function MembersPage({ locale }: { locale: Locale }) {
   const totalMembers = memberGroups.reduce((total, group) => total + filterCompleteMemberEntries(group.members).length, 0);
   const copy = locale === "ko"
-    ? { eyebrow: "People of SSC", title: "함께 배우고, 만들고,\n연결하는 사람들", lead: "서로 다른 전공과 시선이 만나 SSC의 다음 회로를 만듭니다.", count: "Directory", roster: "Member Roster", past: "SSC의 시작을 함께해 준 소중한 구성원들" }
+    ? { eyebrow: "People of SSC", title: "서로 다른 전공,\n하나의 Engineering Standard", lead: "각자의 관점과 전문성을 연결해 더 좋은 질문과 더 단단한 technical output을 함께 만듭니다.", count: "Directory", roster: "Member Roster", past: "SSC의 시작을 함께해 준 소중한 구성원들" }
     : { eyebrow: "People of SSC", title: "The people who learn,\nbuild, and connect together.", lead: "Different disciplines and perspectives come together to shape SSC's next circuit.", count: "Directory", roster: "Member Roster", past: "The people who helped shape SSC's beginning." };
 
   return <><SiteHeader locale={locale} path="/members" /><main className="members-page">

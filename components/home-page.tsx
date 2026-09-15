@@ -149,7 +149,7 @@ export function HomePage({ locale }: { locale: Locale }) {
       <header className="topbar">
         <div className="container topbar__inner">
           <Link className="wordmark" href={`/${locale}`} aria-label={ui.home}>
-            <Image src="/images/brand/logo-letter-alpha.png" alt="SNU SemiCon" width={240} height={100} />
+            <Image className="brand-original" src="/images/brand/snu-semicon-wordmark.png" alt="SNU SemiCon" width={1983} height={793} unoptimized />
           </Link>
           <nav id="primary-navigation" className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label={ui.primaryNavigation}>
             {nav.map(([id, label]) => id === "members" ? (
@@ -186,17 +186,16 @@ export function HomePage({ locale }: { locale: Locale }) {
           <div className="hero-v2__orb hero-v2__orb--two" />
           <div className="hero-v2__otter" aria-hidden="true">
             <Image
-              src="/images/brand/otter-hero-alpha.png"
+              src="/images/brand/ssc-mascot.png"
               alt=""
               fill
               preload
-              quality={90}
-              sizes="(max-width: 530px) 92vw, (max-width: 800px) 490px, (max-width: 1535px) 58vw, 890px"
+              unoptimized
               style={{ objectFit: "contain" }}
             />
           </div>
           <div className="container hero-v2__content">
-            <p className="kicker">SNU SEMICON · EST. 2025</p>
+            <p className="kicker">{locale === "ko" ? "Research · Engineering · Evidence" : "SNU SEMICON · EST. 2025"}</p>
             <h1 id="hero-title">{copy.hero.title}</h1>
             <p className="hero-v2__lede">{copy.hero.lede}</p>
             <div className="hero-v2__actions">
@@ -215,7 +214,7 @@ export function HomePage({ locale }: { locale: Locale }) {
           <div className="container section-intro" data-reveal>
             <div><p className="kicker">01 / ABOUT SSC</p><h2>{copy.about.title}</h2></div>
             <div className="section-intro__copy">
-              <p>{copy.about.description}</p>
+              <p style={{ whiteSpace: "pre-line" }}>{copy.about.description}</p>
               <Link className="about-v2__link" href={`/${locale}/about`}>{copy.hero.secondary} <span>→</span></Link>
             </div>
           </div>
@@ -270,7 +269,7 @@ export function HomePage({ locale }: { locale: Locale }) {
 
         <section id="gallery" className="section-v2 gallery-v2">
           <div className="container gallery-heading" data-reveal>
-            <div><p className="kicker">03 / MOMENTS</p><h2>{copy.gallerySection.title}</h2></div>
+            <div><p className="kicker">{locale === "ko" ? "03 / PROJECTS & TECHNICAL ACTIVITIES" : "03 / MOMENTS"}</p><h2>{copy.gallerySection.title}</h2></div>
             <p>{copy.gallerySection.description}</p>
           </div>
           <div className="container mosaic">
@@ -361,7 +360,7 @@ export function HomePage({ locale }: { locale: Locale }) {
 
       <footer className="footer-v2">
         <div className="container footer-v2__inner">
-          <Image src="/images/brand/logo-letter-alpha.png" alt="SNU SemiCon" width={220} height={92} />
+          <Image className="brand-original" src="/images/brand/snu-semicon-wordmark.png" alt="SNU SemiCon" width={1983} height={793} unoptimized />
           <p>Seoul National University<br />Semiconductor Club</p>
           <span>© {new Date().getFullYear()} SNU SemiCon</span>
         </div>
