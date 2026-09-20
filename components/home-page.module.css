@@ -93,10 +93,18 @@
   outline-offset: 3px;
 }
 
-:global(.main-nav a[aria-current="page"]) {
-  color: var(--blue);
-  background: var(--surface);
-  box-shadow: inset 0 -2px var(--blue);
+:global(.site-footer__inner > div > img),
+:global([data-theme="dark"] .wordmark img) {
+  filter: brightness(0) invert(1);
+  opacity: .94;
+}
+
+:global(.main-nav a[aria-current="page"]),
+:global(.main-nav a[aria-current="page"]:hover) {
+  color: var(--paper);
+  background: var(--blue);
+  border-color: var(--blue);
+  box-shadow: none;
 }
 
 :global(.section-page) {
