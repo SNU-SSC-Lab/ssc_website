@@ -30,16 +30,6 @@ export function AboutPage({ locale }: { locale: Locale }) {
           <p>{copy.missionBody}</p>
         </div>
       </section>
-      <section className="detail-section" aria-labelledby="about-faq-title">
-        <div className="container">
-          <header className="detail-section__header"><p className="eyebrow">03 / FAQ</p><h2 id="about-faq-title">{copy.faq}</h2></header>
-          <div className="detail-faq">
-            {home.faq.map((item, index) => <article key={item.question}>
-              <span>{String(index + 1).padStart(2, "0")}</span><div><h3>{item.question}</h3><p>{item.answer}</p></div>
-            </article>)}
-          </div>
-        </div>
-      </section>
       <RecruitmentCta locale={locale} />
     </main>
     <SiteFooter locale={locale} />

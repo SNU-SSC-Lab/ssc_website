@@ -48,37 +48,74 @@ async function stopServer(child) {
   if (child.exitCode === null) child.kill("SIGKILL");
 }
 
-test("localized documents expose matching html, metadata, and home behavior", { timeout: 35_000 }, async (t) => {
-  const port = await reservePort();
+test("localized pages keep each section on its own route with working navigation", { timeout: 120_000 }, async (t) => {
+  const existingServer = process.env.SSC_TEST_BASE_URL;
+  const port = existingServer ? null : await reservePort();
+  const baseUrl = existingServer ?? `http://127.0.0.1:${port}`;
   const output = [];
-  const child = spawn(
+  const child = existingServer ? null : spawn(
     process.execPath,
     ["node_modules/next/dist/bin/next", "dev", "--hostname", "127.0.0.1", "--port", String(port)],
     { cwd: projectRoot, stdio: ["ignore", "pipe", "pipe"] },
   );
-  child.stdout.on("data", (chunk) => output.push(chunk.toString()));
-  child.stderr.on("data", (chunk) => output.push(chunk.toString()));
-  t.after(() => stopServer(child));
+  if (child) {
+    child.stdout.on("data", (chunk) => output.push(chunk.toString()));
+    child.stderr.on("data", (chunk) => output.push(chunk.toString()));
+    t.after(() => stopServer(child));
+  }
 
-  const response = await waitForDocument(`http://127.0.0.1:${port}/en/programs/study`, child, output);
+  const response = child
+    ? await waitForDocument(`${baseUrl}/en/programs/study`, child, output)
+    : await fetch(`${baseUrl}/en/programs/study`);
   const html = await response.text();
 
   assert.match(html, /<html[^>]*\blang="en"/i);
   assert.match(html, /<meta[^>]*\bproperty="og:locale"[^>]*\bcontent="en_US"[^>]*>/i);
 
-  const englishHomeResponse = await fetch(`http://127.0.0.1:${port}/en`);
+  const englishHomeResponse = await fetch(`${baseUrl}/en`);
   assert.equal(englishHomeResponse.status, 200);
   const englishHome = await englishHomeResponse.text();
   assert.match(englishHome, /<meta name="description" content="SNU SemiCon is a Seoul National University community that learns, builds, and connects through semiconductor technology\."/i);
   assert.match(englishHome, /aria-label="Switch to dark mode"/i);
   assert.match(englishHome, /aria-label="Open menu"/i);
-  assert.match(englishHome, /aria-label="Program filters"/i);
-  assert.match(englishHome, /aria-label="View details for Jeju Technical Workshop"/i);
-  assert.match(englishHome, /aria-label="Search news"/i);
-  assert.match(englishHome, /href="\/en\/programs\/study"/i);
-  assert.match(englishHome, /Circuit Design and Process &amp; Device run in parallel Friday 16:00–18:00 and Saturday 11:00–13:00\./i);
+  assert.match(englishHome, /id="hero-title"/);
+  assert.doesNotMatch(englishHome, /<section[^>]*id="(?:about|programs|gallery|news|contact|faq)"/);
+  assert.doesNotMatch(englishHome, /href="#(?:about|programs)"/);
 
-  const koreanHomeResponse = await fetch(`http://127.0.0.1:${port}/ko`);
+  for (const locale of ["en", "ko"]) {
+    for (const section of ["about", "programs", "gallery", "news", "members", "contact"]) {
+      const page = await fetch(`${baseUrl}/${locale}/${section}`);
+      assert.equal(page.status, 200, `${locale}/${section} is reachable directly`);
+      const document = await page.text();
+      const main = document.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
+      assert.ok(main, `${locale}/${section} has page content`);
+      assert.equal((main.match(/<h1\b/g) ?? []).length, 1, `${locale}/${section} has one page title`);
+      assert.doesNotMatch(main, /id="hero-title"/);
+      const header = document.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+      assert.ok(header);
+      assert.match(header, new RegExp(`<a(?=[^>]*href="/${locale}/${section}")(?=[^>]*aria-current="page")[^>]*>`));
+      assert.match(header, new RegExp(`href="/${locale === "en" ? "ko" : "en"}/${section}"`));
+      for (const target of ["about", "programs", "gallery", "news", "members", "contact"]) {
+        assert.match(header, new RegExp(`href="/${locale}/${target}"`));
+        if (["programs", "gallery", "news", "contact"].includes(target) && target !== section) {
+          assert.doesNotMatch(main, new RegExp(`<section[^>]*id="${target}"`));
+        }
+      }
+      if (section === "contact") assert.match(main, /id="faq"/);
+      else assert.doesNotMatch(main, /id="(?:faq|about-faq-title)"/);
+      if (locale === "en" && section === "programs") {
+        assert.match(main, /aria-label="Program filters"/);
+        assert.match(main, /href="\/en\/programs\/study"/);
+      }
+      if (locale === "en" && section === "gallery") assert.match(main, /aria-label="View details for Jeju Technical Workshop"/);
+      if (locale === "en" && section === "news") {
+        assert.match(main, /aria-label="Search news"/);
+        assert.match(main, /Circuit Design and Process &amp; Device run in parallel Friday 16:00–18:00 and Saturday 11:00–13:00\./);
+      }
+    }
+  }
+
+  const koreanHomeResponse = await fetch(`${baseUrl}/ko`);
   assert.equal(koreanHomeResponse.status, 200);
   const koreanHome = await koreanHomeResponse.text();
   assert.match(koreanHome, /<html[^>]*\blang="ko"/i);

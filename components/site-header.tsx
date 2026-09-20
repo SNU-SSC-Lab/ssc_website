@@ -2,27 +2,87 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import type { Locale } from "@/lib/site-data";
-import { landing } from "@/lib/landing-data";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { landing, type Locale } from "@/lib/landing-data";
+import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
+import { closeOnEscape, nextMenuOpenState } from "@/lib/mobile-nav-state.mjs";
+import { resolveTheme } from "@/lib/theme-preference.mjs";
+import "./home-page.module.css";
+
+type Theme = "dark" | "light";
+
+const themeMediaQuery = "(prefers-color-scheme: dark)";
+
+function subscribeToThemePreference(onStoreChange: () => void) {
+  const media = window.matchMedia(themeMediaQuery);
+  const handleMediaChange = () => onStoreChange();
+  const handleStorageChange = (event: StorageEvent) => {
+    if (event.key === null || event.key === "ssc-theme") onStoreChange();
+  };
+
+  media.addEventListener("change", handleMediaChange);
+  window.addEventListener("storage", handleStorageChange);
+
+  return () => {
+    media.removeEventListener("change", handleMediaChange);
+    window.removeEventListener("storage", handleStorageChange);
+  };
+}
+
+function getThemePreferenceSnapshot(): Theme {
+  return resolveTheme(
+    window.localStorage.getItem("ssc-theme"),
+    window.matchMedia(themeMediaQuery).matches,
+  );
+}
+
+function getServerThemePreferenceSnapshot() {
+  return null;
+}
+
 
 export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: string }) {
-  const [open, setOpen] = useState(false);
-  const c = landing[locale];
+  const copy = landing[locale];
+  const ui = getHomeUiCopy(locale);
   const other = locale === "ko" ? "en" : "ko";
   const safePath = path.startsWith("/") && !path.startsWith("//") ? path : "";
-  const otherHref = `/${other}${safePath}`;
-  const nav = [["about", c.nav.about], ["programs", c.nav.programs], ["gallery", c.nav.gallery], ["news", c.nav.news], ["members", locale === "ko" ? "멤버" : "Members"], ["contact", c.nav.contact]] as const;
-
-  return <header className="site-header">
-    <div className="container site-header__inner">
-      <Link className="brand" href={`/${locale}`} aria-label="SNU SemiCon home"><Image src="/images/brand/logo-letter-alpha.png" alt="SNU SemiCon" width={184} height={60} /></Link>
-      <button className="menu-button" type="button" aria-expanded={open} aria-controls="main-nav" aria-label={open ? (locale === "ko" ? "메뉴 닫기" : "Close menu") : (locale === "ko" ? "메뉴 열기" : "Open menu")} onClick={() => setOpen(!open)}><span /><span /><span /></button>
-      <div className={`site-header__menu ${open ? "is-open" : ""}`} id="main-nav">
-        <nav aria-label="Primary navigation">
-          {nav.map(([id, label]) => <Link key={id} href={id === "members" ? `/${locale}/members` : `/${locale}#${id}`} onClick={() => setOpen(false)}>{label}</Link>)}
-        </nav>
-        <Link className="language-switch" href={otherHref} aria-label={`Switch to ${other === "ko" ? "Korean" : "English"}`} onClick={() => { window.localStorage.setItem("ssc-language", other); setOpen(false); }}>{other.toUpperCase()}</Link>
+  const [menuOpen, setMenuOpen] = useState(false);
+  const storedTheme = useSyncExternalStore(subscribeToThemePreference, getThemePreferenceSnapshot, getServerThemePreferenceSnapshot);
+  const [selectedTheme, setSelectedTheme] = useState<Theme | null>(null);
+  const theme = selectedTheme ?? storedTheme;
+  const dark = theme === "dark";
+  useEffect(() => {
+    if (theme === null) return;
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem("ssc-theme", theme);
+  }, [theme]);
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => setMenuOpen((open) => closeOnEscape(open, event.key));
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
+  useEffect(() => {
+    document.body.classList.toggle("mobile-menu-open", menuOpen);
+    return () => document.body.classList.remove("mobile-menu-open");
+  }, [menuOpen]);
+  const nav = [
+    ["", locale === "ko" ? "홈" : "Home"],
+    ["/about", copy.nav.about], ["/programs", copy.nav.programs],
+    ["/gallery", copy.nav.gallery], ["/news", copy.nav.news],
+    ["/members", locale === "ko" ? "멤버" : "Members"], ["/contact", copy.nav.contact],
+  ];
+  return <header className="topbar">
+    <div className="container topbar__inner">
+      <Link className="wordmark" href={`/${locale}`} aria-label={ui.home}>
+        <Image src="/images/brand/logo-letter-alpha.png" alt="SNU SemiCon" width={240} height={100} />
+      </Link>
+      <nav id="primary-navigation" className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label={ui.primaryNavigation}>
+        {nav.map(([href, label]) => <Link key={href} href={`/${locale}${href}`} aria-current={safePath === href || (href !== "" && safePath.startsWith(`${href}/`)) ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</Link>)}
+      </nav>
+      <div className="topbar__actions">
+        <button className="icon-button" onClick={() => setSelectedTheme(dark ? "light" : "dark")} aria-label={dark ? ui.switchToLight : ui.switchToDark}>{dark ? "☼" : "◐"}</button>
+        <Link className="locale-button" href={`/${other}${safePath}`} onClick={() => { window.localStorage.setItem("ssc-language", other); setMenuOpen(false); }}>{other.toUpperCase()}</Link>
+        <button className="menu-toggle" onClick={() => setMenuOpen(nextMenuOpenState)} aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen ? ui.closeMenu : ui.openMenu}><i /><i /></button>
       </div>
     </div>
   </header>;
