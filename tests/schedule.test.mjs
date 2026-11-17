@@ -1,0 +1,92 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import {
+  formatRange, fromDay, kstToday, layoutLane, monthsCovering, toDay, toIcs, validateSchedule,
+} from "../lib/schedule.mjs";
+
+const data = (items, extra = {}) => ({
+  version: 1,
+  generated_at: "2026-11-17T00:00:00Z",
+  lanes: [{ id: "events", label: { ko: "모집·행사", en: "Events" } }],
+  items,
+  ...extra,
+});
+const item = (id, start, end = null, more = {}) => ({ id, lane: "events", title: { ko: `일정 ${id}` }, start, end, ...more });
+
+test("days are calendar days, independent of time zones", () => {
+  assert.equal(fromDay(toDay("2026-11-17")), "2026-11-17");
+  assert.equal(toDay("2026-03-01") - toDay("2026-02-28"), 1);
+  assert.throws(() => toDay("2026-02-30"));
+  // 2026-11-17 15:30 UTC is already 11/18 in Korea.
+  assert.equal(fromDay(kstToday(new Date("2026-11-17T15:30:00Z"))), "2026-11-18");
+});
+
+test("the shipped schedule file is valid", () => {
+  validateSchedule(JSON.parse(readFileSync(new URL("../data/schedule.json", import.meta.url), "utf8")));
+});
+
+test("validation rejects what the page cannot show", () => {
+  assert.throws(() => validateSchedule(data([item("a", "2026-09-10", "2026-09-01")])), /ends before/);
+  assert.throws(() => validateSchedule(data([item("a", "2026-09-10"), item("a", "2026-09-11")])), /repeated/);
+  assert.throws(() => validateSchedule(data([{ ...item("a", "2026-09-10"), lane: "x" }])), /unknown lane/);
+  assert.throws(() => validateSchedule(data([item("a", "2026-09-10", null, { url: "http://x" })])), /https/);
+  assert.throws(() => validateSchedule({ ...data([]), version: 2 }), /version/);
+});
+
+test("months cover every item from the first to the last month", () => {
+  const months = monthsCovering([item("a", "2026-09-22", "2027-01-30"), item("b", "2026-08-24")]);
+  assert.deepEqual(months.map((m) => m.key), ["2026-08", "2026-09", "2026-10", "2026-11", "2026-12", "2027-01"]);
+  assert.equal(fromDay(months[0].start), "2026-08-01");
+  assert.equal(fromDay(months.at(-1).end), "2027-01-31");
+});
+
+test("overlapping boxes in a lane sit side by side, others take the full width", () => {
+  const origin = toDay("2026-09-01");
+  const placed = layoutLane([
+    item("long", "2026-09-01", "2026-09-30"),
+    item("same-day", "2026-09-10"),
+    item("alone", "2026-10-20"),
+  ], origin, 6, 30);
+  const by = Object.fromEntries(placed.map((box) => [box.item.id, box]));
+  assert.equal(by.long.top, 0);
+  assert.equal(by.long.height, 180);
+  assert.deepEqual([by.long.col, by["same-day"].col, by.long.cols, by["same-day"].cols], [0, 1, 2, 2]); // a range keeps its place
+  assert.deepEqual([by.alone.col, by.alone.cols], [0, 1]);
+});
+
+test("one-day items next to each other stack full width instead of splitting the lane", () => {
+  const placed = layoutLane([item("a", "2026-09-10"), item("b", "2026-09-11")], toDay("2026-09-01"), 6, 30);
+  const [a, b] = placed;
+  assert.deepEqual([a.cols, b.cols], [1, 1]);
+  assert.equal(a.top, 54);
+  assert.equal(b.top, a.top + a.height + 2); // nudged under a, not over it
+  assert.equal(b.nudged, b.top - 60);
+});
+
+test("a short range is drawn on one line", () => {
+  const [exam] = layoutLane([item("exam", "2026-10-19", "2026-10-24")], toDay("2026-10-01"), 6, 30);
+  assert.deepEqual([exam.height, exam.short], [36, true]);
+  const [long] = layoutLane([item("long", "2026-10-01", "2026-10-30")], toDay("2026-10-01"), 6, 30);
+  assert.equal(long.short, false);
+});
+
+test("ranges read like the timeline labels", () => {
+  assert.equal(formatRange(item("a", "2026-09-22", "2027-01-30")), "9. 22. — 1. 30.");
+  assert.equal(formatRange(item("a", "2026-09-22")), "9. 22.");
+});
+
+test("the iCalendar feed has all-day and timed events, escaped and folded", () => {
+  const ics = toIcs(data([
+    item("r", "2026-09-01", "2026-09-18", { title: { ko: "신입 모집, 2기; 안내" } }),
+    item("s", "2026-11-20", null, { time: "19:00", location: { ko: "301동 118호" } }),
+    item("long", "2026-12-01", null, { title: { ko: "아주 긴 제목 ".repeat(12) } }),
+  ]));
+  assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
+  assert.match(ics, /DTSTART;VALUE=DATE:20260901\r\nDTEND;VALUE=DATE:20260919\r\n/); // end is exclusive
+  assert.match(ics, /SUMMARY:신입 모집\\, 2기\\; 안내/);
+  assert.match(ics, /DTSTART;TZID=Asia\/Seoul:20261120T190000/);
+  assert.match(ics, /LOCATION:301동 118호/);
+  for (const line of ics.split("\r\n")) assert.ok(new TextEncoder().encode(line).length <= 75, line);
+  assert.equal(ics.split("BEGIN:VEVENT").length - 1, 3);
+});

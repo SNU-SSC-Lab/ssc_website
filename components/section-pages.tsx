@@ -42,7 +42,7 @@ function useReveal() {
 }
 
 
-function SectionPage({ locale, path, children }: { locale: Locale; path: string; children: ReactNode }) {
+export function SectionPage({ locale, path, children }: { locale: Locale; path: string; children: ReactNode }) {
   useReveal();
   return <div className="site-shell">
     <SiteHeader locale={locale} path={path} />

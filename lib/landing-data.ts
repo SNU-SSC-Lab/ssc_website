@@ -12,7 +12,7 @@ type Notice = NoticeBase & (
 );
 
 type LandingCopy = {
-  nav: Record<"about" | "programs" | "gallery" | "news" | "contact", string>;
+  nav: Record<"about" | "programs" | "schedule" | "gallery" | "news" | "contact", string>;
   hero: { title: string; lede: string; primary: string; secondary: string };
   metrics: [string, string][];
   about: { title: string; description: string; values: { icon: string; title: string; description: string }[] };
@@ -27,7 +27,7 @@ const workshop = "/images/activities/jeju-technical-workshop.jpg";
 
 export const landing: Record<Locale, LandingCopy> = {
   ko: {
-    nav: { about: "소개", programs: "프로그램", gallery: "갤러리", news: "소식", contact: "연락처" },
+    nav: { about: "소개", programs: "프로그램", schedule: "일정", gallery: "갤러리", news: "소식", contact: "연락처" },
     hero: { title: "반도체의 내일을\n함께 설계합니다.", lede: "SNU SemiCon은 배우고, 만들고, 연결하며\n차세대 반도체 리더를 만드는 서울대학교 학생 커뮤니티입니다.", primary: "프로그램 살펴보기", secondary: "SSC 소개" },
     metrics: [["06", "CORE AREAS"], ["20+", "MEMBERS"], ["∞", "POSSIBILITIES"]],
     about: { title: "호기심을 회로로,\n아이디어를 현실로.", description: "SSC는 전공과 경험의 경계를 넘어 반도체를 깊이 있게 탐구하는 커뮤니티입니다. 함께 질문하고, 직접 구현하며, 산업의 미래와 연결됩니다.", values: [{ icon: "◌", title: "Learn", description: "기초 이론부터 최신 기술까지. 서로의 관점으로 더 깊게 이해합니다." }, { icon: "⌁", title: "Build", description: "아이디어를 설계와 검증으로 이어 실제 결과물로 완성합니다." }, { icon: "↗", title: "Connect", description: "연구실과 산업 현장을 만나 더 넓은 가능성을 발견합니다." }] },
@@ -40,7 +40,7 @@ export const landing: Record<Locale, LandingCopy> = {
     contact: { title: "다음 회로를\n함께 그려볼까요?", description: "새로운 질문, 협업 제안, SSC에 대한 모든 문의를 기다립니다.", button: "SSC에 연락하기" },
   },
   en: {
-    nav: { about: "About", programs: "Programs", gallery: "Gallery", news: "News", contact: "Contact" },
+    nav: { about: "About", programs: "Programs", schedule: "Schedule", gallery: "Gallery", news: "News", contact: "Contact" },
     hero: { title: "Designing the future\nof semiconductors, together.", lede: "SNU SemiCon is a student community at Seoul National University\nwhere curiosity becomes capability and ideas become silicon.", primary: "Explore programs", secondary: "About SSC" },
     metrics: [["06", "CORE AREAS"], ["20+", "MEMBERS"], ["∞", "POSSIBILITIES"]],
     about: { title: "From curiosity to circuits,\nfrom ideas to impact.", description: "SSC is a community for students who want to explore semiconductors beyond boundaries. We question together, build with intention, and connect with the future of industry.", values: [{ icon: "◌", title: "Learn", description: "Build a stronger foundation by studying the fundamentals and emerging technology together." }, { icon: "⌁", title: "Build", description: "Carry ideas through design, validation, and iteration into something real." }, { icon: "↗", title: "Connect", description: "Meet the labs and industries shaping what comes next." }] },

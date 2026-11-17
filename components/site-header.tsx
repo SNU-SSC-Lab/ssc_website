@@ -67,7 +67,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
   }, [menuOpen]);
   const nav = [
     ["", locale === "ko" ? "홈" : "Home"],
-    ["/about", copy.nav.about], ["/programs", copy.nav.programs],
+    ["/about", copy.nav.about], ["/programs", copy.nav.programs], ["/schedule", copy.nav.schedule],
     ["/gallery", copy.nav.gallery], ["/news", copy.nav.news],
     ["/members", locale === "ko" ? "멤버" : "Members"], ["/contact", copy.nav.contact],
   ];

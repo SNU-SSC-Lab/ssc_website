@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "generated_at": "2026-11-17T09:00:00Z",
+  "sample": true,
+  "lanes": [
+    { "id": "events", "label": { "ko": "모집·행사", "en": "Recruiting & Events" } },
+    { "id": "seminar", "label": { "ko": "세미나", "en": "Seminars" } },
+    { "id": "review", "label": { "ko": "성과공유", "en": "Progress Reviews" } },
+    { "id": "external", "label": { "ko": "대회·외부", "en": "Competitions & External" } },
+    { "id": "academic", "label": { "ko": "학사", "en": "Academic Calendar" } }
+  ],
+  "items": [
+    { "id": "s-recruit", "lane": "events", "title": { "ko": "2026 하반기 신입 부원 모집", "en": "2026 Fall Recruitment" }, "start": "2026-09-01", "end": "2026-09-18", "time": null, "location": null, "program": null, "url": null },
+    { "id": "s-talk", "lane": "events", "title": { "ko": "Semiconductor Industry Talk", "en": "Semiconductor Industry Talk" }, "start": "2026-09-26", "end": null, "time": "19:00", "location": null, "program": "industry-visit", "url": null },
+    { "id": "s-study", "lane": "events", "title": { "ko": "2학기 정규 스터디 시작", "en": "Fall Study Program Begins" }, "start": "2026-10-03", "end": null, "time": null, "location": null, "program": "study", "url": null },
+    { "id": "s-sem-1113", "lane": "seminar", "title": { "ko": "주간 연구 세미나 · 공정/소자", "en": "Research Seminar · Process & Device" }, "start": "2026-11-13", "end": null, "time": "19:00", "location": null, "program": null, "url": null },
+    { "id": "s-sem-1114", "lane": "seminar", "title": { "ko": "주간 연구 세미나 · 공정/소자", "en": "Research Seminar · Process & Device" }, "start": "2026-11-14", "end": null, "time": "14:00", "location": null, "program": null, "url": null },
+    { "id": "s-sem-1127", "lane": "seminar", "title": { "ko": "주간 연구 세미나 · 회로설계", "en": "Research Seminar · Circuit Design" }, "start": "2026-11-27", "end": null, "time": "19:00", "location": null, "program": null, "url": null },
+    { "id": "s-rev-1120", "lane": "review", "title": { "ko": "격주 성과공유회 (금)", "en": "Progress Review (Fri)" }, "start": "2026-11-20", "end": null, "time": "19:00", "location": null, "program": null, "url": null },
+    { "id": "s-rev-1121", "lane": "review", "title": { "ko": "격주 성과공유회 (토)", "en": "Progress Review (Sat)" }, "start": "2026-11-21", "end": null, "time": "14:00", "location": null, "program": null, "url": null },
+    { "id": "s-rev-1204", "lane": "review", "title": { "ko": "격주 성과공유회 (금)", "en": "Progress Review (Fri)" }, "start": "2026-12-04", "end": null, "time": "19:00", "location": null, "program": null, "url": null },
+    { "id": "s-contest", "lane": "external", "title": { "ko": "칩 설계 공모전 예선 제출", "en": "Chip Design Contest — Preliminary" }, "start": "2026-10-05", "end": "2026-10-30", "time": null, "location": null, "program": "chip-design", "url": null },
+    { "id": "s-workshop", "lane": "external", "title": { "ko": "기술 워크숍", "en": "Technical Workshop" }, "start": "2026-11-07", "end": "2026-11-08", "time": null, "location": null, "program": "technical-workshop", "url": null },
+    { "id": "s-mid", "lane": "academic", "title": { "ko": "중간고사 기간", "en": "Midterm Exams" }, "start": "2026-10-19", "end": "2026-10-24", "time": null, "location": null, "program": null, "url": null },
+    { "id": "s-final", "lane": "academic", "title": { "ko": "기말고사 기간", "en": "Final Exams" }, "start": "2026-12-14", "end": "2026-12-19", "time": null, "location": null, "program": null, "url": null }
+  ]
+}
