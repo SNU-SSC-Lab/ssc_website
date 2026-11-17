@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "sample": false,
+  "lanes": [
+    {
+      "id": "events",
+      "label": {
+        "ko": "모집·행사",
+        "en": "Recruiting & Events"
+      }
+    },
+    {
+      "id": "seminar",
+      "label": {
+        "ko": "세미나",
+        "en": "Seminars"
+      }
+    },
+    {
+      "id": "review",
+      "label": {
+        "ko": "성과공유",
+        "en": "Progress Reviews"
+      }
+    },
+    {
+      "id": "external",
+      "label": {
+        "ko": "대회·외부",
+        "en": "Competitions & External"
+      }
+    },
+    {
+      "id": "academic",
+      "label": {
+        "ko": "학사",
+        "en": "Academic Calendar"
+      }
+    }
+  ],
+  "items": [
+    {
+      "id": "36d51ebdafeb",
+      "lane": "events",
+      "title": {
+        "ko": "2026 하반기 신입 부원 모집",
+        "en": "2026 Fall Recruitment"
+      },
+      "start": "2026-09-01",
+      "end": "2026-09-18",
+      "time": null,
+      "location": null,
+      "program": null,
+      "url": null
+    },
+    {
+      "id": "0c78fc83a7ac",
+      "lane": "events",
+      "title": {
+        "ko": "Semiconductor Industry Talk",
+        "en": "Semiconductor Industry Talk"
+      },
+      "start": "2026-09-26",
+      "end": null,
+      "time": null,
+      "location": null,
+      "program": "industry-visit",
+      "url": null
+    },
+    {
+      "id": "bbb9fa43e9dc",
+      "lane": "events",
+      "title": {
+        "ko": "2학기 정규 스터디 시작",
+        "en": "Fall Study Program Begins"
+      },
+      "start": "2026-10-03",
+      "end": null,
+      "time": null,
+      "location": null,
+      "program": "study",
+      "url": null
+    },
+    {
+      "id": "8003ed5fe9b1",
+      "lane": "seminar",
+      "title": {
+        "ko": "주간 연구 세미나 · 공정/소자",
+        "en": "Research Seminar · Process & Device"
+      },
+      "start": "2026-11-13",
+      "end": null,
+      "time": null,
+      "location": null,
+      "program": null,
+      "url": null
+    },
+    {
+      "id": "e0ccb73810cb",
+      "lane": "seminar",
+      "title": {
+        "ko": "주간 연구 세미나 · 공정/소자",
+        "en": "Research Seminar · Process & Device"
+      },
+      "start": "2026-11-14",
+      "end": null,
+      "time": null,
+      "location": null,
+      "program": null,
+      "url": null
+    },
+    {
+      "id": "6b00d574d10c",
+      "lane": "review",
+      "title": {
+        "ko": "격주 성과공유회",
+        "en": "Progress Review"
+      },
+      "start": "2026-11-20",
+      "end": null,
+      "time": null,
+      "location": null,
+      "program": null,
+      "url": null
+    },
+    {
+      "id": "5f1cecb7ade9",
+      "lane": "review",
+      "title": {
+        "ko": "격주 성과공유회",
+        "en": "Progress Review"
+      },
+      "start": "2026-11-21",
+      "end": null,
+      "time": null,
+      "location": null,
+      "program": null,
+      "url": null
+    }
+  ]
+}

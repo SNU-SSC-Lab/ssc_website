@@ -42,7 +42,7 @@ function useReveal() {
 }
 
 
-function SectionPage({ locale, path, children }: { locale: Locale; path: string; children: ReactNode }) {
+export function SectionPage({ locale, path, children }: { locale: Locale; path: string; children: ReactNode }) {
   useReveal();
   return <div className="site-shell">
     <SiteHeader locale={locale} path={path} />
@@ -114,7 +114,7 @@ export function GalleryPage({ locale }: { locale: Locale }) {
   }, [galleryItem]);
   return <SectionPage locale={locale} path="/gallery"><section id="gallery" className="section-v2 gallery-v2">
           <div className="container gallery-heading" data-reveal>
-            <div><p className="kicker">03 / MOMENTS</p><h1>{copy.gallerySection.title}</h1></div>
+            <div><p className="kicker">04 / MOMENTS</p><h1>{copy.gallerySection.title}</h1></div>
             <p>{copy.gallerySection.description}</p>
           </div>
           <div className="container mosaic">
@@ -169,8 +169,8 @@ export function NewsPage({ locale }: { locale: Locale }) {
 
   return <SectionPage locale={locale} path="/news"><section id="news" className="section-v2 news-v2">
           <div className="container section-intro" data-reveal>
-            <div><p className="kicker">04 / NEWS & SCHEDULE</p><h1>{copy.newsSection.title}</h1></div>
-            <p>{copy.newsSection.description}</p>
+            <div><p className="kicker">05 / NEWS</p><h1>{copy.newsSection.title}</h1></div>
+            <p>{copy.newsSection.description} <Link className="news-schedule-link" href={`/${locale}/schedule`}>{locale === "ko" ? "일정 보기 →" : "View schedule →"}</Link></p>
           </div>
           <div className="container news-controls">
             <label className="search-field">
@@ -221,7 +221,7 @@ export function ContactPage({ locale }: { locale: Locale }) {
         </section>
     <section id="faq" className="section-v2 faq-v2">
           <div className="container faq-layout">
-            <div data-reveal><p className="kicker">05 / FAQ</p><h2>{copy.faqSection.title}</h2><p>{copy.faqSection.description}</p></div>
+            <div data-reveal><p className="kicker">06 / FAQ</p><h2>{copy.faqSection.title}</h2><p>{copy.faqSection.description}</p></div>
             <div className="accordion" data-reveal>
               {copy.faq.map((item, index) => (
                 <article key={item.question} className={faq === index ? "is-open" : ""}>

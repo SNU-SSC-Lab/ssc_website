@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { UpcomingSchedule } from "@/components/upcoming-schedule";
 import { landing, type Locale } from "@/lib/landing-data";
 import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
 import "./home-page.module.css";
@@ -40,7 +41,8 @@ export function HomePage({ locale }: { locale: Locale }) {
           </div>
           <div className="hero-v2__circuit" aria-hidden="true"><span /><span /><span /><span /></div>
           <Link className="scroll-cue" href={`/${locale}/about`}><span />{locale === "ko" ? "SSC 알아보기 →" : "EXPLORE SSC →"}</Link>
-        </section></main>
+        </section>
+        <UpcomingSchedule locale={locale} /></main>
     <SiteFooter locale={locale} />
   </div>;
 }
