@@ -54,3 +54,14 @@ a.schedule-item:hover{z-index:2;transform:translateY(-2px);box-shadow:0 10px 24p
 .schedule-list__item{display:grid;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
 .schedule-list__item time{color:var(--blue);font-size:.72rem;font-weight:800}.schedule-list__item small{color:var(--muted);font-size:.75rem}
 @media(max-width:800px){.schedule-board{display:none}.schedule-list{display:block}}
+
+/* Home: the next three events */
+.upcoming-strip{--lane-events:#0c4ca3;--lane-seminar:#0e8fb3;--lane-review:#6d4fc2;--lane-external:#b0436e;--lane-academic:#6b7686;padding:42px 0;border-bottom:1px solid var(--line);background:var(--surface)}
+:root[data-theme="dark"] .upcoming-strip{--lane-events:#79b2ff;--lane-seminar:#53d9f5;--lane-review:#b49cff;--lane-external:#ff8fb8;--lane-academic:#aab8c9}
+.upcoming-strip__inner{display:grid;grid-template-columns:240px 1fr;gap:40px;align-items:start}
+.upcoming-strip__head .kicker{margin-bottom:8px}.upcoming-strip__head h2{margin:0 0 14px;font-size:1.9rem;letter-spacing:-.05em}.upcoming-strip__head a{color:var(--blue);font-size:.84rem;font-weight:800}
+.upcoming-strip ol{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0;list-style:none}
+.upcoming-strip li{display:grid;gap:6px;padding:18px;border:1px solid var(--line);border-top:3px solid var(--lane,var(--blue));background:var(--paper)}
+.upcoming-strip li time{color:var(--blue);font-size:.74rem;font-weight:800}.upcoming-strip li strong{font-size:1rem;line-height:1.3}
+.upcoming-strip li:has(.lane-dot--events){--lane:var(--lane-events)}.upcoming-strip li:has(.lane-dot--seminar){--lane:var(--lane-seminar)}.upcoming-strip li:has(.lane-dot--review){--lane:var(--lane-review)}.upcoming-strip li:has(.lane-dot--external){--lane:var(--lane-external)}.upcoming-strip li:has(.lane-dot--academic){--lane:var(--lane-academic)}
+@media(max-width:800px){.upcoming-strip__inner{grid-template-columns:1fr;gap:18px}.upcoming-strip ol{grid-template-columns:1fr}}

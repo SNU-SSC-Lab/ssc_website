@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
-  formatRange, fromDay, kstToday, layoutLane, monthsCovering, toDay, toIcs, validateSchedule,
+  formatRange, fromDay, kstToday, layoutLane, monthsCovering, toDay, toIcs, upcoming, validateSchedule,
 } from "../lib/schedule.mjs";
 
 const data = (items, extra = {}) => ({
@@ -89,4 +89,11 @@ test("the iCalendar feed has all-day and timed events, escaped and folded", () =
   assert.match(ics, /LOCATION:301동 118호/);
   for (const line of ics.split("\r\n")) assert.ok(new TextEncoder().encode(line).length <= 75, line);
   assert.equal(ics.split("BEGIN:VEVENT").length - 1, 3);
+});
+
+test("upcoming lists what has not ended yet, soonest first", () => {
+  const items = [item("past", "2026-11-01"), item("running", "2026-11-10", "2026-11-30"), item("next", "2026-11-20"),
+    item("later", "2026-12-01"), item("last", "2026-12-24")];
+  assert.deepEqual(upcoming(items, toDay("2026-11-17")).map((i) => i.id), ["running", "next", "later"]);
+  assert.deepEqual(upcoming(items, toDay("2027-01-01")), []);
 });
