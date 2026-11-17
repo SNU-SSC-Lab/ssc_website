@@ -113,12 +113,12 @@
       "id": "6b00d574d10c",
       "lane": "review",
       "title": {
-        "ko": "격주 성과공유회",
-        "en": "Progress Review"
+        "ko": "격주 성과공유회 (금)",
+        "en": "Progress Review (Fri)"
       },
       "start": "2026-11-20",
       "end": null,
-      "time": null,
+      "time": "16:00",
       "location": null,
       "program": null,
       "url": null
@@ -127,12 +127,12 @@
       "id": "5f1cecb7ade9",
       "lane": "review",
       "title": {
-        "ko": "격주 성과공유회",
-        "en": "Progress Review"
+        "ko": "격주 성과공유회 (토)",
+        "en": "Progress Review (Sat)"
       },
       "start": "2026-11-21",
       "end": null,
-      "time": null,
+      "time": "11:00",
       "location": null,
       "program": null,
       "url": null
