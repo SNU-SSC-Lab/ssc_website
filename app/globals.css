@@ -68,3 +68,4 @@ body.overlay-open{overflow:hidden}
 .upcoming-strip .lane-dot{color:#b3c9e4}
 .upcoming-strip li:has(.lane-dot--events){--lane:var(--lane-events)}.upcoming-strip li:has(.lane-dot--seminar){--lane:var(--lane-seminar)}.upcoming-strip li:has(.lane-dot--review){--lane:var(--lane-review)}.upcoming-strip li:has(.lane-dot--external){--lane:var(--lane-external)}.upcoming-strip li:has(.lane-dot--academic){--lane:var(--lane-academic)}
 @media(max-width:800px){.upcoming-strip__inner{grid-template-columns:1fr;gap:18px}.upcoming-strip ol{grid-template-columns:1fr}}
+.news-schedule-link{display:inline-block;margin-left:6px;color:var(--blue);font-weight:800;white-space:nowrap}

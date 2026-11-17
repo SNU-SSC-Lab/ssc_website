@@ -169,8 +169,8 @@ export function NewsPage({ locale }: { locale: Locale }) {
 
   return <SectionPage locale={locale} path="/news"><section id="news" className="section-v2 news-v2">
           <div className="container section-intro" data-reveal>
-            <div><p className="kicker">05 / NEWS & SCHEDULE</p><h1>{copy.newsSection.title}</h1></div>
-            <p>{copy.newsSection.description}</p>
+            <div><p className="kicker">05 / NEWS</p><h1>{copy.newsSection.title}</h1></div>
+            <p>{copy.newsSection.description} <Link className="news-schedule-link" href={`/${locale}/schedule`}>{locale === "ko" ? "일정 보기 →" : "View schedule →"}</Link></p>
           </div>
           <div className="container news-controls">
             <label className="search-field">
