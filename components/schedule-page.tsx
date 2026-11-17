@@ -24,14 +24,14 @@ const MIN_PX = 34;
 
 const copy = {
   ko: {
-    kicker: "SCHEDULE", title: "SSC 일정", lead: "세미나·성과공유·행사·대회 일정을 한눈에 확인하세요.",
+    kicker: "03 / SCHEDULE", title: "SSC의 한 학기를\n한눈에", lead: "세미나·성과공유·행사·대회 일정을 한눈에 확인하세요.",
     subscribe: "캘린더 구독 (.ics)", subscribeHint: "이 주소를 휴대폰이나 구글 캘린더에 추가하면 일정이 자동으로 갱신됩니다.",
     copied: "주소를 복사했습니다", today: "오늘", empty: "아직 공개된 일정이 없습니다.",
     sample: "지금 보이는 일정은 예시입니다. SSC Notion과 연결되면 실제 일정으로 바뀝니다.",
     month: (month: number) => `${month}월`, program: "프로그램 보기",
   },
   en: {
-    kicker: "SCHEDULE", title: "SSC Schedule", lead: "Seminars, progress reviews, events and competitions at a glance.",
+    kicker: "03 / SCHEDULE", title: "A semester of SSC,\nat a glance.", lead: "Seminars, progress reviews, events and competitions at a glance.",
     subscribe: "Subscribe (.ics)", subscribeHint: "Add this address to your phone or Google Calendar to keep the schedule up to date.",
     copied: "Address copied", today: "Today", empty: "No public events yet.",
     sample: "These events are examples. Real events appear once the page is connected to SSC's Notion.",
@@ -95,7 +95,7 @@ export function SchedulePage({ locale }: { locale: Locale }) {
       <div className="schedule-intro">
         <p>{text.lead}</p>
         <div className="schedule-subscribe">
-          <button type="button" className="schedule-subscribe__button" onClick={subscribe}>📅 {copied ? text.copied : text.subscribe}</button>
+          <button type="button" className="cta schedule-cta" onClick={subscribe}>{copied ? text.copied : text.subscribe} <span>↗</span></button>
           <a href="/schedule.ics" className="schedule-subscribe__file">.ics</a>
           <small>{text.subscribeHint}</small>
         </div>
@@ -104,7 +104,7 @@ export function SchedulePage({ locale }: { locale: Locale }) {
     <div className="container">
       {schedule.sample && <p className="schedule-sample" role="note">{text.sample}</p>}
       {!months.length && <p className="empty-state">{text.empty}</p>}
-      {months.length > 0 && <div className="schedule-board" style={{ "--lanes": schedule.lanes.length } as CSSProperties}>
+      {months.length > 0 && <div className="schedule-board" data-reveal style={{ "--lanes": schedule.lanes.length } as CSSProperties}>
         <div className="schedule-board__head" aria-hidden="true">
           <span />
           {schedule.lanes.map((lane) => <span key={lane.id} className={`lane-dot lane-dot--${lane.id}`}>{localized(lane.label, locale)}</span>)}
@@ -125,7 +125,7 @@ export function SchedulePage({ locale }: { locale: Locale }) {
           {showToday && <div className="schedule-today" style={{ top: (today! - origin) * PX_PER_DAY }}><span>{text.today}</span></div>}
         </div>
       </div>}
-      <ol className="schedule-list">
+      <ol className="schedule-list" data-reveal>
         {byMonth.map(({ month, items }) => <li key={month.key}>
           <h2>{month.year}. {text.month(month.month)}</h2>
           <ul>{items.map((item) => <li key={item.id}>
