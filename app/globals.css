@@ -44,8 +44,8 @@ body.overlay-open{overflow:hidden}
 .schedule-item.is-range{background:color-mix(in srgb,var(--lane) 16%,var(--surface))}
 .schedule-item:hover{z-index:2;border-color:var(--blue);border-left-color:var(--lane);transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,32,75,.14)}
 .schedule-item time{color:var(--lane);font-size:.66rem;font-weight:800;white-space:nowrap}
-.schedule-item strong{overflow:hidden;font-weight:800}.schedule-item small{color:var(--muted);font-size:.68rem}
-.schedule-item:not(.is-range),.schedule-item.is-short{flex-direction:row;align-items:center;gap:8px;white-space:nowrap}.schedule-item:not(.is-range) strong,.schedule-item.is-short strong{text-overflow:ellipsis}.schedule-item:not(.is-range) small,.schedule-item.is-short small{display:none}
+.schedule-item strong{font-weight:800;overflow-wrap:anywhere}.schedule-item small{color:var(--muted);font-size:.68rem}
+
 .schedule-today{position:absolute;z-index:4;left:var(--axis);right:0;border-top:1.5px solid var(--ink);pointer-events:none}
 .schedule-today span{position:absolute;right:0;top:-11px;padding:2px 9px;border-radius:99px;background:var(--ink);color:var(--paper);font-size:.66rem;font-weight:800}
 .schedule-list{display:none;margin:0;padding:0;list-style:none}

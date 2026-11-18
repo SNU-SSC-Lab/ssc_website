@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { SectionPage } from "@/components/section-pages";
 import type { Locale } from "@/lib/site-data";
 import scheduleData from "@/data/schedule.json";
@@ -48,12 +48,27 @@ function ItemBody({ item, locale }: { item: ScheduleItem; locale: Locale }) {
   </>;
 }
 
-function ItemLink({ item, locale, className, style }: { item: ScheduleItem; locale: Locale; className: string; style?: CSSProperties }) {
+function ItemLink({ item, locale, className, style, measure }: {
+  item: ScheduleItem; locale: Locale; className: string; style?: CSSProperties; measure?: boolean;
+}) {
   const body = <ItemBody item={item} locale={locale} />;
   const title = `${formatRange(item)} ${localized(item.title, locale)}`;
-  if (item.url) return <a className={className} style={style} href={item.url} target="_blank" rel="noreferrer" title={title}>{body}</a>;
-  if (item.program) return <Link className={className} style={style} href={`/${locale}/programs/${item.program}`} title={title}>{body}</Link>;
-  return <article className={className} style={style} title={title}>{body}</article>;
+  const data = measure ? { "data-schedule-item": item.id } : {};
+  if (item.url) return <a className={className} style={style} href={item.url} target="_blank" rel="noreferrer" title={title} {...data}>{body}</a>;
+  if (item.program) return <Link className={className} style={style} href={`/${locale}/programs/${item.program}`} title={title} {...data}>{body}</Link>;
+  return <article className={className} style={style} title={title} {...data}>{body}</article>;
+}
+
+/** Each box's natural content height, measured with `height: auto` and put back before paint. */
+function measureHeights(board: HTMLElement): Record<string, number> {
+  const out: Record<string, number> = {};
+  board.querySelectorAll<HTMLElement>("[data-schedule-item]").forEach((el) => {
+    const fixed = el.style.height;
+    el.style.height = "auto";
+    out[el.dataset.scheduleItem!] = Math.ceil(el.getBoundingClientRect().height);
+    el.style.height = fixed;
+  });
+  return out;
 }
 
 export function SchedulePage({ locale }: { locale: Locale }) {
@@ -61,14 +76,33 @@ export function SchedulePage({ locale }: { locale: Locale }) {
   // The visitor's "today" (KST), not the build's; nothing on the server, so the static HTML stays the same.
   const today = useSyncExternalStore(noSubscription, () => kstToday(), () => null);
   const [copied, setCopied] = useState(false);
+  const board = useRef<HTMLDivElement>(null);
+  const [heights, setHeights] = useState<Record<string, number>>({});
 
   const months = useMemo(() => monthsCovering(schedule.items), []);
   const origin = months[0]?.start ?? 0;
-  const height = months.length ? (months.at(-1)!.end - origin + 1) * PX_PER_DAY : 0;
   const lanes = useMemo(() => schedule.lanes.map((lane) => ({
     lane,
-    boxes: layoutLane(schedule.items.filter((item) => item.lane === lane.id), origin, PX_PER_DAY, MIN_PX),
-  })), [origin]);
+    boxes: layoutLane(schedule.items.filter((item) => item.lane === lane.id), origin, PX_PER_DAY, MIN_PX, { heights }),
+  })), [origin, heights]);
+  // The timeline's own length, or longer when boxes grown to fit their text reach past it.
+  const timeline = months.length ? (months.at(-1)!.end - origin + 1) * PX_PER_DAY : 0;
+  const height = Math.max(timeline, ...lanes.flatMap(({ boxes }) => boxes.map((box) => box.top + box.height + 8)));
+
+  // Measure after each layout and on resize (the lane width changes how titles wrap); re-layout on change.
+  useLayoutEffect(() => {
+    const element = board.current;
+    if (!element) return;
+    const update = () => setHeights((current) => {
+      const next = measureHeights(element);
+      const changed = Object.keys(next).some((id) => Math.abs((current[id] ?? 0) - next[id]) > 1);
+      return changed ? next : current;
+    });
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [lanes]);
   const byMonth = useMemo(() => months.map((month) => ({
     month,
     items: schedule.items
@@ -109,7 +143,7 @@ export function SchedulePage({ locale }: { locale: Locale }) {
           <span />
           {schedule.lanes.map((lane) => <span key={lane.id} className={`lane-dot lane-dot--${lane.id}`}>{localized(lane.label, locale)}</span>)}
         </div>
-        <div className="schedule-board__body" style={{ height }}>
+        <div className="schedule-board__body" style={{ height }} ref={board}>
           {months.map((month) => <div key={month.key} className="schedule-month"
             style={{ top: (month.start - origin) * PX_PER_DAY, height: (month.end - month.start + 1) * PX_PER_DAY }}>
             <small>{String(month.month).padStart(2, "0")}</small><strong>{text.month(month.month)}</strong>
@@ -117,7 +151,7 @@ export function SchedulePage({ locale }: { locale: Locale }) {
           <span className="schedule-board__axis" />
           {lanes.map(({ lane, boxes }) => <div key={lane.id} className={`schedule-lane schedule-lane--${lane.id}`} aria-label={localized(lane.label, locale)}>
             {boxes.map((box) => {
-              return <ItemLink key={box.item.id} item={box.item} locale={locale}
+              return <ItemLink key={box.item.id} item={box.item} locale={locale} measure
                 className={`schedule-item schedule-item--${lane.id}${box.range ? " is-range" : ""}${box.short ? " is-short" : ""}`}
                 style={{ top: box.top, height: box.height, left: `calc(${(box.col / box.cols) * 100}% + 3px)`, width: `calc(${100 / box.cols}% - 6px)` }} />;
             })}
