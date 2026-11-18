@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
-  formatRange, fromDay, kstToday, layoutLane, monthsCovering, toDay, toIcs, upcoming, validateSchedule,
+  formatRange, fromDay, kstToday, layoutLane, monthsCovering, timelineScale, toDay, toIcs, upcoming, validateSchedule,
 } from "../lib/schedule.mjs";
 
 const data = (items, extra = {}) => ({
@@ -72,6 +72,19 @@ test("a box grows to the height its content needs, and the next one moves below 
   assert.equal(by.a.height, 80);                       // grown to fit
   assert.equal(by.b.top, by.a.top + 80 + 2);           // pushed under it
   assert.equal(by.long.height, 180);                   // a range is never shorter than its days
+});
+
+test("the timeline stretches where boxes need room, so later days stay in order", () => {
+  const origin = toDay("2026-11-01");
+  const a = { ...item("a", "2026-11-13"), lane: "seminar" };
+  const b = { ...item("b", "2026-11-14"), lane: "seminar" };
+  const scale = timelineScale([a, b], origin, toDay("2026-11-30"), 7, 34, { heights: { a: 60, b: 60 } });
+  assert.equal(scale(toDay("2026-11-13")), 12 * 7);                   // untouched before the first box
+  assert.equal(scale(toDay("2026-11-14")), 12 * 7 + 60 + 2);          // pushed under 11/13's box
+  assert.ok(scale(toDay("2026-11-18")) > scale(toDay("2026-11-14")) + 60);  // "today" comes after 11/14's box
+  assert.equal(scale(toDay("2026-11-18")) - scale(toDay("2026-11-17")), 7); // quiet days keep their size
+  const [box] = layoutLane([b], origin, 7, 34, { heights: { b: 60 }, scale });
+  assert.equal(box.top, scale(toDay("2026-11-14")));                 // the box sits on its own day
 });
 
 test("a short range is drawn on one line", () => {

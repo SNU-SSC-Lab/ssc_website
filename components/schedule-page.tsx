@@ -6,7 +6,7 @@ import { SectionPage } from "@/components/section-pages";
 import type { Locale } from "@/lib/site-data";
 import scheduleData from "@/data/schedule.json";
 import {
-  formatRange, kstToday, layoutLane, localized, monthsCovering, span, validateSchedule,
+  formatRange, kstToday, layoutLane, localized, monthsCovering, span, timelineScale, validateSchedule,
 } from "@/lib/schedule.mjs";
 
 type Text = { ko: string; en?: string };
@@ -81,12 +81,15 @@ export function SchedulePage({ locale }: { locale: Locale }) {
 
   const months = useMemo(() => monthsCovering(schedule.items), []);
   const origin = months[0]?.start ?? 0;
+  const last = months.at(-1)?.end ?? origin;
+  // One day -> y mapping for boxes, month lines and "today": stretched where boxes need room.
+  const scale = useMemo(() => timelineScale(schedule.items, origin, last, PX_PER_DAY, MIN_PX, { heights }),
+    [origin, last, heights]);
   const lanes = useMemo(() => schedule.lanes.map((lane) => ({
     lane,
-    boxes: layoutLane(schedule.items.filter((item) => item.lane === lane.id), origin, PX_PER_DAY, MIN_PX, { heights }),
-  })), [origin, heights]);
-  // The timeline's own length, or longer when boxes grown to fit their text reach past it.
-  const timeline = months.length ? (months.at(-1)!.end - origin + 1) * PX_PER_DAY : 0;
+    boxes: layoutLane(schedule.items.filter((item) => item.lane === lane.id), origin, PX_PER_DAY, MIN_PX, { heights, scale }),
+  })), [origin, heights, scale]);
+  const timeline = months.length ? scale(last + 1) : 0;
   const height = Math.max(timeline, ...lanes.flatMap(({ boxes }) => boxes.map((box) => box.top + box.height + 8)));
 
   // Measure after each layout and on resize (the lane width changes how titles wrap); re-layout on change.
@@ -145,7 +148,7 @@ export function SchedulePage({ locale }: { locale: Locale }) {
         </div>
         <div className="schedule-board__body" style={{ height }} ref={board}>
           {months.map((month) => <div key={month.key} className="schedule-month"
-            style={{ top: (month.start - origin) * PX_PER_DAY, height: (month.end - month.start + 1) * PX_PER_DAY }}>
+            style={{ top: scale(month.start), height: scale(month.end + 1) - scale(month.start) }}>
             <small>{String(month.month).padStart(2, "0")}</small><strong>{text.month(month.month)}</strong>
           </div>)}
           <span className="schedule-board__axis" />
@@ -156,7 +159,7 @@ export function SchedulePage({ locale }: { locale: Locale }) {
                 style={{ top: box.top, height: box.height, left: `calc(${(box.col / box.cols) * 100}% + 3px)`, width: `calc(${100 / box.cols}% - 6px)` }} />;
             })}
           </div>)}
-          {showToday && <div className="schedule-today" style={{ top: (today! - origin) * PX_PER_DAY }}><span>{text.today}</span></div>}
+          {showToday && <div className="schedule-today" style={{ top: scale(today!) }}><span>{text.today}</span></div>}
         </div>
       </div>}
       <ol className="schedule-list" data-reveal>
