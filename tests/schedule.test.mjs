@@ -64,6 +64,16 @@ test("one-day items next to each other stack full width instead of splitting the
   assert.equal(b.nudged, b.top - 60);
 });
 
+test("a box grows to the height its content needs, and the next one moves below it", () => {
+  const heights = { a: 80, long: 10 };
+  const placed = layoutLane([item("a", "2026-09-10"), item("b", "2026-09-11"), item("long", "2026-10-01", "2026-10-30")],
+    toDay("2026-09-01"), 6, 30, { heights });
+  const by = Object.fromEntries(placed.map((box) => [box.item.id, box]));
+  assert.equal(by.a.height, 80);                       // grown to fit
+  assert.equal(by.b.top, by.a.top + 80 + 2);           // pushed under it
+  assert.equal(by.long.height, 180);                   // a range is never shorter than its days
+});
+
 test("a short range is drawn on one line", () => {
   const [exam] = layoutLane([item("exam", "2026-10-19", "2026-10-24")], toDay("2026-10-01"), 6, 30);
   assert.deepEqual([exam.height, exam.short], [36, true]);
