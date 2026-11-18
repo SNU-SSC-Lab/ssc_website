@@ -136,6 +136,22 @@
       "location": null,
       "program": null,
       "url": null
+    },
+    {
+      "id": "12de1bfb8684",
+      "lane": "external",
+      "title": {
+        "ko": "MyChip 포스터 발표 · 대한전자공학회 추계학술대회",
+        "en": "MyChip Poster Presentation · IEIE Fall Conference"
+      },
+      "start": "2026-11-27",
+      "end": null,
+      "time": "09:00",
+      "location": {
+        "ko": "곤지암리조트 EW빌리지 (경기 광주)"
+      },
+      "program": "chip-design",
+      "url": "https://www.theieie.org/"
     }
   ]
 }
