@@ -12,6 +12,8 @@ import { getProgram, getPrograms } from "@/lib/program-data";
 import { resolveNotice } from "@/lib/notice-resolver.mjs";
 import { observeRevealNodes } from "@/lib/reveal-observer.mjs";
 import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
+import { GalleryEventGrid } from "@/components/gallery-event-grid";
+import { galleryEvents } from "@/lib/gallery-data";
 import "./home-page.module.css";
 
 function useReveal() {
@@ -117,7 +119,7 @@ export function GalleryPage({ locale }: { locale: Locale }) {
             <div><p className="kicker">04 / MOMENTS</p><h1>{copy.gallerySection.title}</h1></div>
             <p>{copy.gallerySection.description}</p>
           </div>
-          <div className="container mosaic">
+          {galleryEvents.length > 0 ? <GalleryEventGrid locale={locale} /> : <div className="container mosaic">
             {copy.gallery.map((item, index) => (
               <button
                 className={`mosaic__item mosaic__item--${index + 1} ${item.visual ? "mosaic__item--visual" : ""}`}
@@ -136,7 +138,7 @@ export function GalleryPage({ locale }: { locale: Locale }) {
                 <span><small>{item.label}</small><strong>{item.title}</strong><i>↗</i></span>
               </button>
             ))}
-          </div>
+          </div>}
         </section>
     {galleryItem && (
         <div className="modal-backdrop" role="presentation" onMouseDown={() => setGalleryItem(null)}>
