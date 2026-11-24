@@ -75,7 +75,7 @@
 | 온도 센서 | `sensors` (없으면 `ls /sys/class/thermal/; cat /sys/class/thermal/thermal_zone*/type`) | 온도 기준 |
 | cgroup v2·위임 | `stat -fc %T /sys/fs/cgroup; cat /sys/fs/cgroup/cgroup.controllers; systemctl --version; cat /sys/fs/cgroup/user.slice/cgroup.subtree_control` | Phase 3 가능 여부 |
 | 계정별 상한 현황 | `systemctl show user-1002.slice -p MemoryHigh -p MemoryMax -p CPUQuotaPerSecUSec` (계정 하나 예시) | 요청 상한(§5.6) |
-| 시스템 몫 | `systemctl show ssc-ax.service -p MemoryMax` (AX는 2 GiB, AX `deploy/README.md:78`), 유휴 시 `free -g` | 예약 가능 용량 |
+| 시스템 몫 | (ssc30으로) `systemctl --user show ax-server.service -p MemoryMax` (AX는 2 GiB, AX `deploy/README.md:16,78`), 유휴 시 `free -g` | 예약 가능 용량 |
 | 평소 사용량 | A14 지표 8일치의 메모리·부하 95백분위 (AX SQLite, 계정명 없이 합계만) | 예약 없는 작업 몫 |
 | Docker·컨테이너 | `docker info 2>/dev/null \| head; podman --version` | |
 | SSH·RDP | `systemctl is-active sshd xrdp; ss -tlnp` (외부 공개 포트 확인) | |
