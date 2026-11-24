@@ -1,7 +1,7 @@
 # 홈페이지 구조 조사 (Website Architecture Audit)
 
-- 상태: 조사 완료 · 2026-11-22 · 설계 단계 (코드 수정 없음)
-- 대상: `snu-ssc/ssc_website` `main` = `3181a8c` (PR #9 머지 직후)
+- 상태: 조사 완료 · 2026-11-22 · **v2 2026-11-24**: §1–5의 조사 사실은 그대로, 새 인증·예약 엔진이 더하는 요구사항을 §6에 추가
+- 대상: `snu-ssc/ssc_website` `main` = `3181a8c` (PR #9 머지 직후). 갤러리 화면은 이후 PR #11(리뷰 대기)에 구현됨
 - 함께 보기: [전체 아키텍처](ARCHITECTURE_OVERVIEW.md) · [갤러리 자동화](GALLERY_AUTOMATION_DESIGN.md) · [서버 예약](SERVER_RESERVATION_DESIGN.md) · [AX 연동](SSC_AX_INTEGRATION_PLAN.md) · [로드맵](IMPLEMENTATION_ROADMAP.md)
 
 > 이 문서의 모든 항목은 저장소 파일을 직접 읽고 확인했다. 확인하지 못한 것은 "미확인"으로 적었다.
@@ -65,7 +65,7 @@ app/
 ### 2.4 Server Actions · API Routes · 인증
 
 - Server Actions 없음, 동적 API 없음, 세션·쿠키 없음. 사이트 전체가 **정적 생성**에 가깝다.
-- 서버 예약 기능은 이 사이트에 처음으로 **동적 서버 코드 + 인증 + 비밀값(환경변수)**을 들여온다. 그래서 위험과 운영 부담이 갤러리보다 훨씬 크다 → [서버 예약 설계 §6](SERVER_RESERVATION_DESIGN.md#6-인증과-권한).
+- 서버 예약 기능은 이 사이트에 처음으로 **동적 서버 코드 + 인증 + 비밀값(환경변수) + 외부 DB**를 들여온다. 그래서 위험과 운영 부담이 갤러리보다 훨씬 크다 → §6, [서버 예약 설계 §6](SERVER_RESERVATION_DESIGN.md#6-인증과-권한-확정-slack-oidc--서버-계정-매핑).
 - Next 16 문서(로컬 `node_modules/next/dist/docs/01-app/02-guides/authentication.md`, `…/01-getting-started/15-route-handlers.md`)를 구현 단계에서 먼저 읽는다 (`AGENTS.md` 규칙).
 
 ## 3. Deployment
@@ -101,3 +101,52 @@ app/
 ## 5. 참고: 작업 중인 로컬 변경
 
 이 조사 시점에 로컬 `main`에는 커밋되지 않은 SEO 작업(`lib/seo.ts`, `app/sitemap.ts`, `app/robots.ts`, 각 페이지 metadata)이 있다. 이 설계 PR에는 포함하지 않았다. 새 `/schedule` 페이지는 그 SEO 작업의 `publicSections`·sitemap에 아직 없다.
+
+## 6. 인증·예약 엔진이 홈페이지에 더하는 요구사항 (v2)
+
+확정된 두 결정(Slack OIDC + 계정 매핑, CPU/RAM 자원 기반 동시 예약)이 지금의 **정적 사이트**에 더하는 것. 설계 본문은 [서버 예약 설계](SERVER_RESERVATION_DESIGN.md), 순서는 [로드맵 Phase 2](IMPLEMENTATION_ROADMAP.md#phase-2--slack-로그인--resource-aware-reservation-mvp).
+
+### 6.1 지금과 달라지는 것
+
+| 항목 | 지금 (§1) | 예약 기능 이후 |
+| --- | --- | --- |
+| 렌더링 | 거의 전부 정적 생성 | 공개 페이지는 그대로 정적. `/[locale]/server`와 `/auth/*`, `/api/*`만 **요청마다 동적**(쿠키 읽음) |
+| API | `schedule.ics` 하나(정적) | Route Handler: `/auth/slack/{login,callback}`(GET), `/auth/logout`(POST), `/api/reservations`(GET·POST, `[id]` PATCH·DELETE), `/api/waitlist`(GET·POST·DELETE, 수락·거절 POST), `/api/servers`(GET 현황·예약량 타임라인), `/api/admin/*`(운영진) |
+| 외부 의존성 | 없음 | Postgres 드라이버(서버리스용 1개), JWT/JWKS 검증 라이브러리 1개 — **최소로**, 각각 보안 리뷰 |
+| 환경변수 | 없음 | `SLACK_OIDC_CLIENT_ID`, `SLACK_OIDC_CLIENT_SECRET`, `SLACK_TEAM_ID`, `RESERVE_DB_URL`(웹 역할), `CSRF_SECRET`, `SITE_ORIGIN` — Production / Preview 분리 |
+| 상태 | 없음 | 세션 쿠키 + DB 세션 표 |
+| 캐시 | 정적 파일 | 로그인 페이지·API는 `Cache-Control: private, no-store`, 응답에 개인정보가 있으면 절대 캐시하지 않음 |
+| 검색엔진 | 전부 공개 | `/[locale]/server`, `/auth/*`, `/api/*`는 `noindex` + `app/robots.ts`에서 제외 |
+
+### 6.2 Next 16에서 확인할 것 (구현 전에 `node_modules/next/dist/docs` 먼저, `AGENTS.md` 규칙)
+
+| 주제 | 확인한 것 / 할 것 |
+| --- | --- |
+| Middleware → **Proxy** | Next 16에서 Middleware 이름이 Proxy로 바뀌었고, 문서는 Proxy를 "전체 세션 관리·권한 판단용이 아니다"라고 한다(`01-app/01-getting-started/16-proxy.md`). → 로그인 여부 리디렉션 같은 **가벼운 검사만** Proxy에, 세션 검증·권한은 각 Route Handler·서버 컴포넌트에서 DB로 |
+| Route Handler | `01-app/01-getting-started/15-route-handlers.md`. 쿠키·헤더 API가 이전 버전과 다를 수 있음 → 문서대로 |
+| CSRF | Server Actions는 Origin과 Host를 비교하지만(`01-app/02-guides/data-security.md:540`), **Route Handler는 자동 검사가 없다** → Origin 검사 + CSRF 토큰을 직접 구현 |
+| 인증 가이드 | `01-app/02-guides/authentication.md` (세션 관리, 데이터 접근 계층) |
+| 데이터 보안 | `01-app/02-guides/data-security.md` (서버 전용 모듈 `server-only`, 클라이언트로 비밀이 새지 않게) |
+| 정적/동적 경계 | 동적 페이지가 생겨도 기존 `generateStaticParams`·`dynamicParams = false` 페이지(프로그램·갤러리)는 그대로 정적인지 빌드 출력으로 확인 |
+
+### 6.3 보안 요구사항 (웹 쪽)
+
+- DB 접근은 서버 전용 모듈(`lib/server/*`, `import "server-only"`) 하나로 모으고, 그 모듈은 **DB 함수만 호출**(직접 `insert/update` 없음 — DB 권한으로도 막힘).
+- 응답에 다른 사람의 Slack ID·이름·계정명을 넣지 않는다(본인·운영진 제외). 운영진 API는 경로와 검사를 분리.
+- 모든 입력(서버 ID, 시각, CPU, RAM, 작업 유형)은 화면과 DB 함수 양쪽에서 검증. 화면 검증은 안내용, 최종은 DB.
+- 오류 응답은 코드 + 짧은 문구만. 스택·SQL·토큰을 응답이나 로그에 남기지 않음.
+- 보안 헤더: 동적 페이지에 `Content-Security-Policy`(`01-app/02-guides/content-security-policy.md`), `Referrer-Policy: same-origin`.
+
+### 6.4 테스트가 새로 필요한 이유
+
+지금은 `node --test`로 데이터 검증기만 시험한다. 예약 기능은 **동시성·권한·세션**이 핵심이라 단위 테스트만으로는 부족하다.
+
+| 종류 | 무엇 | 어떻게 |
+| --- | --- | --- |
+| 엔진 단위 | `fits` 경계 시점 스윕, 요청 범위 검증 | Node 테스트 + DB 함수와 같은 규칙의 TS 미리보기 비교 |
+| DB 통합 | 동시 요청 20건, 연장 경쟁, 수락 경쟁, 권한(함수 밖 쓰기 거부) | 로컬/CI용 Postgres(같은 메이저 버전)에 스키마 적용 후 병렬 연결 |
+| 인증 | 다른 워크스페이스, 비활성, 만료, CSRF, 열린 리디렉션 | 가짜 OIDC 서버(테스트 키로 서명한 ID 토큰) |
+| 권한 | 다른 사람 예약·매핑 조회 차단, 운영진 API | Route Handler 호출 테스트 |
+| 보안 리뷰 | 인증·세션·DB 코드 전체 | PR마다 사람 리뷰 + `/security-review` |
+
+Hobby + 비공개 저장소에서 사람 PR은 Preview가 잘 안 생기므로(§3) 로컬 Postgres와 **Preview용 Slack 앱·DB**로 시험한다. GitHub Actions가 없으므로 DB 통합 테스트를 자동으로 돌리려면 Actions 추가(무료 한도 안)를 검토한다(결정 사항).

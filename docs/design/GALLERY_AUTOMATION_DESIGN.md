@@ -1,6 +1,7 @@
 # 갤러리 자동화 설계 (Feature A · SSC-A17 제안)
 
-- 상태: 설계안 · 2026-11-22 · 구현 전 (코드·Notion·서버 변경 없음)
+- 상태: 설계안 · 2026-11-22 · **v2 보완 2026-11-24**(공개 취소·완전 삭제·동의 기록·권한 확인, 구현과 용어 맞춤 — 방향은 그대로)
+- 구현: 홈페이지 `snu-ssc/ssc_website#11`, AX A17 `SNU-SSC-Lab/ssc-ax#47`(`enabled = false`) — 리뷰 대기, 머지 전. AX 쪽 결정 표는 AX `SPEC/ssc/A17-gallery.md`
 - 결정됨: 이미지 저장소 = **GitHub 저장소** (사용자, 2026-11-22)
 - 함께 보기: [홈페이지 조사](WEBSITE_ARCHITECTURE_AUDIT.md) · [AX 연동](SSC_AX_INTEGRATION_PLAN.md) · [로드맵 Phase 1](IMPLEMENTATION_ROADMAP.md#phase-1--gallery-automation) · [전체 그림](ARCHITECTURE_OVERVIEW.md)
 
@@ -69,11 +70,21 @@ AX가 쓰는 세 속성은 선택 사항이다. 넣으면 AX에 `notion.page.upd
 
 | 위험 | 대응 |
 | --- | --- |
-| 사진 속 인물의 공개 동의 | 운영진이 `Public`을 켜기 전에 확인. 동아리 활동 사진 공개 동의를 모집·OT 때 받는 방안(운영진 결정) |
+| 사진 속 인물의 공개 동의 | 운영진이 `Public`을 켜기 전에 확인. 동아리 활동 사진 공개 동의를 모집·OT 때 받는 방안(운영진 결정). 기록 방법은 §3.3 |
 | EXIF의 GPS·촬영 기기 정보 | AX가 변환할 때 **메타데이터를 모두 제거** (§5) |
 | 캡션의 이름 | 캡션 기본 비공개(`Public Captions`). 공개해도 사람 이름은 넣지 않는 규칙 |
-| 공개 취소 요청 | `Public` 끄기 → 30분 안에 사이트에서 사라짐. **Git 기록에는 남는다** (§6.3) |
+| 공개 취소 요청 | `Public` 끄기 → 30분 안에 사이트에서 사라짐. **Git 기록과 이전 Vercel 배포에는 남는다** (§6.3) |
 | 원본 고화질 | 홈페이지에는 축소본만. 원본은 Notion/SSC 서버에 둔다 |
+
+### 3.3 공개 동의 기록 (제안, 운영진 결정)
+
+동의 기록은 **Git·홈페이지에 넣지 않는다**(사람 이름이 들어가므로). Notion 운영진 영역에만 둔다.
+
+| 방안 | 내용 | A17 코드 영향 |
+| --- | --- | --- |
+| ① 일괄 동의 (추천) | 모집·OT 때 "동아리 활동 사진 홈페이지 게시" 동의를 받고, 운영진 Notion에 기수별 동의 명단 + 거부자 명단을 둔다. 운영진은 `Public`을 켜기 전에 거부자가 사진에 없는지 확인 | 없음 (지금 구현 그대로) |
+| ② 행사별 확인 | Gallery DB에 `Consent Checked`(checkbox), `Consent Note`(text, 운영진만) 추가. 운영진 절차: 확인 후 `Consent Checked` → `Public` | 없음 (절차로만). AX가 `Consent Checked`도 요구하게 하려면 A17 공개 조건 변경 필요 — **지금 PR에는 넣지 않음**, 결정 후 별도 변경 |
+| 공개 취소 요청 기록 | 요청 받은 날짜·대상 행사·처리(공개 취소 / 완전 삭제)를 운영진 Notion 페이지에 남김 | 없음 |
 
 ## 4. 이미지 저장소 비교
 
@@ -100,7 +111,7 @@ AX가 쓰는 세 속성은 선택 사항이다. 넣으면 AX에 `notion.page.upd
 | 회전 | EXIF Orientation 적용 후 |
 | 메타데이터 | 색 프로필(ICC)만 남기고 EXIF·GPS·기기 정보 등 **전부 제거** |
 | 크기 | 본 이미지 긴 변 1600 px, WebP 품질 80 / 썸네일 긴 변 640 px, 품질 75 |
-| 이름 | `public/gallery/<행사해시>/<원본 SHA-256 앞 12자>.webp` 및 `…-thumb.webp`. 내용 해시라 같은 사진은 같은 이름 → **중복 자동 제거**, 캐시 무효화 필요 없음 |
+| 이름 | `public/gallery/<행사해시>/<블록 ID·수정 시각 해시 12자>.webp` 및 `…-thumb.webp` (구현 기준. v1 초안의 "원본 내용 해시"에서 바꿈: 다운로드 전에 이름을 알 수 있어 바뀌지 않은 사진은 다시 받지 않는다). 사진을 고치면 수정 시각이 바뀌어 새 이름 → 캐시 무효화 필요 없음. 같은 사진을 두 블록에 올리면 두 파일이 된다(드묾) |
 | 순서 | Notion 본문 순서 그대로 (`order` 필드) |
 | 도구 | Pillow (AX에 이미 의존성 있음, `pyproject.toml`) |
 
@@ -143,18 +154,43 @@ sequenceDiagram
 
 ### 6.2 다운로드를 줄이는 법
 
-- 이전 `data/gallery.json`에 Notion 블록 ID 해시 → 파일 해시 대응표(`source` 필드, Notion ID가 아닌 해시)를 둔다. 블록이 그대로이고 `last_edited_time`이 바뀌지 않았으면 다시 받지 않는다.
-- 실제 대응표는 AX SQLite(`MetricStore` 상태 또는 `results`)에 두고, 공개 JSON에는 해시만 둔다.
+- 사진 ID가 블록 ID·`last_edited_time`의 해시라, 블록이 그대로면 ID와 파일 이름이 같다 → 다시 받지 않는다.
+- 마지막으로 공개한 내용(행사 항목, 파일 경로)은 AX SQLite `MetricStore` 상태 `a17:published`에 둔다(구현 기준). 공개 JSON에는 해시만 있고 대응표는 두지 않는다.
+- 누가 저장소에서 파일을 손으로 지웠으면 커밋이 `KeptFileMissing`으로 거부되고, 상태를 비워 다음 회차에 모두 다시 복사한다.
 
-### 6.3 공개 취소
+### 6.3 공개 취소와 완전 삭제
 
 | 상황 | 동작 |
 | --- | --- |
 | `Public` 끔 | 다음 회차에 그 행사 항목과 `public/gallery/<행사해시>/` 파일을 **삭제하는 커밋** |
 | 사진 하나를 Photo Gallery 밖으로 옮김 | 그 사진 파일과 항목 삭제 |
 | 행사 행 삭제 | 조회에 안 나오므로 위와 같이 삭제 |
-| **완전 삭제 요청**(이력에서도) | 자동으로 하지 않는다. 운영진이 GitHub 이력 정리(force push)를 결정. 저장소는 비공개라 외부에서는 이미 볼 수 없음. 필요가 잦아지면 R2로 전환하는 근거 |
-| 대량 삭제 보호 | 한 번에 공개 사진의 50% 넘게 지워지면 커밋하지 않고 운영진에게 확인 요청 (Notion 권한·공유 실수로 전부 사라지는 사고 방지) |
+| 대량 삭제 보호 (구현) | 지울 관리 파일 수가 `max(3, 0.5 × 지금 관리 파일 수)`를 넘으면(`data/gallery.json`도 관리 파일로 셈) 커밋하지 않고 보고에 남김. 운영진이 Notion을 확인하고, 의도한 삭제면 설정 `max_delete_ratio`를 잠시 올려 한 번 실행 (Notion 권한·공유 실수로 전부 사라지는 사고 방지) |
+
+**공개 취소 후에도 남는 곳** (v2에서 확인)
+
+| 위치 | 남는 이유 | 누가 볼 수 있나 |
+| --- | --- | --- |
+| Git 이력 (`snu-ssc/ssc_website`) | 삭제 커밋도 이전 커밋의 blob을 지우지 않음 | 저장소 협업자 (비공개 저장소) |
+| **이전 Vercel 배포** | Vercel은 배포마다 고유 주소(`…-<해시>.vercel.app`)를 남기고, 그 배포는 옛 `public/gallery/` 파일을 계속 제공 | 그 주소를 아는 사람 (Vercel 배포 보호 설정에 따라 다름 — 구현 때 확인) |
+| 브라우저·CDN 캐시 | 정적 파일 캐시 | 이미 본 사람 |
+| 사람의 로컬 클론 | `git pull`한 사람 | 협업자 |
+
+**완전 삭제 요청 절차** (자동으로 하지 않는다, 운영진 결정 후 운영 계정이 수행)
+
+1. Notion에서 `Public` 끄기 또는 사진을 섹션 밖으로 → 30분 안에 현재 사이트에서 사라짐 (먼저 이것부터)
+2. 해당 사진이 들어간 **이전 Vercel 배포를 삭제**(Vercel 대시보드 → Deployments). 현재 Production은 건드리지 않음
+3. Git 이력 정리가 필요하면: 그 경로만 `git filter-repo --path public/gallery/<행사해시>/<사진>.webp --invert-paths`로 다시 쓰고 force push. **force push는 사람 커밋·열린 PR·A13/A17 상태에 영향**을 주므로 운영진 승인 + A13·A17을 잠시 끄고 진행, 끝나면 협업자에게 다시 클론하도록 안내
+4. GitHub에 남은 캐시된 뷰가 걱정되면 GitHub 지원에 캐시 삭제 요청(비공개 저장소라 보통 불필요)
+5. 요청·처리를 운영진 Notion 기록에 남김(§3.3)
+
+완전 삭제 요청이 잦아지면 이미지를 R2로 옮기는 근거가 된다(§4 결정: 객체 저장소는 즉시 삭제 가능).
+
+**Notion integration 권한 확인** (켜기 전, Phase 0·1)
+
+- AX의 Notion integration은 **읽기 권한만**(Read content) 있으면 된다. A17은 Notion에 쓰지 않는다(§3의 AX가 쓰는 속성은 넣지 않은 상태).
+- Gallery DB는 integration에 **그 DB만** 공유한다(상위 페이지 전체 공유 금지). AX scope `ssc-notion-gallery`의 root도 Gallery DB 하나로 제한된다(AX `consumers/ssc/scope.example.toml:145-150`).
+- 공유가 빠지면 조회 결과가 0건이 되어 "전부 공개 취소"처럼 보일 수 있다 → 위 대량 삭제 보호가 막고 보고한다.
 
 ## 7. `data/gallery.json` 계약 (v1 제안)
 
@@ -199,8 +235,8 @@ sequenceDiagram
 | 빈 데이터 | `events`가 비었거나 파일이 없으면 **지금의 고정 3칸을 그대로** 보여준다 (기존 화면 손상 없음) |
 | 이미지 | 썸네일·본 이미지 모두 미리 축소된 WebP라 `next/image`의 `unoptimized`로 보냄 → Vercel Hobby 이미지 변환 한도(월 5,000)를 쓰지 않음. 레이아웃 흔들림 방지를 위해 `width`/`height` 사용 |
 
-새로 만들 파일(구현 단계): `lib/gallery.mjs`(검증·정렬·slug), `tests/gallery.test.mjs`, `app/[locale]/gallery/[slug]/page.tsx`, `components/gallery-page.tsx`(또는 `section-pages.tsx` 분리), `data/gallery.json`(처음엔 `{ "version": 1, "events": [] }`).
-고칠 파일: `components/section-pages.tsx`(GalleryPage), `app/globals.css`(격자·라이트박스), `lib/landing-data.ts`(카테고리 라벨), `app/sitemap.ts`(행사 페이지).
+구현(PR #11): 새 파일 `lib/gallery.mjs`(검증·정렬), `lib/gallery-data.ts`(타입·빌드 시 검증), `tests/gallery.test.mjs`, `app/[locale]/gallery/[slug]/page.tsx`, `components/gallery-event-grid.tsx`, `components/gallery-album-page.tsx`, `data/gallery.json`(`{ "version": 1, "events": [] }`). 고친 파일 `components/section-pages.tsx`(GalleryPage), `app/globals.css`(격자·라이트박스). slug는 AX가 만든다(`lib/gallery.mjs`는 유일성만 검사).
+남은 것: `app/sitemap.ts`에 행사 페이지 추가(로컬 SEO 작업이 먼저 머지된 뒤).
 
 ## 9. Claude API
 
@@ -211,5 +247,7 @@ sequenceDiagram
 1. Notion에 §3 속성 추가 (최소: `Public`, `Title (EN)`, `Public Captions`) — 운영진이 추가
 2. 사진 공개 동의 방식 (모집·OT 때 일괄 동의? 행사별 확인?)
 3. AX가 Notion에 결과를 쓸지(`Publish Status` 등) 아니면 Slack 보고만 할지
-4. 대량 삭제 보호 기준(50%)과 알림 채널
+4. 대량 삭제 보호 기준(50%, 최소 3개)과 알림 채널
 5. 첫 공개 대상: 두 행사 모두인지 (사진 내용은 이 조사에서 열어 보지 않았다 — 운영진이 사진별로 확인)
+6. 동의 기록 방식: ① 일괄 동의(추천) / ② 행사별 `Consent Checked` (§3.3). ②를 A17 공개 조건에 넣을지
+7. 완전 삭제 요청을 처리할 사람(운영 계정 보유자)과 force push 허용 여부 (§6.3)
