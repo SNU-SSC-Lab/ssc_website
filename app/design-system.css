@@ -58,8 +58,7 @@ button, input, select, textarea { font-family: inherit; }
 .search-field input:focus-visible { outline: none; }
 .search-field:focus-within { outline: 2px solid var(--signal); outline-offset: 4px; }
 
-/* no fade-up on scroll, no floating, no lifting */
-[data-reveal], [data-reveal].is-visible { opacity: 1; transform: none; transition: none; }
+/* nothing floats or lifts; entries are drawn instead (section 11) */
 .hero-v2__orb { display: none; }
 
 /* ---- 3. labels: "02 / PROGRAMS" (hoodie: "06 / SILICON SECTION") ---------------------------------------- */
@@ -230,3 +229,63 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea, .search-fiel
 .schedule-sample, .schedule-list__item, .schedule-subscribe__file { border-radius: 0; }
 .schedule-cta { background: var(--ink); color: var(--paper); border-radius: 0; }
 .upcoming-strip .lane-dot { color: var(--on-band-muted); --lane: var(--on-band) !important; }
+
+/* ---- 11. motion: drawn, not floated ------------------------------------------------------------------------
+   Principles taken (not copied) from snu-shape.com: enter once and in order, answer interactions small and
+   fast, tie motion to the subject. Our form is the hoodie's: lines are drawn, a signal runs along a trace,
+   a die is scanned. One curve, no loops, nothing at all with "reduce motion".                                */
+:root { --ease: cubic-bezier(.2, 0, 0, 1); --t-ui: .16s; --t-enter: .5s; }
+
+/* label leader: "—▪ 02 / PROGRAMS", drawn when its section enters */
+.kicker, .eyebrow { display: inline-flex; align-items: center; gap: 12px; }
+:is(.kicker, .eyebrow)::before {
+  content: "";
+  flex: 0 0 26px;
+  height: 5px;
+  background:                                        /* a 1px line ending in a small square pad */
+    linear-gradient(currentColor, currentColor) left center / calc(100% - 5px) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) right center / 5px 5px no-repeat;
+  transform-origin: left center;
+  transition: transform var(--t-enter) var(--ease);
+}
+.language-gate :is(.kicker, .eyebrow), .faq-layout :is(.kicker, .eyebrow) { gap: 12px; }
+
+/* sections: the line draws first, then the content appears (opacity only — no rising) */
+[data-reveal] { transition: opacity var(--t-enter) var(--ease) .12s; }
+[data-reveal]:not(.is-visible) { opacity: 0; transform: none; }
+[data-reveal].is-visible { opacity: 1; transform: none; }
+[data-reveal]:not(.is-visible) :is(.kicker, .eyebrow)::before { transform: scaleX(0); }
+
+/* link cards: a signal runs along the bottom trace on hover/focus */
+:is(a.program-card, a.related-program, a.value-card, .upcoming-strip li, a.notice-row, a.member-card) {
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0 2px;
+  transition: background-size .28s var(--ease), border-color var(--t-ui) var(--ease);
+}
+:is(a.program-card, a.related-program, a.value-card, .upcoming-strip li, a.notice-row, a.member-card):is(:hover, :focus-visible) { background-size: 100% 2px; }
+.upcoming-strip li { background-image: linear-gradient(var(--on-band), var(--on-band)); }
+
+/* home: the die grid is scanned once, like a wafer prober */
+.hero-v2__grid::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--on-band) 9%, transparent) 70%, color-mix(in srgb, var(--on-band) 28%, transparent) 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--on-band) 55%, transparent);
+  opacity: 0;
+  animation: die-scan 1.9s var(--ease) .25s 1 both;
+}
+@keyframes die-scan {
+  0% { opacity: 1; transform: translateY(-100%); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(460%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  [data-reveal]:not(.is-visible) { opacity: 1; }
+  [data-reveal]:not(.is-visible) :is(.kicker, .eyebrow)::before { transform: none; }
+}

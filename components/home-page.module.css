@@ -202,14 +202,14 @@
     min-width: 188px;
     border: 1px solid var(--line-strong);
     background: var(--paper);
-    opacity: 0;
+    clip-path: inset(0 0 100% 0);     /* unfolds downward (DESIGN_SYSTEM.md §7 motion) */
     visibility: hidden;
     pointer-events: none;
-    transition: opacity .12s, visibility .12s;
+    transition: clip-path .16s cubic-bezier(.2, 0, 0, 1), visibility 0s linear .16s;
   }
   :global(.nav-group__menu)::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }   /* hover bridge */
   :global(.nav-group.is-open .nav-group__menu),
-  :global(.nav-group:has(:focus-visible) .nav-group__menu) { opacity: 1; visibility: visible; pointer-events: auto; }
+  :global(.nav-group:has(:focus-visible) .nav-group__menu) { clip-path: inset(0 0 0 0); visibility: visible; pointer-events: auto; transition: clip-path .16s cubic-bezier(.2, 0, 0, 1), visibility 0s; }
   :global(.nav-group__menu a) { display: block; padding: 11px 16px; border-radius: 0; color: var(--ink); white-space: nowrap; }
   :global(.nav-group__menu a + a) { border-top: 1px solid var(--line); }
   :global(.nav-group__menu a:hover) { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
