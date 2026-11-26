@@ -17,3 +17,9 @@
 .table .button { min-height: 34px; padding: 0 14px; }
 .inactive td { color: var(--muted); }
 .touched td { background: color-mix(in srgb, var(--cyan) 8%, transparent); }
+/* Sign in with Google button: light / dark themes from Google's branding guidelines (G mark untouched). */
+.google { display: inline-flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px 0 12px; border: 1px solid #747775; border-radius: 22px; background: #fff; color: #1f1f1f; font-family: Roboto, Arial, "Noto Sans KR", sans-serif; font-size: 14px; font-weight: 500; letter-spacing: .25px; transition: background .2s, box-shadow .2s; }
+.google:hover { background: #f8faff; box-shadow: 0 1px 2px rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15); }
+.google:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+:global(:root[data-theme="dark"]) .google { border-color: #8e918f; background: #131314; color: #e3e3e3; }
+:global(:root[data-theme="dark"]) .google:hover { background: #1c1c1e; }

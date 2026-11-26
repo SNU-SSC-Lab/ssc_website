@@ -5,7 +5,7 @@ export const portalCopy = {
     kicker: "SERVER PORTAL",
     title: "동아리 서버 포털",
     lead: "SSC 부원 전용입니다. Slack에 등록된 이메일의 Google 계정으로 로그인합니다.",
-    signIn: "Google로 로그인",
+    signIn: "Google 계정으로 로그인",
     signOut: "로그아웃",
     hello: (name: string) => `${name || "부원"}님`,
     account: "서버 계정",

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GoogleMark } from "@/components/google-mark";
 import { SectionPage } from "@/components/section-pages";
 import { portalCopy } from "@/lib/portal-copy";
 import { currentMember } from "@/lib/server/session";
@@ -34,7 +35,10 @@ export default async function ServerPortal({ params, searchParams }: RouteProps)
         {message && <p className={styles.alert} role="alert">{message}</p>}
         {!member && <>
           <p className={styles.lead}>{copy.lead}</p>
-          <a className="button button--primary" href={`/api/auth/google/login?locale=${locale}`}>{copy.signIn}</a>
+          <a className={styles.google} href={`/api/auth/google/login?locale=${locale}`}>
+            <GoogleMark />
+            <span>{copy.signIn}</span>
+          </a>
         </>}
         {member && <div className={styles.card}>
           <h2>{copy.hello(member.display_name)}</h2>
