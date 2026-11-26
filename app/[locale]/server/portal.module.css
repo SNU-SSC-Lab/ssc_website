@@ -16,7 +16,7 @@
 .ok { border-color: color-mix(in srgb, var(--blue) 35%, var(--line)); border-left-color: var(--blue); background: color-mix(in srgb, var(--blue) 7%, var(--surface)); }
 
 /* ---- signed out */
-.signIn { display: grid; justify-items: start; gap: 14px; max-width: 520px; padding: 34px; border: 1px solid var(--line); background: var(--surface); }
+.signIn { display: grid; justify-items: start; gap: 14px; max-width: 520px; padding: 34px; border: 1px solid var(--line-strong); background: var(--surface); }
 .signIn h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.02em; }
 .signIn p { margin: 0; color: var(--muted); }
 .signIn small { color: var(--muted); font-size: .8rem; }
@@ -55,7 +55,7 @@
 :global(:root[data-theme="dark"]) .badge[data-tone="green"] { --tone: #4ade80; }
 
 /* buttons */
-.ghostButton, .linkButton, .saveButton { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 18px; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink); font-size: .86rem; font-weight: 800; transition: border-color .2s, color .2s, background .2s; }
+.ghostButton, .linkButton, .saveButton { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 18px; border: 1px solid var(--line-strong); border-radius: 0; background: transparent; color: var(--ink); font-size: .86rem; font-weight: 800; transition: border-color .2s, color .2s, background .2s; }
 .ghostButton:hover, .linkButton:hover { border-color: var(--blue); color: var(--blue); }
 .linkButton { align-self: flex-start; margin-top: auto; border-color: var(--ink); background: var(--ink); color: var(--paper); }
 .linkButton:hover { color: var(--paper); background: var(--ink-strong); }
@@ -70,7 +70,7 @@
 /* ---- member screen */
 .admin { display: grid; gap: 16px; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
-.search { display: flex; align-items: center; gap: 8px; width: min(340px, 100%); padding: 0 14px; border: 1px solid var(--line); border-radius: 0; background: var(--surface); }
+.search { display: flex; align-items: center; gap: 8px; width: min(340px, 100%); padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--surface); }
 .search span { color: var(--blue); font-size: 1.1rem; }
 .search input { width: 100%; padding: 10px 0; border: 0; background: transparent; color: var(--ink); outline: 0; }
 .search:focus-within { border-color: var(--blue); }
@@ -86,7 +86,7 @@
 .table tbody tr:last-child td { border-bottom: 0; }
 .table th { color: var(--muted); font-family: var(--font-label); font-size: .68rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; background: color-mix(in srgb, var(--surface) 60%, var(--paper)); }
 .table tbody tr:hover td { background: color-mix(in srgb, var(--blue) 4%, transparent); }
-.table select, .table input:not([type="checkbox"]) { padding: 7px 10px; border: 1px solid var(--line); border-radius: 0; background: var(--paper); color: var(--ink); font-size: .86rem; }
+.table select, .table input:not([type="checkbox"]) { padding: 7px 10px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--paper); color: var(--ink); font-size: .86rem; }
 .table input::placeholder { color: color-mix(in srgb, var(--muted) 70%, transparent); }
 .table select:focus, .table input:focus { outline: 2px solid color-mix(in srgb, var(--blue) 45%, transparent); outline-offset: 1px; }
 .table td[data-label] .badge { margin-left: 8px; }
@@ -98,12 +98,12 @@
 .touched td { background: color-mix(in srgb, var(--cyan) 10%, transparent); }
 .saveCell { text-align: right; }
 .saveButton { min-height: 34px; padding: 0 16px; border-color: var(--ink); background: var(--ink); color: var(--paper); }
-.saveButton:disabled { border-color: var(--line); background: transparent; color: var(--muted); cursor: default; }
+.saveButton:disabled { border-color: var(--line-strong); background: transparent; color: var(--muted); cursor: default; }
 
 /* active switch */
 .switch { position: relative; display: inline-flex; vertical-align: middle; }
 .switch input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.switch span { width: 38px; height: 22px; border-radius: 0; background: var(--line); transition: background .2s; }
+.switch span { width: 38px; height: 22px; border-radius: 0; background: var(--line-strong); transition: background .2s; }
 .switch span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 0; background: var(--paper); box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .2s; }
 .switch input:checked + span { background: var(--ink); }
 .switch input:checked + span::after { transform: translateX(16px); }

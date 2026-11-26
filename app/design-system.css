@@ -11,15 +11,15 @@
   --ink: #1b2d52;                                   /* the hoodie navy */
   --ink-strong: #102448;                            /* hoodie front logo */
   --paper: #f4f1ec;                                 /* warm paper */
-  --surface: #faf8f4;
+  --surface: #fdfcfa;                               /* cards stand off the paper */
   --muted: #5d6478;
-  --line: color-mix(in srgb, var(--ink) 18%, var(--paper));
-  --line-strong: color-mix(in srgb, var(--ink) 45%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 32%, var(--paper));          /* dividers, card edges (~2:1) */
+  --line-strong: color-mix(in srgb, var(--ink) 58%, var(--paper));   /* control edges: inputs, buttons, chips (≥3:1) */
   --signal: #c2410c;                                /* state only: errors, focus, "today" */
   --band: #1b2d52;                                  /* flat ink band (hero, footer): never a gradient */
   --on-band: #f4f1ec;
   --on-band-muted: color-mix(in srgb, #f4f1ec 72%, #1b2d52);
-  --on-band-line: color-mix(in srgb, #f4f1ec 18%, #1b2d52);
+  --on-band-line: color-mix(in srgb, #f4f1ec 24%, #1b2d52);
   /* legacy names, mapped so older rules follow the palette */
   --blue: var(--ink);
   --cyan: var(--ink);
@@ -33,10 +33,10 @@
   --ink: #ece7df;
   --ink-strong: #fffaf2;
   --paper: #0f1d38;
-  --surface: #13244a;
+  --surface: #15284f;
   --muted: #a3abbd;
-  --line: color-mix(in srgb, var(--ink) 22%, var(--paper));
-  --line-strong: color-mix(in srgb, var(--ink) 50%, var(--paper));
+  --line: color-mix(in srgb, var(--ink) 32%, var(--paper));
+  --line-strong: color-mix(in srgb, var(--ink) 60%, var(--paper));
   --signal: #f08a4b;
   --band: #18305a;
   --on-band: #ece7df;
@@ -151,6 +151,9 @@ a:is(.program-card, .related-program, .value-card):hover, .upcoming-strip li:hov
 }
 .notice-tag--event { color: var(--signal); }
 .icon-button, .locale-button { border-color: var(--line-strong); }
+/* every control edge is the strong line; content edges the normal line */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea, .search-field { border-color: var(--line-strong); }
+:is(.value-card, .program-card, .detail-card, .related-program, .member-signal-card, .member-roster__item, .member-card, .schedule-item, .upcoming-strip li, .notice-list, .notice-row, .accordion, .accordion article) { border-color: var(--line); }
 .schedule-today span { background: var(--signal); }
 
 /* ---- 7. header: solid paper, a rule, no blur ------------------------------------------------------------ */
@@ -210,7 +213,20 @@ a:is(.program-card, .related-program, .value-card):hover, .upcoming-strip li:hov
 /* ---- 9. small readable numbers (contrast ≥ 4.5:1) ------------------------------------------------------- */
 .member-roster__item .member-signal-card__index, .member-signal-card__index { color: var(--ink); font-family: var(--font-label); }
 
-/* ---- 10. language gate ---------------------------------------------------------------------------------- */
-.language-gate { background: var(--paper); color: var(--ink); }
-.language-gate__content img { display: block; margin: 0 auto; }
-:root[data-theme="dark"] .language-gate__content img { filter: brightness(0) invert(1); opacity: .94; }
+/* ---- 10. schedule board: one ink, ruled lanes ----------------------------------------------------------- */
+/* lanes are told apart by their header labels, not by hue (`!important` beats the per-lane inline --lane) */
+.schedule-board, .schedule-lane, .schedule-item, .lane-dot, .schedule-list__item { --lane: var(--ink) !important; }
+.schedule-board__head { border-bottom: 1px solid var(--line-strong); }
+.schedule-lane { background: transparent; box-shadow: -4px 0 0 -3px var(--line); }        /* a 1px rule on the left */
+.schedule-item { border-color: var(--line-strong); border-left-width: 2px; background: var(--surface); border-radius: 0; }
+.schedule-item.is-range {                                                                   /* hatched, like a drawing */
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 9%, var(--surface)) 0 1px, var(--surface) 1px 7px);
+}
+.schedule-item:hover { border-color: var(--ink); border-left-color: var(--ink); }
+.schedule-item time, .schedule-list__item time { color: var(--ink); font-family: var(--font-label); font-weight: 500; }
+.schedule-month { border-top-color: var(--line-strong); }
+.schedule-today { border-top-color: var(--signal); }
+.schedule-today span { background: var(--signal); color: #fff; }
+.schedule-sample, .schedule-list__item, .schedule-subscribe__file { border-radius: 0; }
+.schedule-cta { background: var(--ink); color: var(--paper); border-radius: 0; }
+.upcoming-strip .lane-dot { color: var(--on-band-muted); --lane: var(--on-band) !important; }

@@ -7,6 +7,7 @@ import { landing, type Locale } from "@/lib/landing-data";
 import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
 import { closeOnEscape, nextMenuOpenState } from "@/lib/mobile-nav-state.mjs";
 import { resolveTheme } from "@/lib/theme-preference.mjs";
+import { rememberLocale } from "@/lib/locale-choice.mjs";
 import "./home-page.module.css";
 
 type Theme = "dark" | "light";
@@ -113,7 +114,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
       </nav>
       <div className="topbar__actions">
         <button className="icon-button" onClick={() => setSelectedTheme(dark ? "light" : "dark")} aria-label={dark ? ui.switchToLight : ui.switchToDark}>{dark ? "☼" : "◐"}</button>
-        <Link className="locale-button" href={`/${other}${safePath}`} onClick={() => { window.localStorage.setItem("ssc-language", other); setMenuOpen(false); }}>{other.toUpperCase()}</Link>
+        <Link className="locale-button" href={`/${other}${safePath}`} onClick={() => { rememberLocale(other); setMenuOpen(false); }}>{other.toUpperCase()}</Link>
         <button className="menu-toggle" onClick={() => setMenuOpen(nextMenuOpenState)} aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen ? ui.closeMenu : ui.openMenu}><i /><i /></button>
       </div>
     </div>
