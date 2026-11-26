@@ -2,13 +2,14 @@ import Link from "next/link";
 import { getPrograms, type ProgramSlug } from "@/lib/program-data";
 import type { Locale } from "@/lib/site-data";
 
-export function RelatedPrograms({ locale, currentSlug }: { locale: Locale; currentSlug: ProgramSlug }) {
+/** `index`: this section's number on the page (03 without a gallery, 04 with one), so numbers never skip. */
+export function RelatedPrograms({ locale, currentSlug, index = 4 }: { locale: Locale; currentSlug: ProgramSlug; index?: number }) {
   const programs = getPrograms(locale).filter(({ slug }) => slug !== currentSlug);
 
   return <section className="detail-section related-programs" aria-labelledby="related-programs-title">
     <div className="container">
       <header className="detail-section__header">
-        <p className="eyebrow">04 / EXPLORE MORE</p>
+        <p className="eyebrow">{String(index).padStart(2, "0")} / EXPLORE MORE</p>
         <h2 id="related-programs-title">{locale === "ko" ? "다른 프로그램" : "Related programs"}</h2>
       </header>
       <div className="related-programs__grid">

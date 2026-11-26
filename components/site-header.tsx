@@ -103,6 +103,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
                     onClick={() => setOpenGroup(open ? null : group.key)}>
               {group.label}<span aria-hidden="true">▾</span>
             </button>
+            <p className="nav-group__label" aria-hidden="true">{group.label}</p>
             <div id={`nav-${group.key}`} className="nav-group__menu">
               {group.items.map(([href, label]) => <Link key={href} href={`/${locale}${href}`}
                 aria-current={isCurrent(href) ? "page" : undefined} onClick={follow}>{label}</Link>)}

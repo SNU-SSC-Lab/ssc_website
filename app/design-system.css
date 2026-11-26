@@ -1,0 +1,216 @@
+/* ==========================================================================================================
+   SSC "Silicon Section" design system (2026-11-26). Spec: docs/design/DESIGN_SYSTEM.md
+   Source of truth for tokens and the shared look. Loaded after globals.css, whose older rules it overrides
+   (gradients, glows, blur, pills, lifts). New code should use these tokens and classes, not globals.css values.
+   Reference: the SSC hoodie — one navy ink on warm paper, thin technical line drawing, dot-ended leader lines,
+   wide-tracked labels like "06 / SILICON SECTION".
+   ========================================================================================================== */
+
+/* ---- 1. tokens ------------------------------------------------------------------------------------------ */
+:root {
+  --ink: #1b2d52;                                   /* the hoodie navy */
+  --ink-strong: #102448;                            /* hoodie front logo */
+  --paper: #f4f1ec;                                 /* warm paper */
+  --surface: #faf8f4;
+  --muted: #5d6478;
+  --line: color-mix(in srgb, var(--ink) 18%, var(--paper));
+  --line-strong: color-mix(in srgb, var(--ink) 45%, var(--paper));
+  --signal: #c2410c;                                /* state only: errors, focus, "today" */
+  --band: #1b2d52;                                  /* flat ink band (hero, footer): never a gradient */
+  --on-band: #f4f1ec;
+  --on-band-muted: color-mix(in srgb, #f4f1ec 72%, #1b2d52);
+  --on-band-line: color-mix(in srgb, #f4f1ec 18%, #1b2d52);
+  /* legacy names, mapped so older rules follow the palette */
+  --blue: var(--ink);
+  --cyan: var(--ink);
+  --nav: var(--paper);
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-label: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --rule: 1px solid var(--line);
+}
+
+:root[data-theme="dark"] {                          /* blueprint: paper-coloured lines on navy */
+  --ink: #ece7df;
+  --ink-strong: #fffaf2;
+  --paper: #0f1d38;
+  --surface: #13244a;
+  --muted: #a3abbd;
+  --line: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  --line-strong: color-mix(in srgb, var(--ink) 50%, var(--paper));
+  --signal: #f08a4b;
+  --band: #18305a;
+  --on-band: #ece7df;
+  --on-band-muted: color-mix(in srgb, #ece7df 72%, #18305a);
+  --on-band-line: color-mix(in srgb, #ece7df 20%, #18305a);
+  --blue: var(--ink);
+  --cyan: var(--ink);
+  --nav: var(--paper);
+}
+
+/* ---- 2. base -------------------------------------------------------------------------------------------- */
+body { font-family: var(--font-sans); background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: inherit; }
+/* `:root` lifts these above the older `.section h2`-style rules they replace */
+:root :is(h1, h2, h3, h4) { font-weight: 600; letter-spacing: -0.03em; }
+:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }   /* Korean breaks between words, never inside one */
+::selection { background: var(--ink); color: var(--paper); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+.search-field input:focus-visible { outline: none; }
+.search-field:focus-within { outline: 2px solid var(--signal); outline-offset: 4px; }
+
+/* no fade-up on scroll, no floating, no lifting */
+[data-reveal], [data-reveal].is-visible { opacity: 1; transform: none; transition: none; }
+.hero-v2__orb { display: none; }
+
+/* ---- 3. labels: "02 / PROGRAMS" (hoodie: "06 / SILICON SECTION") ---------------------------------------- */
+.kicker, .eyebrow, .faq-layout > div > p.kicker {
+  margin: 0 0 18px;
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.faq-layout > div > p.kicker + h2 { margin-top: 0; }
+.faq-layout > div > h2 + p { margin-top: 18px; }
+
+/* ---- 4. page intro: kicker → h1 → lead, the same on every section page --------------------------------- */
+.section-v2 { padding: 112px 0; }
+.section-intro h1, .section-intro h2, .gallery-heading h1, .gallery-heading h2,
+.faq-layout h2, .contact-v2 h1, .contact-v2 h2, .members-hero h1, .detail-hero h1 {
+  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.section-intro > p, .section-intro__copy > p, .gallery-heading > p { color: var(--muted); }
+
+/* ---- 5. surfaces: square, 1px rules, no shadows -------------------------------------------------------- */
+.value-card, .program-card, .detail-card, .related-program, .member-signal-card, .member-roster__item,
+.member-card, .schedule-item, .notice-row, .gallery-modal, .upcoming-strip li {
+  border-radius: 0;
+  box-shadow: none;
+}
+:is(.value-card, .program-card, .related-program, .member-signal-card, .schedule-item, .upcoming-strip li):hover {
+  transform: none;
+  box-shadow: none;
+}
+a:is(.program-card, .related-program, .value-card):hover, .upcoming-strip li:hover { border-color: var(--ink); }
+.member-signal-card:hover { border-color: var(--line); }     /* not a link: no hover cue */
+.value-card__line, .program-card:hover .value-card__line { background: var(--ink); }
+.member-signal-card__trace, .directory-count i { display: none; }
+
+/* program card art: a straight die-tile grid instead of a tilted glow pattern */
+.program-card__visual, .visual-1, .visual-2, .visual-3, .visual-02, .visual-03, .visual-04 { background: var(--band); color: var(--on-band); }
+.program-card__visual::before {
+  inset: 0;
+  transform: none;
+  background-image: linear-gradient(var(--on-band-line) 1px, transparent 1px), linear-gradient(90deg, var(--on-band-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.program-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 800px) { .program-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .program-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- 6. controls: square buttons, chips and tags -------------------------------------------------------- */
+.cta, .button, .filter-row button, .notice-filter button, .icon-button, .locale-button, .menu-toggle,
+.modal-close, .gallery-lightbox__nav, .schedule-today span, .main-nav a, .member-card__avatar {
+  border-radius: 0;
+}
+.cta, .button { min-height: 46px; padding: 0 20px; font-weight: 600; letter-spacing: 0; transition: background .15s, color .15s, border-color .15s; }
+.cta:hover { transform: none; }
+/* primary = ink fill / paper text (both themes); secondary = 1px ink rule */
+.button--primary, .filter-row button.is-active, .notice-filter button.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.button { border: 1px solid var(--ink); background: transparent; color: var(--ink); }
+.button:hover { background: var(--ink); color: var(--paper); }
+.filter-row button, .notice-filter button {
+  border-color: var(--line-strong);
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: .72rem;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.filter-row button:hover, .notice-filter button:hover { border-color: var(--ink); }
+/* tags: outlined, mono, readable in both themes */
+.notice-tag, .notice-tag--event {
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.notice-tag--event { color: var(--signal); }
+.icon-button, .locale-button { border-color: var(--line-strong); }
+.schedule-today span { background: var(--signal); }
+
+/* ---- 7. header: solid paper, a rule, no blur ------------------------------------------------------------ */
+.topbar, .site-header { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: var(--rule); }
+.main-nav { box-shadow: none; }
+
+/* ---- 8. ink bands: hero, detail hero, members, contact, gallery, footer — flat navy, never a gradient ---- */
+.hero-v2, .detail-hero, .detail-gallery, .members-hero, .contact-v2, .gallery-v2, .recruitment-cta,
+.upcoming-strip, .footer-v2, .site-footer {
+  background: var(--band);
+  background-image: none;
+  color: var(--on-band);
+}
+:is(.hero-v2, .detail-hero, .members-hero, .contact-v2, .gallery-v2, .recruitment-cta, .upcoming-strip, .detail-gallery) :is(.kicker, .eyebrow) {
+  color: var(--on-band-muted);
+}
+.hero-v2__lede, .members-hero h1 + p, .detail-hero__copy > p:last-child, .contact-v2 p:not(.kicker),
+.gallery-heading > p, .recruitment-cta p:last-child, .directory-count span, .hero-v2__metrics span,
+.scroll-cue, .upcoming-strip li time, .upcoming-strip__head a, .detail-gallery figcaption {
+  color: var(--on-band-muted);
+}
+.scroll-cue span { background: var(--on-band-muted); }
+/* die-tile grid lines, no fade mask */
+.hero-v2__grid, .members-hero::before, .detail-hero::before {
+  background-image: linear-gradient(var(--on-band-line) 1px, transparent 1px), linear-gradient(90deg, var(--on-band-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: .55;
+}
+/* circuit lines become leader lines: straight, thin, ending in a dot */
+.hero-v2__circuit { opacity: 1; }
+.hero-v2__circuit span { height: 1px; background: var(--on-band-muted); opacity: .55; transform: none !important; }   /* straight, like the hoodie's leader lines */
+.hero-v2__circuit span::after { top: -2px; right: -3px; width: 5px; height: 5px; border: 0; border-radius: 50%; background: var(--on-band); }
+/* the big "00 / 01" index: an outlined numeral, like a drawing, not a glow */
+.detail-hero__index { color: transparent; -webkit-text-stroke: 1px var(--on-band-muted); letter-spacing: 0; opacity: 1; }
+.program-card__visual b { font-family: var(--font-label); font-weight: 500; letter-spacing: -0.04em; }
+.hero-v2 h1 { letter-spacing: -0.035em; }
+.directory-count strong { font-family: var(--font-label); font-weight: 500; letter-spacing: -0.02em; }
+.directory-count { border-left-color: var(--on-band-line); }
+/* buttons on a band */
+.cta--solid, .cta--light { background: var(--on-band); color: var(--band); }
+.cta--solid:hover, .cta--light:hover { background: color-mix(in srgb, var(--on-band) 86%, var(--band)); }
+.cta--ghost { border: 1px solid var(--on-band-muted); color: var(--on-band); }
+.cta--ghost:hover { border-color: var(--on-band); }
+:is(.hero-v2, .detail-hero, .members-hero, .contact-v2, .gallery-v2, .recruitment-cta, .upcoming-strip, .footer-v2, .site-footer) :focus-visible { outline-color: var(--on-band); }
+
+/* gallery mosaic: a caption plate instead of a dark gradient veil, no zoom */
+.mosaic__item { background: var(--band); }
+.mosaic__item::after { top: auto; height: 46%; background: color-mix(in srgb, var(--band) 82%, transparent); }
+.mosaic__item:hover img { transform: none; }
+.mosaic__item--visual, .mosaic__circuit { background-image: none; background: var(--band); }
+.mosaic__item small { color: var(--on-band-muted); }
+.gallery-modal { border: 1px solid var(--line-strong); }
+.modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--band) 86%, transparent); }
+
+/* ---- 9. small readable numbers (contrast ≥ 4.5:1) ------------------------------------------------------- */
+.member-roster__item .member-signal-card__index, .member-signal-card__index { color: var(--ink); font-family: var(--font-label); }
+
+/* ---- 10. language gate ---------------------------------------------------------------------------------- */
+.language-gate { background: var(--paper); color: var(--ink); }
+.language-gate__content img { display: block; margin: 0 auto; }
+:root[data-theme="dark"] .language-gate__content img { filter: brightness(0) invert(1); opacity: .94; }

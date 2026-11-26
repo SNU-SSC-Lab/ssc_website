@@ -46,7 +46,7 @@ export function ProgramDetailPage({ locale, program }: { locale: Locale; program
           </div>
         </div>
       </section>}
-      <RelatedPrograms locale={locale} currentSlug={program.slug} />
+      <RelatedPrograms locale={locale} currentSlug={program.slug} index={program.images && program.images.length > 0 ? 4 : 3} />
       <RecruitmentCta locale={locale} />
     </main>
     <SiteFooter locale={locale} />

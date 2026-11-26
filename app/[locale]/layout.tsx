@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isLocale, locales, type Locale } from "@/lib/site-data";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "../globals.css";
+import "../design-system.css";
+import { mono, themeScript } from "@/lib/fonts";
 
 type LocaleLayoutProps = {
   children: React.ReactNode;
@@ -46,5 +49,5 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  return <html lang={locale} suppressHydrationWarning><body>{children}</body></html>;
+  return <html lang={locale} className={mono.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head><body>{children}</body></html>;
 }
