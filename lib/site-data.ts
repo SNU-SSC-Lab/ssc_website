@@ -41,7 +41,7 @@ export const content: Record<Locale, Copy> = {
   },
 };
 
-// The member directory uses English group titles and roles in both languages (like a lab's Members tab).
+// The member directory is English only in both languages (like a lab's Members tab): titles and roles.
 type MemberEntry = readonly [name: string, roleKo?: string, roleEn?: string];
 export const memberGroups: { key: string; title: Record<Locale, string>; label: string; members: readonly MemberEntry[] }[] = [
   { key: "leadership", title: { ko: "Leadership", en: "Leadership" }, label: "Leadership", members: [["배성준", "President", "President"], ["김예원", "Vice President", "Vice President"], ["안휘준", "Vice President", "Vice President"]] },
