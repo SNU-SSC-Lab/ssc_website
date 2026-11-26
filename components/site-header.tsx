@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { landing, type Locale } from "@/lib/landing-data";
 import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
 import { closeOnEscape, nextMenuOpenState } from "@/lib/mobile-nav-state.mjs";
@@ -56,28 +56,59 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
     document.documentElement.dataset.theme = theme;
     window.localStorage.setItem("ssc-theme", theme);
   }, [theme]);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    const close = (event: KeyboardEvent) => setMenuOpen((open) => closeOnEscape(open, event.key));
+    const close = (event: KeyboardEvent) => {
+      setMenuOpen((open) => closeOnEscape(open, event.key));
+      if (event.key === "Escape") setOpenGroup(null);
+    };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
+  }, []);
+  useEffect(() => {   // a click outside the menu closes an open group (touch screens have no mouse leave)
+    const outside = (event: PointerEvent) => {
+      if (navRef.current && !navRef.current.contains(event.target as Node)) setOpenGroup(null);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
   }, []);
   useEffect(() => {
     document.body.classList.toggle("mobile-menu-open", menuOpen);
     return () => document.body.classList.remove("mobile-menu-open");
   }, [menuOpen]);
-  const nav = [
-    ["", locale === "ko" ? "홈" : "Home"],
-    ["/about", copy.nav.about], ["/programs", copy.nav.programs], ["/schedule", copy.nav.schedule],
-    ["/gallery", copy.nav.gallery], ["/news", copy.nav.news],
-    ["/members", locale === "ko" ? "멤버" : "Members"], ["/contact", copy.nav.contact], ["/server", copy.nav.server],
+  // Three groups instead of a long row; the logo is the way home. Every link stays in the page (CSS shows a
+  // group on hover, focus or click), so crawlers and the navigation test still see all of them.
+  const groups: { key: string; label: string; items: [string, string][] }[] = [
+    { key: "ssc", label: copy.navGroups.ssc,
+      items: [["/about", copy.nav.about], ["/members", locale === "ko" ? "멤버" : "Members"], ["/contact", copy.nav.contact]] },
+    { key: "activity", label: copy.navGroups.activity,
+      items: [["/programs", copy.nav.programs], ["/schedule", copy.nav.schedule], ["/gallery", copy.nav.gallery], ["/news", copy.nav.news]] },
+    { key: "infra", label: copy.navGroups.infra, items: [["/server", copy.nav.server]] },
   ];
+  const isCurrent = (href: string) => safePath === href || safePath.startsWith(`${href}/`);
+  const follow = () => { setMenuOpen(false); setOpenGroup(null); };
   return <header className="topbar">
     <div className="container topbar__inner">
       <Link className="wordmark" href={`/${locale}`} aria-label={ui.home}>
         <Image src="/images/brand/logo-letter-alpha.png" alt="SNU SemiCon" width={240} height={100} />
       </Link>
-      <nav id="primary-navigation" className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label={ui.primaryNavigation}>
-        {nav.map(([href, label]) => <Link key={href} href={`/${locale}${href}`} aria-current={safePath === href || (href !== "" && safePath.startsWith(`${href}/`)) ? "page" : undefined} onClick={() => setMenuOpen(false)}>{label}</Link>)}
+      <nav id="primary-navigation" ref={navRef} className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label={ui.primaryNavigation}>
+        {groups.map((group) => {
+          const open = openGroup === group.key;
+          const current = group.items.some(([href]) => isCurrent(href));
+          return <div key={group.key} className={`nav-group${open ? " is-open" : ""}${current ? " is-current" : ""}`}
+                      onMouseEnter={() => setOpenGroup(group.key)} onMouseLeave={() => setOpenGroup(null)}>
+            <button type="button" className="nav-group__toggle" aria-expanded={open} aria-controls={`nav-${group.key}`}
+                    onClick={() => setOpenGroup(open ? null : group.key)}>
+              {group.label}<span aria-hidden="true">▾</span>
+            </button>
+            <div id={`nav-${group.key}`} className="nav-group__menu">
+              {group.items.map(([href, label]) => <Link key={href} href={`/${locale}${href}`}
+                aria-current={isCurrent(href) ? "page" : undefined} onClick={follow}>{label}</Link>)}
+            </div>
+          </div>;
+        })}
       </nav>
       <div className="topbar__actions">
         <button className="icon-button" onClick={() => setSelectedTheme(dark ? "light" : "dark")} aria-label={dark ? ui.switchToLight : ui.switchToDark}>{dark ? "☼" : "◐"}</button>
