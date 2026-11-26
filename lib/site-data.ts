@@ -44,7 +44,7 @@ export const content: Record<Locale, Copy> = {
 // The member directory is English only in both languages (like a lab's Members tab): titles and roles.
 type MemberEntry = readonly [name: string, roleKo?: string, roleEn?: string];
 export const memberGroups: { key: string; title: Record<Locale, string>; label: string; members: readonly MemberEntry[] }[] = [
-  { key: "leadership", title: { ko: "Leadership", en: "Leadership" }, label: "Leadership", members: [["배성준", "President", "President"], ["김예원", "Vice President", "Vice President"], ["안휘준", "Vice President", "Vice President"]] },
+  { key: "leadership", title: { ko: "Leadership", en: "Leadership" }, label: "Leadership", members: [["배성준", "President", "President"], ["김예원", "Vice President", "Vice President"], ["안휘준", "Vice President", "Vice President"], ["도재겸", "Vice President", "Vice President"]] },
   { key: "advisors", title: { ko: "Advisors", en: "Advisors" }, label: "Advisors", members: [["오세현", "Advisor", "Advisor"], ["한수관", "Advisor", "Advisor"]] },
   { key: "founders", title: { ko: "Founders", en: "Founders" }, label: "Founders", members: [["박병규", "Founder", "Founder"], ["성정후", "Founder", "Founder"]] },
   { key: "members", title: { ko: "1st Generation Members", en: "1st Generation Members" }, label: "1st Generation", members: [["김규림"], ["박서정"], ["이효서"], ["윤태현"], ["이예지"], ["박동휘"], ["이상원"], ["이상준"], ["임시훈"], ["김동건"], ["박형영"]] },
