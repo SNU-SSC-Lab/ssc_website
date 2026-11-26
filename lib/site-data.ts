@@ -41,11 +41,12 @@ export const content: Record<Locale, Copy> = {
   },
 };
 
+// The member directory uses English group titles and roles in both languages (like a lab's Members tab).
 type MemberEntry = readonly [name: string, roleKo?: string, roleEn?: string];
 export const memberGroups: { key: string; title: Record<Locale, string>; label: string; members: readonly MemberEntry[] }[] = [
-  { key: "leadership", title: { ko: "운영진", en: "Leadership" }, label: "Leadership", members: [["배성준", "회장", "President"], ["김예원", "부회장", "Vice President"], ["안휘준", "부회장", "Vice President"]] },
-  { key: "advisors", title: { ko: "고문", en: "Advisors" }, label: "Advisors", members: [["오세현", "고문", "Advisor"], ["한수관", "고문", "Advisor"]] },
-  { key: "founders", title: { ko: "Founder", en: "Founders" }, label: "Founders", members: [["박병규", "Founder", "Founder"], ["성정후", "Founder", "Founder"]] },
-  { key: "members", title: { ko: "1기 Members", en: "1st Generation Members" }, label: "1st Generation", members: [["김규림"], ["박서정"], ["이효서"], ["윤태현"], ["이예지"], ["박동휘"], ["이상원"], ["이상준"], ["임시훈"], ["김동건"], ["박형영"]] },
-  { key: "past", title: { ko: "함께했던 Members", en: "Past Members" }, label: "Past Members", members: [["지하은", "Founder", "Founder"], ["정석하", "Member", "Member"]] },
+  { key: "leadership", title: { ko: "Leadership", en: "Leadership" }, label: "Leadership", members: [["배성준", "President", "President"], ["김예원", "Vice President", "Vice President"], ["안휘준", "Vice President", "Vice President"]] },
+  { key: "advisors", title: { ko: "Advisors", en: "Advisors" }, label: "Advisors", members: [["오세현", "Advisor", "Advisor"], ["한수관", "Advisor", "Advisor"]] },
+  { key: "founders", title: { ko: "Founders", en: "Founders" }, label: "Founders", members: [["박병규", "Founder", "Founder"], ["성정후", "Founder", "Founder"]] },
+  { key: "members", title: { ko: "1st Generation Members", en: "1st Generation Members" }, label: "1st Generation", members: [["김규림"], ["박서정"], ["이효서"], ["윤태현"], ["이예지"], ["박동휘"], ["이상원"], ["이상준"], ["임시훈"], ["김동건"], ["박형영"]] },
+  { key: "past", title: { ko: "Past Members", en: "Past Members" }, label: "Past Members", members: [["지하은", "Founder", "Founder"], ["정석하", "Member", "Member"]] },
 ];
