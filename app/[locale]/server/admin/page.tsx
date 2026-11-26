@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { MemberAdmin } from "@/components/member-admin";
 import { SectionPage } from "@/components/section-pages";
-import { portalCopy } from "@/lib/portal-copy";
+import { memberStats, plainCopy, portalCopy } from "@/lib/portal-copy";
 import { listMembers } from "@/lib/server/db";
 import { currentMember, sessionHash } from "@/lib/server/session";
 import { isLocale } from "@/lib/site-data";
@@ -27,53 +28,33 @@ export default async function MembersAdmin({ params, searchParams }: RouteProps)
   const me = await currentMember();
   const hash = await sessionHash();
   if (!me || me.role !== "operator" || !hash) redirect(`/${locale}/server`);
-  const members = await listMembers(hash);
+  const rows = await listMembers(hash);
+  const members = rows.map((m) => ({
+    member_id: String(m.member_id), display_name: m.display_name, email: m.email, role: m.role,
+    linux_account: m.linux_account, active: m.active, google_linked: m.google_linked,
+  }));
+  const stats = memberStats(members);
   const { result, member } = await searchParams;
   const message = result ? copy.result[result] ?? copy.result.invalid : null;
+  const ok = result === "updated" || result === "unchanged";
 
   return <SectionPage locale={locale} path="/server/admin">
     <section className={`section-v2 ${styles.portal}`}>
-      <div className="container">
-        <p className="kicker">{copy.kicker}</p>
-        <h1 className={styles.title}>{copy.adminTitle}</h1>
+      <div className={`container ${styles.intro}`}>
+        <div>
+          <Link className={styles.back} href={`/${locale}/server`}>← {copy.back}</Link>
+          <p className="kicker">{copy.kicker}</p>
+          <h1 className={styles.title}>{copy.adminTitle}</h1>
+        </div>
         <p className={styles.lead}>{copy.adminLead}</p>
-        <p><Link href={`/${locale}/server`}>← {copy.back}</Link></p>
-        {message && <p className={result === "updated" || result === "unchanged" ? styles.ok : styles.alert} role="status">{message}</p>}
-        {members.length === 0 ? <p className="empty-state">{copy.empty}</p> :
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead><tr>
-                <th>{copy.columns.name}</th><th>{copy.columns.email}</th><th>{copy.columns.role}</th>
-                <th>{copy.columns.account}</th><th>{copy.columns.active}</th><th>{copy.columns.google}</th><th />
-              </tr></thead>
-              <tbody>
-                {members.map((m) => {
-                  const form = `member-${m.member_id}`;
-                  return <tr key={m.member_id} className={[!m.active && styles.inactive, member === m.member_id && styles.touched].filter(Boolean).join(" ")}>
-                    <td>{m.display_name || "—"}</td>
-                    <td>{m.email}</td>
-                    <td>
-                      <select name="role" form={form} defaultValue={m.role} aria-label={copy.columns.role}>
-                        <option value="member">{copy.roles.member}</option>
-                        <option value="operator">{copy.roles.operator}</option>
-                      </select>
-                    </td>
-                    <td><input name="linux_account" form={form} defaultValue={m.linux_account ?? ""} placeholder="ssc00"
-                               pattern="ssc[0-9]{2}" size={6} aria-label={copy.columns.account} /></td>
-                    <td><input type="checkbox" name="active" form={form} defaultChecked={m.active} aria-label={copy.columns.active} /></td>
-                    <td>{m.google_linked ? copy.linked : copy.notLinked}</td>
-                    <td>
-                      <form id={form} action={saveMember}>
-                        <input type="hidden" name="locale" value={locale} />
-                        <input type="hidden" name="member_id" value={m.member_id} />
-                        <button className="button" type="submit">{copy.save}</button>
-                      </form>
-                    </td>
-                  </tr>;
-                })}
-              </tbody>
-            </table>
-          </div>}
+      </div>
+      <div className="container">
+        <dl className={`${styles.stats} ${styles.statsWide}`}>
+          {(["total", "active", "pending", "operators"] as const).map((key) =>
+            <div key={key}><dt>{copy.stats[key]}</dt><dd>{stats[key]}</dd></div>)}
+        </dl>
+        {message && <p className={ok ? styles.ok : styles.alert} role="status">{message}</p>}
+        <MemberAdmin members={members} copy={plainCopy(copy)} locale={locale} save={saveMember} touched={member} />
       </div>
     </section>
   </SectionPage>;

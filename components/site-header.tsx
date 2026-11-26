@@ -69,7 +69,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
     ["", locale === "ko" ? "홈" : "Home"],
     ["/about", copy.nav.about], ["/programs", copy.nav.programs], ["/schedule", copy.nav.schedule],
     ["/gallery", copy.nav.gallery], ["/news", copy.nav.news],
-    ["/members", locale === "ko" ? "멤버" : "Members"], ["/contact", copy.nav.contact],
+    ["/members", locale === "ko" ? "멤버" : "Members"], ["/contact", copy.nav.contact], ["/server", copy.nav.server],
   ];
   return <header className="topbar">
     <div className="container topbar__inner">

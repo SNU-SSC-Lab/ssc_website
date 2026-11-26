@@ -4,15 +4,34 @@ export const portalCopy = {
   ko: {
     kicker: "SERVER PORTAL",
     title: "동아리 서버 포털",
-    lead: "SSC 부원 전용입니다. Slack에 등록된 이메일의 Google 계정으로 로그인합니다.",
+    lead: "SSC 부원 전용 공간입니다. 내 서버 계정을 확인하고, 곧 CPU·RAM 단위로 동아리 서버를 예약할 수 있습니다.",
+    signInTitle: "로그인",
+    signInBody: "Slack 프로필에 등록된 이메일과 같은 Google 계정으로 로그인하세요.",
     signIn: "Google 계정으로 로그인",
+    signInNote: "가입 화면은 없습니다. Slack에 들어오면 운영진이 등록해 드립니다.",
     signOut: "로그아웃",
     hello: (name: string) => `${name || "부원"}님`,
+    cards: {
+      account: "내 계정",
+      reserve: "서버 예약",
+      admin: "운영진",
+      help: "도움말",
+    },
     account: "서버 계정",
-    noAccount: "서버 계정 배정 대기 중입니다. 계정이 배정되기 전에는 예약할 수 없습니다.",
-    reserveSoon: "서버 예약 기능은 준비 중입니다.",
-    admin: "회원 관리 (운영진)",
-    back: "포털로",
+    assigned: "배정됨",
+    pending: "배정 대기",
+    noAccount: "서버 계정이 배정되면 예약할 수 있습니다. 필요하면 운영진에게 Slack으로 알려 주세요.",
+    role: { member: "부원", operator: "운영진" } as Record<string, string>,
+    soon: "준비 중",
+    reserveBody: "원하는 시간에 CPU·RAM을 나눠 예약하고, 자리가 없으면 대기열에 올라 Slack으로 알림을 받습니다.",
+    reservePoints: ["CPU·RAM 단위 예약", "대기열과 Slack 알림", "시작·종료 알림"],
+    adminBody: "회원의 역할·서버 계정·활성 여부를 관리합니다.",
+    adminLink: "회원 관리 열기",
+    stats: { total: "전체", active: "활성", pending: "계정 대기", operators: "운영진" },
+    helpItems: [
+      "서버 접속 방법은 Slack 공지와 동아리 안내 문서를 참고하세요.",
+      "계정·로그인 문제는 운영진에게 Slack으로 문의하세요.",
+    ],
     login: {
       not_registered: "등록된 부원이 아닙니다. Slack 프로필 이메일과 같은 Google 계정으로 로그인했는지 확인하고, 그래도 안 되면 운영진에게 문의하세요.",
       inactive: "비활성화된 계정입니다. 운영진에게 문의하세요.",
@@ -24,13 +43,18 @@ export const portalCopy = {
       failed: "로그인에 실패했습니다. 다시 시도하세요.",
     } as Record<string, string>,
     adminTitle: "회원 관리",
-    adminLead: "가입 화면은 없습니다. 새 부원은 Slack 입장 알림의 [등록] 버튼으로 들어오고, 여기서 역할과 서버 계정을 정합니다.",
-    columns: { name: "이름", email: "이메일 (Slack)", role: "역할", account: "서버 계정", active: "활성", google: "Google 연결", save: "" },
+    adminLead: "가입 화면은 없습니다. 새 부원은 Slack 입장 알림의 [등록] 버튼이나 운영진의 /portal_register 명령으로 들어오고, 여기서 역할과 서버 계정을 정합니다.",
+    back: "포털로 돌아가기",
+    search: "이름·이메일·계정 검색",
+    filters: { all: "전체", active: "활성", pending: "계정 대기", operators: "운영진", inactive: "비활성" },
+    columns: { member: "회원", role: "역할", account: "서버 계정", active: "활성", google: "Google", save: "" },
     roles: { member: "부원", operator: "운영진" },
     save: "저장",
     linked: "연결됨",
-    notLinked: "—",
+    notLinked: "로그인 전",
+    inactiveBadge: "비활성",
     empty: "등록된 회원이 없습니다.",
+    noMatch: "조건에 맞는 회원이 없습니다.",
     result: {
       updated: "저장했습니다.",
       unchanged: "바뀐 내용이 없습니다.",
@@ -44,15 +68,34 @@ export const portalCopy = {
   en: {
     kicker: "SERVER PORTAL",
     title: "Club Server Portal",
-    lead: "For SSC members only. Sign in with the Google account of the email registered in Slack.",
+    lead: "For SSC members. Check your server account; soon you will reserve the club servers by CPU and RAM.",
+    signInTitle: "Sign in",
+    signInBody: "Use the Google account of the email in your Slack profile.",
     signIn: "Sign in with Google",
+    signInNote: "There is no sign-up. Organizers register you once you join Slack.",
     signOut: "Sign out",
     hello: (name: string) => name || "Member",
+    cards: {
+      account: "My account",
+      reserve: "Reservations",
+      admin: "Organizers",
+      help: "Help",
+    },
     account: "Server account",
-    noAccount: "Your server account has not been assigned yet. You cannot reserve until it is.",
-    reserveSoon: "Server reservations are coming soon.",
-    admin: "Members (organizers)",
-    back: "Back to portal",
+    assigned: "Assigned",
+    pending: "Pending",
+    noAccount: "You can reserve once a server account is assigned. Ask an organizer on Slack if you need one.",
+    role: { member: "Member", operator: "Organizer" } as Record<string, string>,
+    soon: "Coming soon",
+    reserveBody: "Reserve CPU and RAM for the time you need; when the server is full, join the waitlist and get a Slack message.",
+    reservePoints: ["Reserve by CPU and RAM", "Waitlist with Slack alerts", "Start and end reminders"],
+    adminBody: "Manage members' roles, server accounts and access.",
+    adminLink: "Open members",
+    stats: { total: "Total", active: "Active", pending: "No account", operators: "Organizers" },
+    helpItems: [
+      "See the Slack announcements and club guides for how to connect to the servers.",
+      "For account or sign-in problems, message an organizer on Slack.",
+    ],
     login: {
       not_registered: "This account is not a registered member. Use the Google account of your Slack profile email, or ask an organizer.",
       inactive: "This account is deactivated. Please ask an organizer.",
@@ -64,13 +107,18 @@ export const portalCopy = {
       failed: "Sign-in failed. Please try again.",
     } as Record<string, string>,
     adminTitle: "Members",
-    adminLead: "There is no sign-up screen. New members come in through the [Register] button on the Slack join notice; set role and server account here.",
-    columns: { name: "Name", email: "Email (Slack)", role: "Role", account: "Server account", active: "Active", google: "Google", save: "" },
+    adminLead: "There is no sign-up. New members come in through the Slack join notice's [Register] button or an organizer's /portal_register; set role and server account here.",
+    back: "Back to portal",
+    search: "Search name, email or account",
+    filters: { all: "All", active: "Active", pending: "No account", operators: "Organizers", inactive: "Inactive" },
+    columns: { member: "Member", role: "Role", account: "Server account", active: "Active", google: "Google", save: "" },
     roles: { member: "Member", operator: "Organizer" },
     save: "Save",
     linked: "Linked",
-    notLinked: "—",
+    notLinked: "Not yet",
+    inactiveBadge: "Inactive",
     empty: "No members yet.",
+    noMatch: "No members match.",
     result: {
       updated: "Saved.",
       unchanged: "Nothing changed.",
@@ -82,3 +130,21 @@ export const portalCopy = {
     } as Record<string, string>,
   },
 } satisfies Record<Locale, unknown>;
+
+export type PortalCopy = (typeof portalCopy)[Locale];
+export type AdminCopy = Omit<PortalCopy, "hello">;
+
+/** The copy without functions, for client components (functions cannot cross the server/client boundary). */
+export function plainCopy(copy: PortalCopy): AdminCopy {
+  return Object.fromEntries(Object.entries(copy).filter(([, value]) => typeof value !== "function")) as AdminCopy;
+}
+
+/** Counts for the organizer card and the member screen. */
+export function memberStats(members: { active: boolean; role: string; linux_account: string | null }[]) {
+  return {
+    total: members.length,
+    active: members.filter((m) => m.active).length,
+    pending: members.filter((m) => m.active && !m.linux_account).length,
+    operators: members.filter((m) => m.active && m.role === "operator").length,
+  };
+}
