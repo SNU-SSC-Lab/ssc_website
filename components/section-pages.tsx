@@ -143,12 +143,13 @@ export function GalleryPage({ locale }: { locale: Locale }) {
                 }}
                 aria-label={`${ui.galleryDetails} ${item.title}`}
               >
-                {item.image ? (
-                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 700px) 100vw, 50vw" />
-                ) : (
-                  <div className="mosaic__circuit" aria-hidden="true">{String(index + 1).padStart(2, "0")}</div>
-                )}
-                <span><small>{item.label}</small><strong>{item.title}</strong><i>↗</i></span>
+                {/* a figure on the sheet: the photo, and its caption under it (not over it) */}
+                <span className={`mosaic__photo${item.image ? "" : " mosaic__photo--empty"}`}>
+                  {item.image
+                    ? <Image src={item.image} alt={item.alt} fill sizes="(max-width: 700px) 100vw, 50vw" />
+                    : <em aria-hidden="true">{locale === "ko" ? "사진 준비 중" : "Photo to come"}</em>}
+                </span>
+                <span className="mosaic__cap"><small>Fig. 4.{index + 1} · {item.label}</small><strong>{item.title}</strong><i aria-hidden="true">↗</i></span>
               </button>
             ))}
           </div>}

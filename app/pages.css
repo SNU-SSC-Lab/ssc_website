@@ -81,3 +81,54 @@
   .prog-fig__panel.is-active::before { animation: none; display: none; }
 }
 .prog-fig:has(.prog-fig__panel--empty.is-active) figcaption { color: var(--muted); }
+
+/* ---- page background: a drawing sheet ---------------------------------------------------------------------
+   Content pages sit on engineering paper (24 px minor, 120 px major grid) inside a drawing frame with tick
+   marks, the way a datasheet or a layout plot is printed. Not on the landing, where the chip is the background. */
+html:is([data-chip="page"], [data-chip="reveal"]) body {
+  --sheet-major: color-mix(in srgb, var(--ink) 5.5%, transparent);
+  --sheet-minor: color-mix(in srgb, var(--ink) 2.6%, transparent);
+  --sheet-tick: color-mix(in srgb, var(--ink) 30%, transparent);
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--sheet-major) 1px, transparent 1px), linear-gradient(90deg, var(--sheet-major) 1px, transparent 1px),
+                    linear-gradient(var(--sheet-minor) 1px, transparent 1px), linear-gradient(90deg, var(--sheet-minor) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+}
+html:is([data-chip="page"], [data-chip="reveal"]) body::before {
+  content: ""; position: fixed; inset: 10px; z-index: 0; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  background:
+    repeating-linear-gradient(90deg, var(--sheet-tick) 0 1px, transparent 1px 120px) top / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, var(--sheet-tick) 0 1px, transparent 1px 120px) bottom / 100% 6px no-repeat,
+    repeating-linear-gradient(0deg, var(--sheet-tick) 0 1px, transparent 1px 120px) left / 6px 100% no-repeat,
+    repeating-linear-gradient(0deg, var(--sheet-tick) 0 1px, transparent 1px 120px) right / 6px 100% no-repeat;
+}
+/* the page's own wrappers let the sheet show through; bands (ink sections, footer) keep their colour */
+html[data-chip] :is(.site-shell, .section-page, main, .ds-head, .ds-section:not(.ds-section--quote), .section-v2:not(.gallery-v2, .contact-v2)) { background-color: transparent; }
+@media (max-width: 700px) { html:is([data-chip="page"], [data-chip="reveal"]) body::before { display: none; } }
+@media print { html body::before { display: none; } }
+
+/* ---- gallery: figures on the sheet (the fallback mosaic until data/gallery.json has events) ------------------ */
+html[data-chip] .gallery-v2 { background: transparent; color: var(--ink); }
+html[data-chip] .gallery-v2 :is(.kicker, .eyebrow) { color: var(--muted); }
+html[data-chip] .gallery-v2 .gallery-heading :is(h1, h2) { color: var(--ink); }
+html[data-chip] .gallery-v2 .gallery-heading > p { color: var(--muted); }
+html[data-chip] .gallery-v2 .mosaic { grid-template-rows: auto auto; gap: 28px 24px; padding-bottom: clamp(48px, 7vw, 96px); }
+html[data-chip] .gallery-v2 .mosaic__item { display: flex; flex-direction: column; gap: 12px; background: transparent; color: var(--ink); overflow: visible; cursor: pointer; }
+html[data-chip] .gallery-v2 .mosaic__item::after { display: none; }
+.mosaic__photo { position: relative; display: block; flex: 1; min-height: 220px; overflow: hidden; outline: 1px solid var(--line-strong); background: color-mix(in srgb, var(--ink) 4%, var(--paper)); }
+html[data-chip] .gallery-v2 .mosaic__item img { filter: saturate(.85) contrast(1.04); transition: transform .8s cubic-bezier(.2, 0, 0, 1), filter .4s; }
+html[data-chip] .gallery-v2 .mosaic__item:hover img { transform: scale(1.03); filter: none; }
+.mosaic__photo--empty { display: grid; place-items: center; }
+.mosaic__photo--empty::before { content: ""; position: absolute; inset: 14px; border: 1px dashed var(--line-strong); }
+.mosaic__photo--empty em { font: 500 11px/1 var(--font-mono), monospace; font-style: normal; letter-spacing: .14em; color: var(--muted); }
+html[data-chip] .gallery-v2 .mosaic__item > .mosaic__cap { position: static; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding-top: 2px; }
+html[data-chip] .gallery-v2 .mosaic__cap small { grid-column: 1 / -1; font: 500 10px/1.4 var(--font-mono), monospace; letter-spacing: .12em; color: var(--muted); }
+html[data-chip] .gallery-v2 .mosaic__cap strong { font-size: clamp(1.05rem, 1.6vw, 1.3rem); letter-spacing: -.015em; }
+html[data-chip] .gallery-v2 .mosaic__cap i { font-style: normal; transition: transform .25s; }
+html[data-chip] .gallery-v2 .mosaic__item:hover .mosaic__cap i { transform: translate(3px, -3px); }
+@media (max-width: 700px) { html[data-chip] .gallery-v2 .mosaic { grid-template-rows: none; } .mosaic__photo { min-height: 200px; } }
+/* the old overlay rule (.mosaic__item > span, absolute) must not catch the photo frame */
+html[data-chip] .gallery-v2 .mosaic__item > .mosaic__photo { position: relative; inset: auto; display: block; }
+html[data-chip] .gallery-v2 .mosaic__item > .mosaic__photo--empty { display: grid; }
