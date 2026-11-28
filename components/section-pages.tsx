@@ -14,6 +14,7 @@ import { observeRevealNodes } from "@/lib/reveal-observer.mjs";
 import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
 import { GalleryEventGrid } from "@/components/gallery-event-grid";
 import { galleryEvents } from "@/lib/gallery-data";
+import { recruitmentFormUrl } from "@/lib/recruitment.mjs";
 import "./home-page.module.css";
 
 function useReveal() {
@@ -62,7 +63,7 @@ export function ProgramsPage({ locale }: { locale: Locale }) {
   const filteredPrograms = filterPrograms(programs, program) as typeof programs;
   return <SectionPage locale={locale} path="/programs"><section id="programs" className="section-v2 programs-v2">
           <div className="container section-intro" data-reveal>
-            <div><p className="kicker">02 / PROGRAMS</p><h1>{copy.programSection.title}</h1></div>
+            <div><p className="kicker">2 / PROGRAMS</p><h1>{copy.programSection.title}</h1></div>
             <p>{copy.programSection.description}</p>
           </div>
           <div className="container">
@@ -129,7 +130,7 @@ export function GalleryPage({ locale }: { locale: Locale }) {
   }, [galleryItem]);
   return <SectionPage locale={locale} path="/gallery"><section id="gallery" className="section-v2 gallery-v2">
           <div className="container gallery-heading" data-reveal>
-            <div><p className="kicker">04 / MOMENTS</p><h1>{copy.gallerySection.title}</h1></div>
+            <div><p className="kicker">4 / GALLERY</p><h1>{copy.gallerySection.title}</h1></div>
             <p>{copy.gallerySection.description}</p>
           </div>
           {galleryEvents.length > 0 ? <GalleryEventGrid locale={locale} /> : <div className="container mosaic">
@@ -199,7 +200,7 @@ export function NewsPage({ locale }: { locale: Locale }) {
 
   return <SectionPage locale={locale} path="/news"><section id="news" className="section-v2 news-v2">
           <div className="container section-intro" data-reveal>
-            <div><p className="kicker">05 / NEWS</p><h1>{copy.newsSection.title}</h1></div>
+            <div><p className="kicker">5 / NEWS</p><h1>{copy.newsSection.title}</h1></div>
             <p>{copy.newsSection.description} <Link className="news-schedule-link" href={`/${locale}/schedule`}>{locale === "ko" ? "일정 보기 →" : "View schedule →"}</Link></p>
           </div>
           <div className="container news-controls">
@@ -236,32 +237,60 @@ export function NewsPage({ locale }: { locale: Locale }) {
         </section></SectionPage>;
 }
 
+const SSC_EMAIL = "snusemiconductor@gmail.com";
+
+// Contact as the last page of the datasheet: the ways to reach SSC as a pin table, then the FAQ as numbered rows.
 export function ContactPage({ locale }: { locale: Locale }) {
   const copy = landing[locale];
+  const ko = locale === "ko";
   const [faq, setFaq] = useState<number | null>(0);
-  return <SectionPage locale={locale} path="/contact"><section id="contact" className="contact-v2">
-          <div className="container contact-v2__inner" data-reveal>
-            <p className="kicker">LET&apos;S CONNECT</p>
-            <h1>{copy.contact.title}</h1>
-            <p>{copy.contact.description}</p>
-            <div>
-              <a className="cta cta--light" href="mailto:snusemiconductor@gmail.com">{copy.contact.button} <span>↗</span></a>
-              <a className="social-link" href="https://www.instagram.com/snu.ssc/" target="_blank" rel="noreferrer">Instagram ↗</a>
-            </div>
-          </div>
-        </section>
-    <section id="faq" className="section-v2 faq-v2">
-          <div className="container faq-layout">
-            <div data-reveal><p className="kicker">06 / FAQ</p><h2>{copy.faqSection.title}</h2><p>{copy.faqSection.description}</p></div>
-            <div className="accordion" data-reveal>
-              {copy.faq.map((item, index) => (
-                <article key={item.question} className={faq === index ? "is-open" : ""}>
-                  <h3><button onClick={() => setFaq(faq === index ? null : index)} aria-expanded={faq === index}>{item.question}<span>+</span></button></h3>
-                  <div><p>{item.answer}</p></div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+  const [copied, setCopied] = useState(false);
+  const copyEmail = async () => {
+    try { await navigator.clipboard.writeText(SSC_EMAIL); setCopied(true); window.setTimeout(() => setCopied(false), 2200); }
+    catch { window.location.href = `mailto:${SSC_EMAIL}`; }
+  };
+  const newTab = ko ? " (새 탭에서 열림)" : " (opens in a new tab)";
+  return <SectionPage locale={locale} path="/contact">
+    <section id="contact" className="ds-head contact-v3" aria-labelledby="contact-title"><div className="container">
+      <p className="eyebrow">6 / CONTACT</p>
+      <div className="ds-head__grid">
+        <div><h1 id="contact-title">{copy.contact.title}</h1><p className="ds-head__lead">{copy.contact.description}</p></div>
+        <ul className="ds-pins" aria-label={ko ? "연락 방법" : "Ways to reach SSC"}>
+          <li>
+            <span className="ds-pins__name">EMAIL</span>
+            <a href={`mailto:${SSC_EMAIL}`}>{SSC_EMAIL}</a>
+            <button type="button" onClick={copyEmail} aria-live="polite">{copied ? (ko ? "복사됨" : "Copied") : (ko ? "복사" : "Copy")}</button>
+          </li>
+          <li>
+            <span className="ds-pins__name">INSTAGRAM</span>
+            <a href="https://www.instagram.com/snu.ssc/" target="_blank" rel="noreferrer">@snu.ssc<span className="sr-only">{newTab}</span></a>
+            <i aria-hidden="true">↗</i>
+          </li>
+          <li>
+            <span className="ds-pins__name">APPLY</span>
+            <a href={recruitmentFormUrl} target="_blank" rel="noopener noreferrer">{ko ? "2026 하반기 지원서" : "2026 Fall application"}<span className="sr-only">{newTab}</span></a>
+            <i aria-hidden="true">↗</i>
+          </li>
+        </ul>
+      </div>
+    </div></section>
+    <section id="faq" className="ds-section faq-v3" aria-labelledby="faq-title"><div className="container faq-v3__grid">
+      <div className="faq-v3__head">
+        <p className="eyebrow">6.1 / FAQ</p>
+        <h2 id="faq-title">{copy.faqSection.title}</h2>
+        <p>{copy.faqSection.description}</p>
+      </div>
+      <ol className="faq-v3__list">
+        {copy.faq.map((item, index) => {
+          const open = faq === index;
+          return <li key={item.question} className={open ? "is-open" : ""}>
+            <h3><button type="button" onClick={() => setFaq(open ? null : index)} aria-expanded={open} aria-controls={`faq-a-${index}`}>
+              <span className="faq-v3__n">6.1.{index + 1}</span><span>{item.question}</span><i aria-hidden="true" />
+            </button></h3>
+            <div className="faq-v3__a" id={`faq-a-${index}`} role="region" aria-hidden={!open}><div><p>{item.answer}</p></div></div>
+          </li>;
+        })}
+      </ol>
+    </div></section>
   </SectionPage>;
 }
