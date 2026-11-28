@@ -6,6 +6,9 @@
 /* the landing over the chip: dark stage with paper ink, or (light theme) paper with navy ink, the chip drawn as a plot */
 :root { --lp-ink-rgb: 244 241 236; --lp-stage-rgb: 13 22 43; --lp-ink: rgb(var(--lp-ink-rgb)); --lp-stage: rgb(var(--lp-stage-rgb)); }
 :root[data-theme="light"] { --lp-ink-rgb: 27 45 82; --lp-stage-rgb: 244 241 236; --chip-signal: #c2561c; }
+/* the render's palette (read by lib/chip/engine.mjs): paper, ink, the current (live) and the metal layer */
+:root { --chip-paper: #f4f1ec; --chip-ink-c: #1b2d52; --chip-live: #f08a4b; --chip-metal: #8f674a; }
+:root[data-theme="light"] { --chip-live: #db5c1a; --chip-metal: #bd6630; }
 
 .chip-stage__canvas, .chip-stage__still { position: fixed; inset: 0; z-index: 0; display: block; width: 100vw; height: 100vh; pointer-events: none; }
 .chip-stage__still { background: var(--lp-stage) url(/chip/die-still.webp) right -8vw center / auto 92vh no-repeat; }
