@@ -207,9 +207,10 @@
     pointer-events: none;
     transition: clip-path .16s cubic-bezier(.2, 0, 0, 1), visibility 0s linear .16s;
   }
-  :global(.nav-group__menu)::before { content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px; }   /* hover bridge */
+  :global(.nav-group__menu)::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }   /* hover bridge over the 9px gap */
   :global(.nav-group.is-open .nav-group__menu),
-  :global(.nav-group:has(:focus-visible) .nav-group__menu) { clip-path: inset(0 0 0 0); visibility: visible; pointer-events: auto; transition: clip-path .16s cubic-bezier(.2, 0, 0, 1), visibility 0s; }
+  /* open: the clip reaches 14px above the menu so the hover bridge (::before) over the gap stays hittable */
+  :global(.nav-group:has(:focus-visible) .nav-group__menu) { clip-path: inset(-14px -1px -1px -1px); visibility: visible; pointer-events: auto; transition: clip-path .16s cubic-bezier(.2, 0, 0, 1), visibility 0s; }
   :global(.nav-group__menu a) { display: block; padding: 11px 16px; border-radius: 0; color: var(--ink); white-space: nowrap; }
   :global(.nav-group__menu a + a) { border-top: 1px solid var(--line); }
   :global(.nav-group__menu a:hover) { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }

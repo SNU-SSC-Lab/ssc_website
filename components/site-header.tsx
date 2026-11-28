@@ -63,6 +63,10 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const chip = useChip();
   const navRef = useRef<HTMLElement>(null);
+  // a pointer that slips out for a moment (a diagonal move, the edge of the menu) does not close the group
+  const closeTimer = useRef<number | undefined>(undefined);
+  const enterGroup = (key: string) => { window.clearTimeout(closeTimer.current); setOpenGroup(key); };
+  const leaveGroup = () => { window.clearTimeout(closeTimer.current); closeTimer.current = window.setTimeout(() => setOpenGroup(null), 250); };
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
       setMenuOpen((open) => closeOnEscape(open, event.key));
@@ -104,7 +108,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
           const open = openGroup === group.key;
           const current = group.items.some(([href]) => isCurrent(href));
           return <div key={group.key} className={`nav-group${open ? " is-open" : ""}${current ? " is-current" : ""}`}
-                      onMouseEnter={() => setOpenGroup(group.key)} onMouseLeave={() => setOpenGroup(null)}>
+                      onMouseEnter={() => enterGroup(group.key)} onMouseLeave={leaveGroup}>
             <button type="button" className="nav-group__toggle" aria-expanded={open} aria-controls={`nav-${group.key}`}
                     onClick={() => setOpenGroup(open ? null : group.key)}>
               {group.label}<span aria-hidden="true">▾</span>
