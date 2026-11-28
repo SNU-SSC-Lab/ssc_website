@@ -175,13 +175,23 @@ html[data-theme="light"] .chip-backdrop { background: var(--lp-stage); }
 
 /* ---- the yellow room --------------------------------------------------------------------------------------
    Lithography is done under yellow light: the blue is filtered out, so the whole room reads yellow. When the
-   landing reaches the wafer (story 03), the page is multiplied by that filter — render, paper and type alike —
-   by --yr (0..1), set from the scroll by the stage (lib/chip/engine.mjs) or, on phones, chip-backdrop.tsx. */
-:root { --yr-filter: #faf07e; }
-html[data-chip="home"] body::after { content: ""; position: fixed; inset: 0; z-index: 60; pointer-events: none;
-  background: var(--yr-filter); mix-blend-mode: multiply; opacity: var(--yr, 0); }
-@media (prefers-reduced-motion: reduce) { html[data-chip="home"] body::after { transition: opacity .4s; } }
+   landing reaches the wafer (story 03) the page's own layers (type, paper, header, shade) go through the colour
+   matrix #ssc-yellow-room (lib/chip/yellow-room.mjs sets it from the scroll); the chip render filters itself in the
+   shader so the wafer can keep its violet glow. Applied to each child, not the wrapper: a filter on an ancestor
+   would break the fixed shade. */
+html[data-chip="home"][data-yr] .chip-home > *, html[data-chip="home"][data-yr] .chip-backdrop { filter: url(#ssc-yellow-room); }
 /* phones: the wafer's reflection band, a moving highlight clipped to the disc (desktop draws it in the shader) */
 .chip-backdrop__sheen { position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0; mix-blend-mode: screen;
   background: linear-gradient(118deg, transparent 38%, rgba(255,255,240,.28) 46%, rgba(255,255,248,.85) 50%, rgba(255,255,240,.28) 54%, transparent 62%) 0 0 / 300% 100% no-repeat,
               radial-gradient(closest-side, transparent 96%, rgba(255,255,240,.55) 99%, transparent 100%); }
+/* phones: the wafer's violet thin-film glow, a slow rotating sheen of violet and magenta over the disc */
+.chip-backdrop-glow { position: fixed; left: 0; top: 0; z-index: 0; display: none; border-radius: 50%; overflow: hidden; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+.chip-backdrop-glow::before { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 20deg, rgba(128,86,255,0), rgba(128,86,255,.55) 12%, rgba(214,104,230,.42) 22%, rgba(128,86,255,0) 34%,
+              rgba(118,80,255,.38) 58%, rgba(196,96,236,.3) 66%, rgba(128,86,255,0) 78%);
+  -webkit-mask-image: radial-gradient(closest-side, rgba(0,0,0,.35) 30%, #000 75%, transparent 100%); mask-image: radial-gradient(closest-side, rgba(0,0,0,.35) 30%, #000 75%, transparent 100%);
+  filter: blur(10px); animation: chip-film 22s linear infinite, chip-breathe 6s ease-in-out infinite; }
+@keyframes chip-film { to { transform: rotate(360deg); } }
+@keyframes chip-breathe { 50% { opacity: .72; } }
+@media (max-width: 899px) { html[data-chip="home"] .chip-backdrop-glow { display: block; } }
+@media (prefers-reduced-motion: reduce) { .chip-backdrop-glow::before { animation: none; } }

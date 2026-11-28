@@ -10,6 +10,7 @@
 // so the browser draws the images at their real resolution instead of scaling one bitmap. The wafer images are
 // fetched only once the visitor starts scrolling (or after a few idle seconds).
 import { useEffect, useRef, useState } from "react";
+import { setYellowRoom } from "@/lib/chip/yellow-room.mjs";
 
 const E = 158000, NEAR = 9900, DIE = 1900, P = 1980, DIES = 4009;  // µm, as in render_wafer.py
 const TOP = 88;                                                      // the die's top on the first screen (px)
@@ -17,6 +18,7 @@ const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math
 
 export function ChipBackdrop() {
   const root = useRef<HTMLDivElement>(null);
+  const glowRef = useRef<HTMLElement>(null);
   const [deep, setDeep] = useState(false);       // wafer images requested
   const [count, setCount] = useState(1);
   // light theme: the same stills drawn as ink on paper (render_light_stills.py)
@@ -34,6 +36,7 @@ export function ChipBackdrop() {
     const layers = [...el.querySelectorAll<HTMLElement>("[data-um]")];
     const label = el.querySelector<HTMLElement>(".chip-backdrop__count");
     const sheen = el.querySelector<HTMLElement>(".chip-backdrop__sheen");
+    const glow = glowRef.current;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, last = "";
     const wake = () => setDeep(true);
@@ -65,9 +68,16 @@ export function ChipBackdrop() {
       // quiet behind the stories, brighter again once the yellow room is on and the wafer catches the light
       el.style.opacity = String(1 - .62 * smooth(.04, .3, p) + .3 * smooth(.72, .97, p));
       if (label) label.style.opacity = String(smooth(.12, .3, p));
-      // story 03: the yellow room (the page's multiply filter, --yr) and the wafer's reflection band sweeping in
-      const yr = smooth(.72, .97, p);
-      document.documentElement.style.setProperty("--yr", yr.toFixed(2));
+      // story 03: the wafer's reflection band sweeps in and its violet glow comes up; in the light theme the
+      // page also goes into the yellow room (dark keeps its navy and lets the glow carry the scene)
+      const wafer = smooth(.72, .97, p), dark = document.documentElement.dataset.theme !== "light";
+      setYellowRoom(dark ? 0 : wafer);
+      if (glow) {
+        const size = W * (150000 / E) * s;
+        glow.style.width = glow.style.height = `${size}px`;
+        glow.style.transform = `translate(${(W - size) / 2}px, ${cy - size / 2}px)`;
+        glow.style.opacity = String(wafer * (dark ? 1 : .6));
+      }
       if (sheen) {
         const size = W * (150000 / E) * s;
         sheen.style.width = sheen.style.height = `${size}px`;
@@ -83,9 +93,9 @@ export function ChipBackdrop() {
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
     paint();
-    return () => { document.documentElement.style.removeProperty("--yr"); clearTimeout(idle); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
+    return () => { setYellowRoom(0); clearTimeout(idle); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
   }, [deep]);   // the wafer layers join once fetched
-  return <div className="chip-backdrop" ref={root} aria-hidden="true">
+  return <><div className="chip-backdrop" ref={root} aria-hidden="true">
     {/* eslint-disable @next/next/no-img-element -- sized every frame by hand; next/image adds nothing here */}
     {deep && <img data-um={E} src={`/chip/wafer${tone}.webp`} alt="" decoding="async" />}
     {deep && <img data-um={NEAR} data-fade="1" src={`/chip/wafer-near${tone}.webp`} alt="" decoding="async" />}
@@ -93,5 +103,7 @@ export function ChipBackdrop() {
     {/* eslint-enable @next/next/no-img-element */}
     <i className="chip-backdrop__sheen" />
     <p className="chip-backdrop__count"><b>{count.toLocaleString("en-US")}</b> DIES · 150 mm</p>
-  </div>;
+  </div>
+  {/* outside the backdrop, so the yellow-room filter does not turn the violet to mud */}
+  <i className="chip-backdrop-glow" ref={glowRef} aria-hidden="true" /></>;
 }
