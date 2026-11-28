@@ -1,3 +1,4 @@
+import { WaferZoom } from "@/components/chip/wafer-zoom";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -54,6 +55,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <p className="kicker">{story.process.kicker}</p>
         <h2 id="story-process">{story.process.title}</h2>
         <p className="chip-story__body">{story.process.body}</p>
+        <WaferZoom caption={locale === "ko" ? "같은 칩, 웨이퍼 한 장" : "One die, one wafer"} />
         <ol className="chip-steps">{story.process.steps.map(([name, value], i) => <li className="chip-step" key={name}>
           <span className="chip-step__box" aria-hidden="true" /><code>STEP {String(i + 1).padStart(2, "0")}</code><span>{name}</span><time>{value}</time>
         </li>)}</ol>

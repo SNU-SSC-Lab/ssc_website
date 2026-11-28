@@ -183,6 +183,12 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
     block(s) { const engine = engineRef.current; return engine ? (blockFor(s, engine.modules) as Block | null) : null; },
   }), [intercept]);
 
+  // phones and browsers without WebGL draw the chip from stills; pages can show their own still-only scenes
+  useEffect(() => {
+    if (supported === undefined || supported === null) return;
+    document.documentElement.dataset.stage = supported ? "gl" : "still";
+  }, [supported]);
+
   return <ChipContext.Provider value={api}>
     <div className="chip-stage" aria-hidden="true">
       {supported !== false && <canvas ref={canvasRef} className="chip-stage__canvas" />}
