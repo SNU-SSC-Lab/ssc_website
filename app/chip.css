@@ -195,3 +195,32 @@ a.rev-entry:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
   html:has(.chip-home) { scroll-snap-type: y proximity; scroll-padding-top: 70px; }
   .chip-home :is(.chip-hero, .chip-story) { scroll-snap-align: start; }
 }
+
+/* ---- type on the landing --------------------------------------------------------------------------------
+   The slogan is English (Michroma, wide, one weight: close to the uniform lettering); numbers and small labels
+   are Oxanium; Korean stays Pretendard but never in one tone: headings run light with a bold word, the line
+   under the slogan is light and large, the lede regular and small. */
+.chip-lockup { display: flex; align-items: center; gap: 16px; margin-bottom: 30px; color: var(--lp-ink); }
+.chip-lockup__snu { width: 42px; height: auto; filter: brightness(0) invert(1); opacity: .92; }
+.chip-lockup__rule { width: 1px; height: 38px; background: rgb(var(--lp-ink-rgb) / .35); }
+.chip-lockup__ssc { width: 150px; height: auto; display: block; }
+.chip-lockup__name { white-space: pre-line; font-size: 12px; line-height: 1.45; font-weight: 500; letter-spacing: .02em; color: rgb(var(--lp-ink-rgb) / .72); }
+.chip-home .kicker { font-family: var(--font-tech), var(--font-label); font-weight: 500; letter-spacing: .18em; }
+.chip-hero h1 { max-width: none; margin: 18px 0 22px; font-family: var(--font-slogan), var(--font-sans); font-weight: 400;
+  font-size: clamp(1.9rem, 3.1vw, 3rem); line-height: 1.16; letter-spacing: -.005em; }
+.chip-hero__sub { margin: 0 0 14px; font-size: clamp(1.3rem, 1.9vw, 1.75rem); line-height: 1.35; font-weight: 300; letter-spacing: -.02em; color: var(--lp-ink); }
+.chip-hero__sub strong, .chip-story h2 strong { font-weight: 700; }
+.chip-hero__lede { font-size: .98rem; }
+.chip-story h2 { font-weight: 300; letter-spacing: -.035em; }
+.chip-readout { font-family: var(--font-tech), var(--font-label); }
+.chip-readout dd { font-size: 17px; font-weight: 600; }
+.chip-stats b { font-family: var(--font-tech), var(--font-sans); font-weight: 600; letter-spacing: 0; }
+.chip-stats span, .chip-rows i, .chip-step code, .chip-step time { font-family: var(--font-tech), var(--font-label); }
+.chip-rows i { font-size: 13px; font-weight: 600; }
+@media (max-width: 899px) {
+  .chip-lockup { gap: 12px; margin-bottom: 20px; }
+  .chip-lockup__snu { width: 34px; }
+  .chip-lockup__rule { height: 30px; }
+  .chip-lockup__ssc { width: 112px; }
+  .chip-hero h1 { font-size: min(1.55rem, 6.2vw); }
+}
