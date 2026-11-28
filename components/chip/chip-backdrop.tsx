@@ -19,6 +19,15 @@ export function ChipBackdrop() {
   const root = useRef<HTMLDivElement>(null);
   const [deep, setDeep] = useState(false);       // wafer images requested
   const [count, setCount] = useState(1);
+  // light theme: the same stills drawn as ink on paper (render_light_stills.py)
+  const [tone, setTone] = useState("");
+  useEffect(() => {
+    const html = document.documentElement, check = () => setTone(html.dataset.theme === "light" ? "-light" : "");
+    check();
+    const mo = new MutationObserver(check);
+    mo.observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => mo.disconnect();
+  }, []);
   useEffect(() => {
     const el = root.current;
     if (!el) return;
@@ -66,9 +75,9 @@ export function ChipBackdrop() {
   }, [deep]);   // the wafer layers join once fetched
   return <div className="chip-backdrop" ref={root} aria-hidden="true">
     {/* eslint-disable @next/next/no-img-element -- sized every frame by hand; next/image adds nothing here */}
-    {deep && <img data-um={E} src="/chip/wafer.webp" alt="" decoding="async" />}
-    {deep && <img data-um={NEAR} data-fade="1" src="/chip/wafer-near.webp" alt="" decoding="async" />}
-    <img data-um={DIE} data-fade="1" src="/chip/die-still.webp" alt="" decoding="async" />
+    {deep && <img data-um={E} src={`/chip/wafer${tone}.webp`} alt="" decoding="async" />}
+    {deep && <img data-um={NEAR} data-fade="1" src={`/chip/wafer-near${tone}.webp`} alt="" decoding="async" />}
+    <img data-um={DIE} data-fade="1" src={`/chip/die-still${tone}.webp`} alt="" decoding="async" />
     {/* eslint-enable @next/next/no-img-element */}
     <p className="chip-backdrop__count"><b>{count.toLocaleString("en-US")}</b> DIES · 150 mm</p>
   </div>;

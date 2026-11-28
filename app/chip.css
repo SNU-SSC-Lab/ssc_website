@@ -3,14 +3,17 @@
    between pages. Loaded after design-system.css.
    ========================================================================================================== */
 :root { --chip-bg: #18284a; --chip-stage: #0d162b; --chip-ink: #f4f1ec; --chip-signal: #f08a4b; }
+/* the landing over the chip: dark stage with paper ink, or (light theme) paper with navy ink, the chip drawn as a plot */
+:root { --lp-ink-rgb: 244 241 236; --lp-stage-rgb: 13 22 43; --lp-ink: rgb(var(--lp-ink-rgb)); --lp-stage: rgb(var(--lp-stage-rgb)); }
+:root[data-theme="light"] { --lp-ink-rgb: 27 45 82; --lp-stage-rgb: 244 241 236; --chip-signal: #c2561c; }
 
 .chip-stage__canvas, .chip-stage__still { position: fixed; inset: 0; z-index: 0; display: block; width: 100vw; height: 100vh; pointer-events: none; }
-.chip-stage__still { background: var(--chip-stage) url(/chip/die-still.webp) right -8vw center / auto 92vh no-repeat; }
+.chip-stage__still { background: var(--lp-stage) url(/chip/die-still.webp) right -8vw center / auto 92vh no-repeat; }
 html:not([data-chip="home"]):not([data-chip="reveal"]) :is(.chip-stage__canvas, .chip-stage__still) { visibility: hidden; }
 /* content above the canvas; :where() keeps this at zero specificity so the header keeps its own
    sticky position and z-index (otherwise the page bar would sit over the open nav menu) */
 :where(body > :not(.chip-stage)) { position: relative; z-index: 1; }
-html[data-chip="home"] body { background: var(--chip-stage); }
+html[data-chip="home"] body { background: var(--lp-stage); }
 
 /* page → page: the page thins out and the chip shows through */
 html[data-chip="reveal"] body > :not(.chip-stage) { opacity: 0; transition: opacity .46s cubic-bezier(.4, 0, .2, 1); }
@@ -18,7 +21,7 @@ html[data-chip="reveal"] body > :not(.chip-stage) { opacity: 0; transition: opac
 /* the selection brackets and the opening page */
 .chip-stage__sel { position: fixed; z-index: 55; pointer-events: none; opacity: 0; transition: opacity .18s; }
 .chip-stage__sel[data-on] { opacity: 1; }
-.chip-stage__sel i { position: absolute; width: 14px; height: 14px; border: 2px solid var(--chip-ink); }
+.chip-stage__sel i { position: absolute; width: 14px; height: 14px; border: 2px solid var(--lp-ink); }
 .chip-stage__sel i:nth-child(1) { left: -6px; top: -6px; border-width: 2px 0 0 2px; }
 .chip-stage__sel i:nth-child(2) { right: -6px; top: -6px; border-width: 2px 2px 0 0; }
 .chip-stage__sel i:nth-child(3) { left: -6px; bottom: -6px; border-width: 0 0 2px 2px; }
@@ -37,23 +40,23 @@ html[data-chip-enter] body > :not(.chip-stage) main { animation: chip-enter .7s 
 }
 
 /* ---- landing over the stage ---------------------------------------------------------------------------- */
-.chip-home { color: var(--chip-ink); }
+.chip-home { color: var(--lp-ink); }
 .chip-shade { position: fixed; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, rgba(13,22,43,.94) 0%, rgba(13,22,43,.62) 36%, rgba(13,22,43,0) 60%); }
+  background: linear-gradient(90deg, rgb(var(--lp-stage-rgb) / .94) 0%, rgb(var(--lp-stage-rgb) / .62) 36%, rgb(var(--lp-stage-rgb) / 0) 60%); }
 .chip-home main { position: relative; }
 .chip-hero { min-height: calc(100vh - 78px); display: flex; align-items: flex-end; padding-bottom: 12vh; box-sizing: border-box; }
 .chip-hero .kicker, .chip-story .kicker { color: var(--chip-signal); }
-.chip-hero h1 { margin: 20px 0 16px; max-width: 760px; font-size: clamp(2.6rem, 5.2vw, 5rem); line-height: 1.02; letter-spacing: -.035em; color: var(--chip-ink); }
+.chip-hero h1 { margin: 20px 0 16px; max-width: 760px; font-size: clamp(2.6rem, 5.2vw, 5rem); line-height: 1.02; letter-spacing: -.035em; color: var(--lp-ink); }
 .chip-cut { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
 .chip-cut > span { display: inline-block; }
-.chip-hero__lede { max-width: 520px; margin: 0; white-space: pre-line; font-size: 1.06rem; line-height: 1.65; color: rgba(244,241,236,.74); }
+.chip-hero__lede { max-width: 520px; margin: 0; white-space: pre-line; font-size: 1.06rem; line-height: 1.65; color: rgb(var(--lp-ink-rgb) / .74); }
 .chip-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-.chip-home .cta--solid { background: var(--chip-ink); color: var(--chip-bg); }
-.chip-home .cta--line { border: 1px solid rgba(244,241,236,.45); color: var(--chip-ink); }
+.chip-home .cta--solid { background: var(--lp-ink); color: var(--lp-stage); }
+.chip-home .cta--line { border: 1px solid rgb(var(--lp-ink-rgb) / .45); color: var(--lp-ink); }
 .chip-readout { display: flex; flex-wrap: wrap; margin: 34px 0 0; font: 500 11px/1.4 var(--font-mono), monospace; letter-spacing: .12em; }
-.chip-readout div { padding: 0 18px; border-left: 1px solid rgba(244,241,236,.24); }
+.chip-readout div { padding: 0 18px; border-left: 1px solid rgb(var(--lp-ink-rgb) / .24); }
 .chip-readout div:first-child { padding-left: 0; border: 0; }
-.chip-readout dt { color: rgba(244,241,236,.55); }
+.chip-readout dt { color: rgb(var(--lp-ink-rgb) / .55); }
 .chip-readout dd { margin: 4px 0 0; font-size: 15px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
 .chip-readout__live { color: var(--chip-signal); }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -65,31 +68,31 @@ html[data-chip-enter] body > :not(.chip-stage) main { animation: chip-enter .7s 
 
 .chip-story { min-height: 100vh; display: flex; align-items: center; }
 .chip-story__in { max-width: 540px; }
-.chip-story h2 { margin: 18px 0 14px; font-size: clamp(2.1rem, 4vw, 3.5rem); line-height: 1.06; letter-spacing: -.03em; color: var(--chip-ink); }
-.chip-story__body { margin: 0; font-size: 1.04rem; line-height: 1.7; color: rgba(244,241,236,.74); }
-.chip-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 34px; border: 1px solid rgba(244,241,236,.3); }
-.chip-stats div { padding: 18px 18px 16px; border-left: 1px solid rgba(244,241,236,.3); }
+.chip-story h2 { margin: 18px 0 14px; font-size: clamp(2.1rem, 4vw, 3.5rem); line-height: 1.06; letter-spacing: -.03em; color: var(--lp-ink); }
+.chip-story__body { margin: 0; font-size: 1.04rem; line-height: 1.7; color: rgb(var(--lp-ink-rgb) / .74); }
+.chip-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 34px; border: 1px solid rgb(var(--lp-ink-rgb) / .3); }
+.chip-stats div { padding: 18px 18px 16px; border-left: 1px solid rgb(var(--lp-ink-rgb) / .3); }
 .chip-stats div:first-child { border-left: 0; }
 .chip-stats b { display: block; font-size: 2.7rem; line-height: 1; font-weight: 600; letter-spacing: -.02em; }
-.chip-stats span { display: block; margin-top: 10px; font: 500 10px/1.4 var(--font-mono), monospace; letter-spacing: .12em; color: rgba(244,241,236,.68); }
-.chip-rows { margin: 30px 0 0; padding: 0; list-style: none; border-top: 1px solid rgba(244,241,236,.3); }
-.chip-rows li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid rgba(244,241,236,.3); }
-.chip-rows i { font: 500 11px/1 var(--font-mono), monospace; font-style: normal; color: rgba(244,241,236,.6); }
+.chip-stats span { display: block; margin-top: 10px; font: 500 10px/1.4 var(--font-mono), monospace; letter-spacing: .12em; color: rgb(var(--lp-ink-rgb) / .68); }
+.chip-rows { margin: 30px 0 0; padding: 0; list-style: none; border-top: 1px solid rgb(var(--lp-ink-rgb) / .3); }
+.chip-rows li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid rgb(var(--lp-ink-rgb) / .3); }
+.chip-rows i { font: 500 11px/1 var(--font-mono), monospace; font-style: normal; color: rgb(var(--lp-ink-rgb) / .6); }
 .chip-rows b { font-size: 1.12rem; font-weight: 600; }
-.chip-rows small { display: block; margin-top: 4px; font-size: .9rem; color: rgba(244,241,236,.68); }
-.chip-steps { margin: 28px 0 0; padding: 0; list-style: none; border: 1px solid rgba(244,241,236,.3); }
-.chip-step { display: grid; grid-template-columns: 16px 64px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(244,241,236,.2); font-size: .95rem; }
+.chip-rows small { display: block; margin-top: 4px; font-size: .9rem; color: rgb(var(--lp-ink-rgb) / .68); }
+.chip-steps { margin: 28px 0 0; padding: 0; list-style: none; border: 1px solid rgb(var(--lp-ink-rgb) / .3); }
+.chip-step { display: grid; grid-template-columns: 16px 64px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgb(var(--lp-ink-rgb) / .2); font-size: .95rem; }
 .chip-step:last-child { border-bottom: 0; }
-.chip-step__box { width: 10px; height: 10px; border: 1.5px solid rgba(244,241,236,.6); }
-.chip-step code { font: 500 10px/1 var(--font-mono), monospace; letter-spacing: .12em; color: rgba(244,241,236,.6); }
-.chip-step time { font: 500 11px/1 var(--font-mono), monospace; color: rgba(244,241,236,.68); opacity: 0; transition: opacity .2s; }
+.chip-step__box { width: 10px; height: 10px; border: 1.5px solid rgb(var(--lp-ink-rgb) / .6); }
+.chip-step code { font: 500 10px/1 var(--font-mono), monospace; letter-spacing: .12em; color: rgb(var(--lp-ink-rgb) / .6); }
+.chip-step time { font: 500 11px/1 var(--font-mono), monospace; color: rgb(var(--lp-ink-rgb) / .68); opacity: 0; transition: opacity .2s; }
 .chip-step.is-run .chip-step__box { border-color: var(--chip-signal); background: var(--chip-signal); animation: chip-blink .5s steps(2) infinite; }
-.chip-step.is-done .chip-step__box { background: var(--chip-ink); border-color: var(--chip-ink); }
+.chip-step.is-done .chip-step__box { background: var(--lp-ink); border-color: var(--lp-ink); }
 .chip-step.is-done time { opacity: 1; }
 @keyframes chip-blink { 50% { opacity: .3; } }
 .chip-story__tail { height: 40vh; }
 @media (max-width: 899px) {
-  .chip-shade { background: rgba(13,22,43,.72); }
+  .chip-shade { background: rgb(var(--lp-stage-rgb) / .72); }
   .chip-story { min-height: 80vh; }
 }
 
@@ -138,7 +141,7 @@ a.rev-entry:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
    copy, instead of a corner of it blown up behind the text */
 @media (max-width: 899px) {
   .chip-stage__still { position: absolute; height: 100svh; background-size: min(80vw, 36vh) auto; background-position: center 88px; }
-  .chip-shade { position: absolute; height: 100svh; background: linear-gradient(180deg, rgba(13,22,43,0) 0, rgba(13,22,43,0) 30vh, rgba(13,22,43,.6) 46vh, rgba(13,22,43,.94) 58vh); }
+  .chip-shade { position: absolute; height: 100svh; background: linear-gradient(180deg, rgb(var(--lp-stage-rgb) / 0) 0, rgb(var(--lp-stage-rgb) / 0) 30vh, rgb(var(--lp-stage-rgb) / .6) 46vh, rgb(var(--lp-stage-rgb) / .94) 58vh); }
   .chip-hero { min-height: calc(100svh - 70px); padding-top: calc(min(80vw, 36vh) + 40px); padding-bottom: 6vh; }   /* the copy never runs over the die */
 }
 
@@ -152,9 +155,17 @@ a.rev-entry:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
   mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(transparent, #000 22%, #000 78%, transparent);
   mask-composite: intersect;
 }
-.chip-backdrop__count { position: absolute; right: 16px; bottom: 14px; margin: 0; opacity: 0; font: 500 10px/1 var(--font-mono), monospace; letter-spacing: .12em; color: rgba(244,241,236,.75); }
+.chip-backdrop__count { position: absolute; right: 16px; bottom: 14px; margin: 0; opacity: 0; font: 500 10px/1 var(--font-mono), monospace; letter-spacing: .12em; color: rgb(var(--lp-ink-rgb) / .75); }
 .chip-backdrop__count b { font-size: 15px; font-weight: 600; color: var(--chip-signal); font-variant-numeric: tabular-nums; }
 @media (max-width: 899px) {
   html[data-chip="home"] .chip-backdrop { display: block; }
   html[data-stage="still"] .chip-stage__still { background-image: none; }   /* the backdrop draws the die now */
+}
+
+/* light theme without WebGL: the ink-on-paper stills (phones draw the die through .chip-backdrop instead) */
+html[data-theme="light"] .chip-stage__still { background-image: url(/chip/die-still-light.webp); }
+html[data-theme="light"] .chip-backdrop { background: var(--lp-stage); }
+/* light: paper has to hold the copy over dense wiring, so the shade reaches a little further */
+@media (min-width: 900px) {
+  html[data-theme="light"] .chip-shade { background: linear-gradient(90deg, rgb(var(--lp-stage-rgb) / .96) 0%, rgb(var(--lp-stage-rgb) / .86) 38%, rgb(var(--lp-stage-rgb) / 0) 62%); }
 }
