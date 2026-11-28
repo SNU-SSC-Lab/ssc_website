@@ -3,12 +3,13 @@
    between pages. Loaded after design-system.css.
    ========================================================================================================== */
 :root { --chip-bg: #18284a; --chip-stage: #0d162b; --chip-ink: #f3f4f2; --chip-signal: #f2c14a; }
-/* the landing over the chip: dark stage with paper ink, or (light theme) paper with navy ink, the chip drawn as a plot */
+/* the landing over the chip: dark stage, paper ink */
 :root { --lp-ink-rgb: 243 244 242; --lp-stage-rgb: 13 22 43; --lp-ink: rgb(var(--lp-ink-rgb)); --lp-stage: rgb(var(--lp-stage-rgb)); }
-:root[data-theme="light"] { --lp-ink-rgb: 27 45 82; --lp-stage-rgb: 243 244 242; --chip-signal: #8a6200; }
+/* the landing keeps one look (the chip on its dark stage) in both themes; only content pages follow the theme */
+:root { --lp-signal: #f2c14a; }
+:root[data-theme="light"] { --chip-signal: #8a6200; }
 /* the render's palette (read by lib/chip/engine.mjs): paper, ink, the current (live) and the metal layer */
 :root { --chip-paper: #f3f4f2; --chip-ink-c: #1b2d52; --chip-live: #f5c542; --chip-metal: #857548; }
-:root[data-theme="light"] { --chip-live: #d9a000; --chip-metal: #a88a3c; }
 
 .chip-stage__canvas, .chip-stage__still { position: fixed; inset: 0; z-index: 0; display: block; width: 100vw; height: 100vh; pointer-events: none; }
 .chip-stage__still { background: var(--lp-stage) url(/chip/die-still.webp) right -8vw center / auto 92vh no-repeat; }
@@ -48,7 +49,7 @@ html[data-chip-enter] body > :not(.chip-stage) main { animation: chip-enter .7s 
   background: linear-gradient(90deg, rgb(var(--lp-stage-rgb) / .94) 0%, rgb(var(--lp-stage-rgb) / .62) 36%, rgb(var(--lp-stage-rgb) / 0) 60%); }
 .chip-home main { position: relative; }
 .chip-hero { min-height: calc(100vh - 78px); display: flex; align-items: flex-end; padding-bottom: 12vh; box-sizing: border-box; }
-.chip-hero .kicker, .chip-story .kicker { color: var(--chip-signal); }
+.chip-hero .kicker, .chip-story .kicker { color: var(--lp-signal); }
 .chip-hero h1 { margin: 20px 0 16px; max-width: 760px; font-size: clamp(2.6rem, 5.2vw, 5rem); line-height: 1.02; letter-spacing: -.035em; color: var(--lp-ink); }
 .chip-cut { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
 .chip-cut > span { display: inline-block; }
@@ -61,7 +62,7 @@ html[data-chip-enter] body > :not(.chip-stage) main { animation: chip-enter .7s 
 .chip-readout div:first-child { padding-left: 0; border: 0; }
 .chip-readout dt { color: rgb(var(--lp-ink-rgb) / .55); }
 .chip-readout dd { margin: 4px 0 0; font-size: 15px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
-.chip-readout__live { color: var(--chip-signal); }
+.chip-readout__live { color: var(--lp-signal); }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .chip-cut > span { transform: translateY(105%); transition: transform .9s cubic-bezier(.2, 0, 0, 1); }
   .chip-cut > span.is-in { transform: none; }
@@ -89,7 +90,7 @@ html[data-chip-enter] body > :not(.chip-stage) main { animation: chip-enter .7s 
 .chip-step__box { width: 10px; height: 10px; border: 1.5px solid rgb(var(--lp-ink-rgb) / .6); }
 .chip-step code { font: 500 10px/1 var(--font-mono), monospace; letter-spacing: .12em; color: rgb(var(--lp-ink-rgb) / .6); }
 .chip-step time { font: 500 11px/1 var(--font-mono), monospace; color: rgb(var(--lp-ink-rgb) / .68); opacity: 0; transition: opacity .2s; }
-.chip-step.is-run .chip-step__box { border-color: var(--chip-signal); background: var(--chip-signal); animation: chip-blink .5s steps(2) infinite; }
+.chip-step.is-run .chip-step__box { border-color: var(--lp-signal); background: var(--lp-signal); animation: chip-blink .5s steps(2) infinite; }
 .chip-step.is-done .chip-step__box { background: var(--lp-ink); border-color: var(--lp-ink); }
 .chip-step.is-done time { opacity: 1; }
 @keyframes chip-blink { 50% { opacity: .3; } }
@@ -113,7 +114,7 @@ html[data-chip-enter] body > :not(.chip-stage) main { animation: chip-enter .7s 
 .chip-bar__inner { display: flex; align-items: center; gap: 16px; padding: 14px 0; }
 .chip-bar__map { position: relative; flex: 0 0 56px; width: 56px; height: 56px; outline: 1px solid var(--line-strong); background: var(--chip-bg) center / cover no-repeat; }
 .chip-bar__map::after { content: ""; position: absolute; inset: 0; background: rgba(24,40,74,.45); }
-.chip-bar__map i { position: absolute; z-index: 1; border: 1.5px solid var(--chip-signal); background: rgba(240,138,75,.25); }
+.chip-bar__map i { position: absolute; z-index: 1; border: 1.5px solid var(--chip-signal); background: rgb(242 193 74 / .25); }
 .chip-bar__map:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
 .chip-bar__crumb { margin: 0; font: 500 11px/1.7 var(--font-mono), monospace; letter-spacing: .08em; color: var(--muted); }
 .chip-bar__crumb b { font-weight: 500; color: var(--ink); }
@@ -159,27 +160,13 @@ a.rev-entry:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
   mask-composite: intersect;
 }
 .chip-backdrop__count { position: absolute; right: 16px; bottom: 14px; margin: 0; opacity: 0; font: 500 10px/1 var(--font-mono), monospace; letter-spacing: .12em; color: rgb(var(--lp-ink-rgb) / .75); }
-.chip-backdrop__count b { font-size: 15px; font-weight: 600; color: var(--chip-signal); font-variant-numeric: tabular-nums; }
+.chip-backdrop__count b { font-size: 15px; font-weight: 600; color: var(--lp-signal); font-variant-numeric: tabular-nums; }
 @media (max-width: 899px) {
   html[data-chip="home"] .chip-backdrop { display: block; }
   html[data-stage="still"] .chip-stage__still { background-image: none; }   /* the backdrop draws the die now */
 }
 
-/* light theme without WebGL: the ink-on-paper stills (phones draw the die through .chip-backdrop instead) */
-html[data-theme="light"] .chip-stage__still { background-image: url(/chip/die-still-light.webp); }
-html[data-theme="light"] .chip-backdrop { background: var(--lp-stage); }
-/* light: paper has to hold the copy over dense wiring, so the shade reaches a little further */
-@media (min-width: 900px) {
-  html[data-theme="light"] .chip-shade { background: linear-gradient(90deg, rgb(var(--lp-stage-rgb) / .96) 0%, rgb(var(--lp-stage-rgb) / .86) 38%, rgb(var(--lp-stage-rgb) / 0) 62%); }
-}
 
-/* ---- the yellow room --------------------------------------------------------------------------------------
-   Lithography is done under yellow light: the blue is filtered out, so the whole room reads yellow. When the
-   landing reaches the wafer (story 03) the page's own layers (type, paper, header, shade) go through the colour
-   matrix #ssc-yellow-room (lib/chip/yellow-room.mjs sets it from the scroll); the chip render filters itself in the
-   shader so the wafer can keep its violet glow. Applied to each child, not the wrapper: a filter on an ancestor
-   would break the fixed shade. */
-html[data-chip="home"][data-yr] .chip-home > *, html[data-chip="home"][data-yr] .chip-backdrop { filter: url(#ssc-yellow-room); }
 /* phones: the wafer's reflection band, a moving highlight clipped to the disc (desktop draws it in the shader) */
 .chip-backdrop__sheen { position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0; mix-blend-mode: screen;
   background: linear-gradient(118deg, transparent 38%, rgba(255,255,240,.28) 46%, rgba(255,255,248,.85) 50%, rgba(255,255,240,.28) 54%, transparent 62%) 0 0 / 300% 100% no-repeat,

@@ -29,19 +29,20 @@
   --rule: 1px solid var(--line);
 }
 
-:root[data-theme="dark"] {                          /* blueprint: paper-coloured lines on navy */
-  --ink: #ece7df;
-  --ink-strong: #fffaf2;
-  --paper: #0f1d38;
-  --surface: #15284f;
-  --muted: #a3abbd;
-  --line: color-mix(in srgb, var(--ink) 32%, var(--paper));
-  --line-strong: color-mix(in srgb, var(--ink) 60%, var(--paper));
+:root[data-theme="dark"] {                          /* blueprint: paper-coloured lines on a bright navy (content pages only;
+                                                       the landing keeps its own dark stage in both themes) */
+  --ink: #eef0f2;
+  --ink-strong: #ffffff;
+  --paper: #21365f;                                 /* brighter blueprint navy: ink 10:1, muted 6.5:1 */
+  --surface: #2a4170;
+  --muted: #b6bfd0;
+  --line: color-mix(in srgb, var(--ink) 30%, var(--paper));
+  --line-strong: color-mix(in srgb, var(--ink) 58%, var(--paper));
   --signal: #f2c14a;
-  --band: #18305a;
-  --on-band: #ece7df;
-  --on-band-muted: color-mix(in srgb, #ece7df 72%, #18305a);
-  --on-band-line: color-mix(in srgb, #ece7df 20%, #18305a);
+  --band: #162a4f;                                  /* bands sit a step deeper than the page */
+  --on-band: #eef0f2;
+  --on-band-muted: color-mix(in srgb, #eef0f2 72%, #162a4f);
+  --on-band-line: color-mix(in srgb, #eef0f2 20%, #162a4f);
   --blue: var(--ink);
   --cyan: var(--ink);
   --nav: var(--paper);

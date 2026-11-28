@@ -192,12 +192,6 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
 
   return <ChipContext.Provider value={api}>
     <div className="chip-stage" aria-hidden="true">
-      {/* the yellow room's colour matrix for the page (lib/chip/yellow-room.mjs drives its values) */}
-      <svg width="0" height="0" style={{ position: "absolute" }} focusable="false">
-        <filter id="ssc-yellow-room" colorInterpolationFilters="sRGB">
-          <feColorMatrix id="ssc-yellow-room-matrix" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" />
-        </filter>
-      </svg>
       {supported !== false && <canvas ref={canvasRef} className="chip-stage__canvas" />}
       {supported === false && <div className="chip-stage__still" />}
       {supported === false && <ChipBackdrop />}
