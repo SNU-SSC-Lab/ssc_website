@@ -142,21 +142,19 @@ a.rev-entry:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
   .chip-hero { min-height: calc(100svh - 70px); padding-top: calc(min(80vw, 36vh) + 40px); padding-bottom: 6vh; }   /* the copy never runs over the die */
 }
 
-/* ---- phones: the wafer scene as a scroll-driven zoom (components/chip/wafer-zoom.tsx) ------------------------ */
-.wafer-zoom { display: none; }
-html[data-stage="still"] .wafer-zoom { display: block; height: 220vh; margin: 28px 0 8px; }
-.wafer-zoom__frame { position: sticky; top: max(84px, calc(50svh - min(50%, 28vh) + 30px)); width: min(100%, 56vh); aspect-ratio: 1; margin: 0 auto; overflow: hidden; contain: strict;
-  background: #0d162b; outline: 1px solid rgba(244,241,236,.18); }
-.wafer-zoom__frame img { position: absolute; left: 0; top: 0; display: block; max-width: none; transform-origin: 0 0; }
-.wafer-zoom__frame figcaption { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2px 12px; padding: 28px 14px 12px;
-  background: linear-gradient(180deg, transparent, rgba(13,22,43,.9)); color: var(--chip-ink); }
-.wafer-zoom__frame figcaption span { grid-column: 1 / -1; font: 500 10px/1.4 var(--font-mono), monospace; letter-spacing: .12em; color: rgba(244,241,236,.7); }
-.wafer-zoom__frame figcaption b { font: 600 1.9rem/1 var(--font-mono), monospace; font-variant-numeric: tabular-nums; color: var(--chip-signal); }
-.wafer-zoom__frame figcaption small { font: 500 10px/1.4 var(--font-mono), monospace; letter-spacing: .12em; color: rgba(244,241,236,.7); }
-/* the sharp 5 x 5 dies blend into the softer wafer around them instead of ending at a hard edge (a focus falloff) */
-.wafer-zoom__frame img[data-um="9900"] {
+/* ---- phones: the chip as a background that pulls back to the wafer (components/chip/chip-backdrop.tsx) ------ */
+.chip-backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; display: none; contain: strict; }
+.chip-backdrop img { position: absolute; left: 0; top: 0; display: block; max-width: none; }
+/* the sharp 5 x 5 dies blend into the softer wafer around them (a focus falloff, not a hard edge) */
+.chip-backdrop img[data-um="9900"] {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(transparent, #000 22%, #000 78%, transparent);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent), linear-gradient(transparent, #000 22%, #000 78%, transparent);
   mask-composite: intersect;
+}
+.chip-backdrop__count { position: absolute; right: 16px; bottom: 14px; margin: 0; opacity: 0; font: 500 10px/1 var(--font-mono), monospace; letter-spacing: .12em; color: rgba(244,241,236,.75); }
+.chip-backdrop__count b { font-size: 15px; font-weight: 600; color: var(--chip-signal); font-variant-numeric: tabular-nums; }
+@media (max-width: 899px) {
+  html[data-chip="home"] .chip-backdrop { display: block; }
+  html[data-stage="still"] .chip-stage__still { background-image: none; }   /* the backdrop draws the die now */
 }

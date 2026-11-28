@@ -10,6 +10,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { usePathname, useRouter } from "next/navigation";
 import { entrySide } from "@/lib/chip/camera.mjs";
 import { blockFor, slugOf } from "@/lib/chip/targets.mjs";
+import { ChipBackdrop } from "@/components/chip/chip-backdrop";
 
 type Block = { id: number; special: number; inst: string; module: string; cells: number; bbox: number[]; center: number[] };
 type Rect = { left: number; top: number; right: number; bottom: number };
@@ -193,6 +194,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
     <div className="chip-stage" aria-hidden="true">
       {supported !== false && <canvas ref={canvasRef} className="chip-stage__canvas" />}
       {supported === false && <div className="chip-stage__still" />}
+      {supported === false && <ChipBackdrop />}
       <div ref={selRef} className="chip-stage__sel"><i /><i /><i /><i /></div>
       <div ref={curtainRef} className="chip-stage__curtain" />
     </div>
