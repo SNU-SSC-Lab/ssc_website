@@ -229,3 +229,11 @@ a.sched-next__item:hover strong { text-decoration: underline; text-underline-off
   .ds-rows--detail li { grid-template-columns: 1fr; }
   .ds-figs { grid-template-columns: 1fr; }
 }
+
+/* phones: program titles all in ink (no hover to pick one); the email pin stacks so its copy button keeps its size */
+@media (max-width: 900px) { .prog-row__body b { color: var(--ink); } }
+@media (max-width: 560px) {
+  .ds-pins li { grid-template-columns: 1fr auto; row-gap: 4px; }
+  .ds-pins__name { grid-column: 1 / -1; }
+  .ds-pins a { font-size: .92rem; white-space: normal; overflow-wrap: anywhere; }
+}
