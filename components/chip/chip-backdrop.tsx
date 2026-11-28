@@ -33,6 +33,7 @@ export function ChipBackdrop() {
     if (!el) return;
     const layers = [...el.querySelectorAll<HTMLElement>("[data-um]")];
     const label = el.querySelector<HTMLElement>(".chip-backdrop__count");
+    const sheen = el.querySelector<HTMLElement>(".chip-backdrop__sheen");
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, last = "";
     const wake = () => setDeep(true);
@@ -61,8 +62,19 @@ export function ChipBackdrop() {
         layer.style.opacity = String((layer.dataset.fade ? smooth(4, 10, s) : 1) * around);
       }
       // bright on the first screen, quiet behind the stories
-      el.style.opacity = String(1 - .62 * smooth(.04, .3, p));
+      // quiet behind the stories, brighter again once the yellow room is on and the wafer catches the light
+      el.style.opacity = String(1 - .62 * smooth(.04, .3, p) + .3 * smooth(.72, .97, p));
       if (label) label.style.opacity = String(smooth(.12, .3, p));
+      // story 03: the yellow room (the page's multiply filter, --yr) and the wafer's reflection band sweeping in
+      const yr = smooth(.72, .97, p);
+      document.documentElement.style.setProperty("--yr", yr.toFixed(2));
+      if (sheen) {
+        const size = W * (150000 / E) * s;
+        sheen.style.width = sheen.style.height = `${size}px`;
+        sheen.style.transform = `translate(${(W - size) / 2}px, ${cy - size / 2}px)`;
+        sheen.style.opacity = String(smooth(.55, .95, p));
+        sheen.style.backgroundPosition = `${(1 - smooth(.55, 1, p)) * 100 + 30}% 0`;
+      }
       // dies in view: the visible window (µm) in die pitches, never more than the wafer holds
       const vw = E / s, vh = vw * H / W;
       setCount(Math.min(DIES, Math.max(1, Math.round((Math.min(vw, 2 * 75000) / P) * (Math.min(vh, 2 * 75000) / P) * .78))));
@@ -71,7 +83,7 @@ export function ChipBackdrop() {
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
     paint();
-    return () => { clearTimeout(idle); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
+    return () => { document.documentElement.style.removeProperty("--yr"); clearTimeout(idle); removeEventListener("scroll", onScroll); removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
   }, [deep]);   // the wafer layers join once fetched
   return <div className="chip-backdrop" ref={root} aria-hidden="true">
     {/* eslint-disable @next/next/no-img-element -- sized every frame by hand; next/image adds nothing here */}
@@ -79,6 +91,7 @@ export function ChipBackdrop() {
     {deep && <img data-um={NEAR} data-fade="1" src={`/chip/wafer-near${tone}.webp`} alt="" decoding="async" />}
     <img data-um={DIE} data-fade="1" src={`/chip/die-still${tone}.webp`} alt="" decoding="async" />
     {/* eslint-enable @next/next/no-img-element */}
+    <i className="chip-backdrop__sheen" />
     <p className="chip-backdrop__count"><b>{count.toLocaleString("en-US")}</b> DIES · 150 mm</p>
   </div>;
 }

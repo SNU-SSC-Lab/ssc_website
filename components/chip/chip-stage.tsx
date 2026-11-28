@@ -61,7 +61,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
         engineRef.current = engine;
         if (engine) {
           const s = slugOf(pathRef.current);
-          if (s === "") engine.setMode("home");
+          if (s === "") { engine.setMode("home"); engine.setStory(scrollY / innerHeight); }   // a reload mid-page starts on that scene
           else { const b = blockFor(s, engine.modules); if (b) engine.placeAt(b); engine.setMode("page"); }
         }
       } catch { setSupported(false); }

@@ -10,16 +10,16 @@
 :root {
   --ink: #1b2d52;                                   /* the hoodie navy */
   --ink-strong: #102448;                            /* hoodie front logo */
-  --paper: #f4f1ec;                                 /* warm paper */
-  --surface: #fdfcfa;                               /* cards stand off the paper */
+  --paper: #f3f4f2;                                 /* neutral paper (not cream: the accent is the yellow room) */
+  --surface: #fbfcfb;                               /* cards stand off the paper */
   --muted: #5d6478;
   --line: color-mix(in srgb, var(--ink) 32%, var(--paper));          /* dividers, card edges (~2:1) */
   --line-strong: color-mix(in srgb, var(--ink) 58%, var(--paper));   /* control edges: inputs, buttons, chips (≥3:1) */
-  --signal: #c2410c;                                /* state only: errors, focus, "today" */
+  --signal: #8a6200;                                /* state only: errors, focus, "today" — yellow-room amber, 5:1 on paper */
   --band: #1b2d52;                                  /* flat ink band (hero, footer): never a gradient */
-  --on-band: #f4f1ec;
-  --on-band-muted: color-mix(in srgb, #f4f1ec 72%, #1b2d52);
-  --on-band-line: color-mix(in srgb, #f4f1ec 24%, #1b2d52);
+  --on-band: #f3f4f2;
+  --on-band-muted: color-mix(in srgb, #f3f4f2 72%, #1b2d52);
+  --on-band-line: color-mix(in srgb, #f3f4f2 24%, #1b2d52);
   /* legacy names, mapped so older rules follow the palette */
   --blue: var(--ink);
   --cyan: var(--ink);
@@ -37,7 +37,7 @@
   --muted: #a3abbd;
   --line: color-mix(in srgb, var(--ink) 32%, var(--paper));
   --line-strong: color-mix(in srgb, var(--ink) 60%, var(--paper));
-  --signal: #f08a4b;
+  --signal: #f2c14a;
   --band: #18305a;
   --on-band: #ece7df;
   --on-band-muted: color-mix(in srgb, #ece7df 72%, #18305a);
