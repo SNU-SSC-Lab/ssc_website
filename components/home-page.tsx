@@ -1,3 +1,4 @@
+import { SceneScroll } from "@/components/chip/scene-scroll";
 import Link from "next/link";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -64,5 +65,6 @@ export function HomePage({ locale }: { locale: Locale }) {
     </main>
     <SiteFooter locale={locale} />
     <HomeMotion />
+    <SceneScroll />
   </div>;
 }
