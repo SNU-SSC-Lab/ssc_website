@@ -3,33 +3,40 @@ import { SiteHeader } from "@/components/site-header";
 import { filterCompleteMemberEntries } from "@/lib/member-directory.mjs";
 import { memberGroups, type Locale } from "@/lib/site-data";
 
+// Members as a directory in the datasheet: a spec block, then each group as a numbered table of names (no cards).
 export function MembersPage({ locale }: { locale: Locale }) {
-  const totalMembers = memberGroups.reduce((total, group) => total + filterCompleteMemberEntries(group.members).length, 0);
+  const groups = memberGroups.map((group) => ({ group, members: filterCompleteMemberEntries(group.members) as typeof group.members }))
+    .filter(({ members }) => members.length > 0);
+  const total = groups.reduce((n, { members }) => n + members.length, 0);
+  const active = groups.filter(({ group }) => group.key !== "past").reduce((n, { members }) => n + members.length, 0);
+  const leaders = groups.find(({ group }) => group.key === "leadership")?.members.length ?? 0;
   // English only, in both languages (like a lab's Members tab).
-  const copy = { eyebrow: "People of SSC", title: "The people who learn,\nbuild, and connect together.", lead: "Different disciplines and perspectives come together to shape SSC's next circuit.", count: "Directory", roster: "Member Roster", past: "The people who helped shape SSC's beginning." };
+  const copy = { title: "The people who learn,\nbuild, and connect together.", lead: "Different disciplines and perspectives come together to shape SSC's next circuit.", past: "The people who helped shape SSC's beginning." };
+  const spec: [string, string][] = [["DIRECTORY", String(total)], ["ACTIVE", String(active)], ["LEADERSHIP", String(leaders).padStart(2, "0")], ["GROUPS", String(groups.length).padStart(2, "0")]];
 
-  return <><SiteHeader locale={locale} path="/members" /><main className="members-page">
-    <section className="members-hero"><div className="container members-hero__grid">
-      <div><p className="eyebrow">{copy.eyebrow}</p><h1>{copy.title}</h1><p>{copy.lead}</p></div>
-      <div className="directory-count" aria-label={`${totalMembers} ${copy.count}`}><strong>{String(totalMembers).padStart(2, "0")}</strong><span>{copy.count}</span><i aria-hidden="true" /></div>
+  return <><SiteHeader locale={locale} path="/members" /><main className="ds-page members-v3">
+    <section className="ds-head" aria-labelledby="members-title"><div className="container">
+      <p className="eyebrow">7 / MEMBERS</p>
+      <div className="ds-head__grid">
+        <div><h1 id="members-title">{copy.title}</h1><p className="ds-head__lead">{copy.lead}</p></div>
+        <dl className="ds-spec">{spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </div>
     </div></section>
-    <section className="members-directory"><div className="container">
-      {memberGroups.map((group, groupIndex) => {
-        const members = filterCompleteMemberEntries(group.members) as typeof group.members;
-        if (members.length === 0) return null;
-        const isLeadership = group.key === "leadership";
-        const isPast = group.key === "past";
-        return <section className={`directory-group ${isLeadership ? "directory-group--leadership" : ""} ${isPast ? "directory-group--past" : ""}`} key={group.key}>
-          <header className="directory-group__header"><div><p className="eyebrow">{String(groupIndex + 1).padStart(2, "0")} / {group.label}</p><h2>{group.title[locale]}</h2></div>{isPast && <p>{copy.past}</p>}</header>
-          <div className={isLeadership ? "member-feature-grid" : "member-roster"}>
-            {members.map(([name, roleKo, roleEn], index) => <article className={isLeadership ? "member-signal-card" : "member-roster__item"} key={name}>
-              <span className="member-signal-card__index">{String(index + 1).padStart(2, "0")}</span>
-              <div><h3>{name}</h3><p>{roleEn ?? roleKo ?? "Member"}</p></div>
-              <span className="member-signal-card__trace" aria-hidden="true" />
-            </article>)}
-          </div>
-        </section>;
-      })}
-    </div></section>
+    {groups.map(({ group, members }, gi) => {
+      const lead = group.key === "leadership", past = group.key === "past";
+      return <section className={`ds-section ds-roster-block${past ? " is-past" : ""}`} key={group.key} aria-labelledby={`members-${group.key}`}><div className="container">
+        <header className="ds-section__head ds-roster-block__head">
+          <div><p className="eyebrow">7.{gi + 1} / {group.label}</p><h2 id={`members-${group.key}`}>{group.title[locale]}</h2></div>
+          <p>{past ? copy.past : `${members.length} ${members.length === 1 ? "person" : "people"}`}</p>
+        </header>
+        <ol className={`ds-roster${lead ? " ds-roster--lead" : ""}`}>
+          {members.map(([name, roleKo, roleEn], i) => <li key={name}>
+            <span className="ds-roster__n">{`7.${gi + 1}.${i + 1}`}</span>
+            <h3>{name}</h3>
+            <p>{roleEn ?? roleKo ?? "Member"}</p>
+          </li>)}
+        </ol>
+      </div></section>;
+    })}
   </main><SiteFooter locale={locale} includeEmail={false} /></>;
 }
