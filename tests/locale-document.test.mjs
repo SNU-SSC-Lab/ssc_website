@@ -76,7 +76,9 @@ test("localized pages keep each section on its own route with working navigation
   assert.equal(englishHomeResponse.status, 200);
   const englishHome = await englishHomeResponse.text();
   assert.match(englishHome, /<meta name="description" content="SNU SemiCon is a Seoul National University community that learns, builds, and connects through semiconductor technology\."/i);
-  assert.match(englishHome, /aria-label="Switch to dark mode"/i);
+  // the theme is a content-page setting: no toggle on the landing, one on every content page
+  assert.doesNotMatch(englishHome, /aria-label="Switch to (?:dark|light) mode"/i);
+  assert.match(html, /aria-label="Switch to dark mode"/i);
   assert.match(englishHome, /aria-label="Open menu"/i);
   assert.match(englishHome, /id="hero-title"/);
   assert.doesNotMatch(englishHome, /<section[^>]*id="(?:about|programs|gallery|news|contact|faq)"/);

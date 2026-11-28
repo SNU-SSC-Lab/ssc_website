@@ -128,7 +128,8 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
         })}
       </nav>
       <div className="topbar__actions">
-        <button className="icon-button" onClick={() => setSelectedTheme(dark ? "light" : "dark")} aria-label={dark ? ui.switchToLight : ui.switchToDark}>{dark ? "☼" : "◐"}</button>
+        {/* the theme is a content-page setting: the landing keeps one look (the chip on its dark stage) */}
+        {safePath !== "" && <button className="icon-button" onClick={() => setSelectedTheme(dark ? "light" : "dark")} aria-label={dark ? ui.switchToLight : ui.switchToDark}>{dark ? "☼" : "◐"}</button>}
         <Link className="locale-button" href={`/${other}${safePath}`} onClick={() => { rememberLocale(other); setMenuOpen(false); }}>{other.toUpperCase()}</Link>
         <button className="menu-toggle" onClick={() => setMenuOpen(nextMenuOpenState)} aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen ? ui.closeMenu : ui.openMenu}><i /><i /></button>
       </div>
