@@ -7,7 +7,9 @@
 .chip-stage__canvas, .chip-stage__still { position: fixed; inset: 0; z-index: 0; display: block; width: 100vw; height: 100vh; pointer-events: none; }
 .chip-stage__still { background: var(--chip-stage) url(/chip/die-still.webp) right -8vw center / auto 92vh no-repeat; }
 html:not([data-chip="home"]):not([data-chip="reveal"]) :is(.chip-stage__canvas, .chip-stage__still) { visibility: hidden; }
-body > :not(.chip-stage) { position: relative; z-index: 1; }
+/* content above the canvas; :where() keeps this at zero specificity so the header keeps its own
+   sticky position and z-index (otherwise the page bar would sit over the open nav menu) */
+:where(body > :not(.chip-stage)) { position: relative; z-index: 1; }
 html[data-chip="home"] body { background: var(--chip-stage); }
 
 /* page → page: the page thins out and the chip shows through */
