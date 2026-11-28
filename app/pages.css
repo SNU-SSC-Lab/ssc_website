@@ -53,9 +53,15 @@
 .prog-row.is-active .prog-row__body b { color: var(--ink); }
 .prog-row.is-active .prog-row__body > span { max-height: 6em; opacity: 1; }
 .prog-row.is-active i { opacity: 1; transform: none; }
-.prog-fig { position: sticky; top: 104px; margin: 0; aspect-ratio: 4 / 5; background: var(--chip-stage); outline: 1px solid var(--line-strong); overflow: hidden; }
+.prog-fig { position: sticky; top: 104px; margin: 0; aspect-ratio: 4 / 5; background: var(--paper); outline: 1px solid var(--line-strong); overflow: hidden; }
 .prog-fig__panel { position: absolute; inset: 0; background-repeat: no-repeat; opacity: 0; transform: scale(1.06); transition: opacity .5s cubic-bezier(.2, 0, 0, 1), transform .9s cubic-bezier(.2, 0, 0, 1); }
 .prog-fig__panel.is-active { opacity: 1; transform: none; }
+.prog-fig__panel img { object-fit: cover; filter: saturate(.85) contrast(1.04); }
+/* no photo yet: a paper plate with crop marks, so the slot reads as intentional */
+.prog-fig__panel--empty { background: color-mix(in srgb, var(--ink) 4%, var(--paper)); display: grid; place-items: center; }
+.prog-fig__panel.prog-fig__panel--empty::after { background: none; inset: 18px; border: 1px dashed var(--line-strong); }
+.prog-fig__panel--empty span { font: 500 11px/1 var(--font-mono), monospace; letter-spacing: .14em; color: var(--muted); }
+.prog-fig__panel--empty b { -webkit-text-stroke-color: var(--line-strong); }
 .prog-fig__panel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(13, 22, 43, .78)); }
 .prog-fig__panel b { position: absolute; z-index: 1; right: 22px; bottom: 12px; font: 600 clamp(4rem, 9vw, 7.5rem)/1 var(--font-mono), monospace; color: transparent; -webkit-text-stroke: 1px rgba(244, 241, 236, .75); }
 /* a scan line crosses the figure when it changes */
@@ -74,3 +80,4 @@
 @media (prefers-reduced-motion: reduce) {
   .prog-fig__panel.is-active::before { animation: none; display: none; }
 }
+.prog-fig:has(.prog-fig__panel--empty.is-active) figcaption { color: var(--muted); }

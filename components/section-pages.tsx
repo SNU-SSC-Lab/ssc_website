@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { landing, type Locale } from "@/lib/landing-data";
@@ -53,15 +53,6 @@ export function SectionPage({ locale, path, children }: { locale: Locale; path: 
   </div>;
 }
 
-// each program's figure is a different crop of team 05's chip (the abstracted render in public/chip)
-const programSlugsInOrder = ["study", "chip-design", "technical-workshop", "industry-visit"];
-const PROGRAM_FIGURES: CSSProperties[] = [
-  { backgroundImage: "url(/chip/core-base.webp)", backgroundSize: "260%", backgroundPosition: "42% 46%" },
-  { backgroundImage: "url(/chip/core-base.webp)", backgroundSize: "420%", backgroundPosition: "70% 30%" },
-  { backgroundImage: "url(/chip/die-base.webp)", backgroundSize: "330%", backgroundPosition: "6% 52%" },
-  { backgroundImage: "url(/chip/die-base.webp)", backgroundSize: "300%", backgroundPosition: "96% 4%" },
-];
-
 export function ProgramsPage({ locale }: { locale: Locale }) {
   const copy = landing[locale];
   const ui = getHomeUiCopy(locale);
@@ -103,8 +94,11 @@ export function ProgramsPage({ locale }: { locale: Locale }) {
               </ol>
               <figure className="prog-fig" aria-hidden="true">
                 {filteredPrograms.map((item, i) => (
-                  <div key={item.slug} className={`prog-fig__panel${i === Math.min(active, filteredPrograms.length - 1) ? " is-active" : ""}`}
-                       style={PROGRAM_FIGURES[programSlugsInOrder.indexOf(item.slug) % PROGRAM_FIGURES.length]}>
+                  /* the program's own photo (program-data images[0]); until one exists, an empty plate */
+                  <div key={item.slug} className={`prog-fig__panel${item.images?.[0] ? "" : " prog-fig__panel--empty"}${i === Math.min(active, filteredPrograms.length - 1) ? " is-active" : ""}`}>
+                    {item.images?.[0]
+                      ? <Image src={item.images[0].src} alt="" fill sizes="(max-width: 900px) 0px, 46vw" />
+                      : <span>{locale === "ko" ? "활동 사진 준비 중" : "Photo to come"}</span>}
                     <b>{item.index}</b>
                   </div>
                 ))}
