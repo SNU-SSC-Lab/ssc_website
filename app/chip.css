@@ -130,3 +130,6 @@ a.rev-entry:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
   .rev-month { grid-template-columns: 1fr; gap: 12px; }
   .rev-entry { grid-template-columns: 1fr; gap: 8px; }
 }
+
+/* landing copy hugs the left edge (not the centred 1200px column), leaving the chip more room */
+.chip-home :is(.chip-hero, .chip-story) > .container { width: auto; max-width: none; margin: 0; padding-left: clamp(24px, 4.5vw, 72px); padding-right: 24px; }

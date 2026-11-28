@@ -5,6 +5,7 @@ import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "../globals.css";
 import "../design-system.css";
 import "../chip.css";
+import "../pages.css";
 import { ChipStage } from "@/components/chip/chip-stage";
 import { mono, themeScript } from "@/lib/fonts";
 

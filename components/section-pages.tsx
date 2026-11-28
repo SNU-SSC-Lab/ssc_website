@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { landing, type Locale } from "@/lib/landing-data";
@@ -53,10 +53,20 @@ export function SectionPage({ locale, path, children }: { locale: Locale; path: 
   </div>;
 }
 
+// each program's figure is a different crop of team 05's chip (the abstracted render in public/chip)
+const programSlugsInOrder = ["study", "chip-design", "technical-workshop", "industry-visit"];
+const PROGRAM_FIGURES: CSSProperties[] = [
+  { backgroundImage: "url(/chip/core-base.webp)", backgroundSize: "260%", backgroundPosition: "42% 46%" },
+  { backgroundImage: "url(/chip/core-base.webp)", backgroundSize: "420%", backgroundPosition: "70% 30%" },
+  { backgroundImage: "url(/chip/die-base.webp)", backgroundSize: "330%", backgroundPosition: "6% 52%" },
+  { backgroundImage: "url(/chip/die-base.webp)", backgroundSize: "300%", backgroundPosition: "96% 4%" },
+];
+
 export function ProgramsPage({ locale }: { locale: Locale }) {
   const copy = landing[locale];
   const ui = getHomeUiCopy(locale);
   const [program, setProgram] = useState("All");
+  const [active, setActive] = useState(0);
   const programs = getPrograms(locale);
   const filteredPrograms = filterPrograms(programs, program) as typeof programs;
   return <SectionPage locale={locale} path="/programs"><section id="programs" className="section-v2 programs-v2">
@@ -71,26 +81,35 @@ export function ProgramsPage({ locale }: { locale: Locale }) {
                   key={category}
                   className={program === category ? "is-active" : ""}
                   aria-pressed={program === category}
-                  onClick={() => setProgram(category)}
+                  onClick={() => { setProgram(category); setActive(0); }}
                 >
                   {category}
                 </button>
               ))}
             </div>
-            <div className="program-grid">
-              {filteredPrograms.map((item) => (
-                <Link className="program-card" data-reveal key={item.slug} href={`/${locale}/programs/${item.slug}`}>
-                  <div className={`program-card__visual visual-${item.index}`}>
-                    <span>{item.tag}</span><b>{item.index}</b>
+            {/* vertical tabs: the list on the left, a figure of the chip on the right that follows the pointer */}
+            <div className="prog-split">
+              <ol className="prog-list">
+                {filteredPrograms.map((item, i) => (
+                  <li key={item.slug}>
+                    <Link className={`prog-row${i === Math.min(active, filteredPrograms.length - 1) ? " is-active" : ""}`} href={`/${locale}/programs/${item.slug}`}
+                          onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)}>
+                      <span className="prog-row__n">2.{i + 1}</span>
+                      <span className="prog-row__body"><small>{item.category} · {item.tag}</small><b>{item.title}</b><span>{item.summary}</span></span>
+                      <i aria-hidden="true">→</i>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              <figure className="prog-fig" aria-hidden="true">
+                {filteredPrograms.map((item, i) => (
+                  <div key={item.slug} className={`prog-fig__panel${i === Math.min(active, filteredPrograms.length - 1) ? " is-active" : ""}`}
+                       style={PROGRAM_FIGURES[programSlugsInOrder.indexOf(item.slug) % PROGRAM_FIGURES.length]}>
+                    <b>{item.index}</b>
                   </div>
-                  <div className="program-card__copy">
-                    <p>{item.category}</p>
-                    <h3>{item.title}</h3>
-                    <span>{item.summary}</span>
-                    <strong>{locale === "ko" ? "자세히 보기" : "View details"} <i>→</i></strong>
-                  </div>
-                </Link>
-              ))}
+                ))}
+                <figcaption>Fig. 2.{Math.min(active, filteredPrograms.length - 1) + 1} — {filteredPrograms[Math.min(active, filteredPrograms.length - 1)]?.title}</figcaption>
+              </figure>
             </div>
           </div>
         </section></SectionPage>;

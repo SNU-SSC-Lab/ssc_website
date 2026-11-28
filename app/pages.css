@@ -1,0 +1,76 @@
+/* ==========================================================================================================
+   Content pages written like a datasheet: numbered sections (1.1, 1.2 …), spec blocks, rows instead of cards.
+   Loaded after chip.css.
+   ========================================================================================================== */
+
+/* ---- page head with a spec block ------------------------------------------------------------------------ */
+.ds-head { padding: clamp(56px, 8vw, 104px) 0 clamp(40px, 6vw, 72px); border-bottom: 1px solid var(--line-strong); }
+.ds-head__grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(260px, .8fr); gap: clamp(32px, 6vw, 96px); align-items: end; margin-top: 18px; }
+.ds-head h1 { margin: 0; font-size: clamp(2.6rem, 6vw, 5.2rem); line-height: 1.02; letter-spacing: -.035em; }
+.ds-head__lead { max-width: 560px; margin: 22px 0 0; font-size: 1.08rem; line-height: 1.7; color: var(--muted); }
+.ds-spec { margin: 0; border-top: 2px solid var(--ink); }
+.ds-spec div { display: grid; grid-template-columns: 128px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ds-spec dt { font: 500 10px/1.6 var(--font-mono), monospace; letter-spacing: .12em; color: var(--muted); }
+.ds-spec dd { margin: 0; font-size: .95rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---- numbered sections ---------------------------------------------------------------------------------- */
+.ds-section { padding: clamp(56px, 8vw, 112px) 0; border-bottom: 1px solid var(--line); }
+.ds-section__head { margin-bottom: 30px; }
+.ds-section h2 { margin: 14px 0 0; font-size: clamp(1.9rem, 3.4vw, 2.9rem); letter-spacing: -.025em; }
+
+/* manifesto: words light up as you read (components/scroll-words.tsx) */
+.scroll-words { margin: 22px 0 0; max-width: 1040px; font-size: clamp(1.7rem, 3.6vw, 3.1rem); line-height: 1.28; letter-spacing: -.02em; font-weight: 600; }
+.scroll-words span { color: color-mix(in srgb, var(--ink) 18%, var(--paper)); transition: color .35s cubic-bezier(.2, 0, 0, 1); }
+.scroll-words span.is-lit, .scroll-words.is-static span { color: var(--ink); }
+@media (scripting: none) { .scroll-words span { color: var(--ink); } }
+
+/* rows instead of cards: number · big title · text */
+.ds-rows { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.ds-rows li { display: grid; grid-template-columns: 90px minmax(0, .9fr) minmax(0, 1.1fr); gap: 24px; align-items: baseline; padding: 28px 0;
+  border-bottom: 1px solid var(--line); background: linear-gradient(var(--ink), var(--ink)) left bottom / 0 2px no-repeat; transition: background-size .5s cubic-bezier(.2, 0, 0, 1); }
+.ds-rows li:hover { background-size: 100% 2px; }
+.ds-rows__n { font: 500 11px/1 var(--font-mono), monospace; letter-spacing: .1em; color: var(--muted); }
+.ds-rows h3 { margin: 0; font-size: clamp(1.8rem, 3.4vw, 3rem); letter-spacing: -.03em; }
+.ds-rows p { margin: 0; font-size: 1.02rem; line-height: 1.7; color: var(--muted); }
+
+/* mission as one quoted line on the ink band */
+.ds-section--quote { background: var(--band); color: var(--on-band); border: 0; }
+.ds-section--quote .eyebrow { color: var(--on-band-muted); }
+.ds-section--quote h2 { color: var(--on-band); }
+.ds-quote { max-width: 860px; margin: 26px 0 0; font-size: clamp(1.3rem, 2.4vw, 1.9rem); line-height: 1.5; color: var(--on-band-muted); }
+
+/* ---- programs: vertical tabs + a figure of the chip ------------------------------------------------------ */
+.prog-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: clamp(28px, 4vw, 64px); align-items: start; margin-top: 8px; }
+.prog-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.prog-row { display: grid; grid-template-columns: 52px 1fr 24px; gap: 16px; align-items: start; padding: 24px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none;
+  background: linear-gradient(var(--ink), var(--ink)) left bottom / 0 2px no-repeat; transition: background-size .45s cubic-bezier(.2, 0, 0, 1); }
+.prog-row__n { padding-top: 6px; font: 500 11px/1 var(--font-mono), monospace; letter-spacing: .1em; color: var(--muted); }
+.prog-row__body small { display: block; font: 500 10px/1.4 var(--font-mono), monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.prog-row__body b { display: block; margin: 8px 0 6px; font-size: clamp(1.4rem, 2.4vw, 2rem); letter-spacing: -.025em; color: color-mix(in srgb, var(--ink) 55%, var(--paper)); transition: color .2s; }
+.prog-row__body > span { display: block; max-width: 520px; color: var(--muted); line-height: 1.6; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .4s cubic-bezier(.2, 0, 0, 1), opacity .3s; }
+.prog-row i { padding-top: 34px; font-style: normal; opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .2s; }
+.prog-row.is-active { background-size: 100% 2px; }
+.prog-row.is-active .prog-row__body b { color: var(--ink); }
+.prog-row.is-active .prog-row__body > span { max-height: 6em; opacity: 1; }
+.prog-row.is-active i { opacity: 1; transform: none; }
+.prog-fig { position: sticky; top: 104px; margin: 0; aspect-ratio: 4 / 5; background: var(--chip-stage); outline: 1px solid var(--line-strong); overflow: hidden; }
+.prog-fig__panel { position: absolute; inset: 0; background-repeat: no-repeat; opacity: 0; transform: scale(1.06); transition: opacity .5s cubic-bezier(.2, 0, 0, 1), transform .9s cubic-bezier(.2, 0, 0, 1); }
+.prog-fig__panel.is-active { opacity: 1; transform: none; }
+.prog-fig__panel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(13, 22, 43, .78)); }
+.prog-fig__panel b { position: absolute; z-index: 1; right: 22px; bottom: 12px; font: 600 clamp(4rem, 9vw, 7.5rem)/1 var(--font-mono), monospace; color: transparent; -webkit-text-stroke: 1px rgba(244, 241, 236, .75); }
+/* a scan line crosses the figure when it changes */
+.prog-fig__panel.is-active::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: 0; height: 2px; background: var(--chip-signal);
+  box-shadow: 0 0 14px var(--chip-signal); animation: prog-scan .9s cubic-bezier(.2, 0, 0, 1) both; }
+@keyframes prog-scan { from { top: 0; opacity: 1; } 85% { opacity: 1; } to { top: 100%; opacity: 0; } }
+.prog-fig figcaption { position: absolute; z-index: 2; left: 20px; bottom: 18px; font: 500 11px/1.4 var(--font-mono), monospace; letter-spacing: .08em; color: rgba(244, 241, 236, .85); }
+
+@media (max-width: 900px) {
+  .ds-head__grid, .prog-split { grid-template-columns: 1fr; }
+  .ds-rows li { grid-template-columns: 60px 1fr; }
+  .ds-rows p { grid-column: 2; }
+  .prog-fig { display: none; }
+  .prog-row__body > span { max-height: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prog-fig__panel.is-active::before { animation: none; display: none; }
+}
