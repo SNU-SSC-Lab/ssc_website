@@ -152,6 +152,20 @@ export function GalleryPage({ locale }: { locale: Locale }) {
   </SectionPage>;
 }
 
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MONTH_NAMES = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+/** Notices grouped by month, newest month (and day) first. */
+function groupByMonth<T extends { month: string; date: string }>(items: T[]) {
+  const groups = new Map<number, T[]>();
+  for (const item of items) {
+    const m = MONTHS.indexOf(item.month.toUpperCase());
+    groups.set(m, [...(groups.get(m) ?? []), item]);
+  }
+  return [...groups.entries()].sort((a, b) => b[0] - a[0]).map(([m, list]) => ({
+    mm: String(m + 1).padStart(2, "0"), name: MONTH_NAMES[m] ?? "", items: [...list].sort((a, b) => Number(b.date) - Number(a.date)),
+  }));
+}
+
 export function NewsPage({ locale }: { locale: Locale }) {
   const copy = landing[locale];
   const ui = getHomeUiCopy(locale);
@@ -185,23 +199,24 @@ export function NewsPage({ locale }: { locale: Locale }) {
               ))}
             </div>
           </div>
-          <div className="container notice-list">
-            {filteredNotices.map((item) => {
-              const content = (
-                <>
-                  <time>{item.date}<small>{item.month}</small></time>
-                  <span className={`notice-tag notice-tag--${item.type === "Event" ? "event" : "notice"}`}>{item.type}</span>
-                  <div><h3>{item.title}</h3><p>{item.summary}</p></div>
-                  {item.actionLabel && <span className="notice-row__action">{item.actionLabel}</span>}
-                </>
-              );
-
-              if (!item.href) return <article key={item.title} className="notice-row" data-reveal>{content}</article>;
-              if (item.external) {
-                return <a key={item.title} className="notice-row" data-reveal href={item.href} target="_blank" rel="noopener noreferrer">{content}</a>;
-              }
-              return <Link key={item.title} className="notice-row" data-reveal href={item.href}>{content}</Link>;
-            })}
+          {/* a revision history: newest month first, each entry dated like a datasheet revision */}
+          <div className="container rev-log">
+            {groupByMonth(filteredNotices).map(({ mm, name, items }) => <section key={mm} className="rev-month">
+              <h2>2026 · {mm}<small>{name}</small></h2>
+              <div>{items.map((item) => {
+                const content = (
+                  <>
+                    <time>{mm}.{item.date}<small>REV 26.{mm}.{item.date}</small></time>
+                    <div><h3>{item.title}</h3><p>{item.summary}</p>
+                      {item.actionLabel && <span className="rev-entry__action">{item.actionLabel}</span>}</div>
+                    <span className={`notice-tag notice-tag--${item.type === "Event" ? "event" : "notice"}`}>{item.type}</span>
+                  </>
+                );
+                if (!item.href) return <article key={item.title} className="rev-entry">{content}</article>;
+                if (item.external) return <a key={item.title} className="rev-entry" href={item.href} target="_blank" rel="noopener noreferrer">{content}</a>;
+                return <Link key={item.title} className="rev-entry" href={item.href}>{content}</Link>;
+              })}</div>
+            </section>)}
             {filteredNotices.length === 0 && <p className="empty-state">{ui.emptyState}</p>}
           </div>
         </section></SectionPage>;

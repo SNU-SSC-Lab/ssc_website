@@ -1,0 +1,195 @@
+"use client";
+
+// The chip stage lives in the locale layout, so it survives client navigations. The landing page shows it;
+// a page covers it (and it stops drawing). Moving between them is a flight over the chip:
+//   landing → page : fly to the page's block → select it → the selection grows into the page
+//   page → page    : the page thins out → a quicker flight → the same opening
+//   page → landing : the page folds back onto its block → fly out
+// Browsers that should not run it (phones, no WebGL2, data saver) get a still image and plain navigation.
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { entrySide } from "@/lib/chip/camera.mjs";
+import { blockFor, slugOf } from "@/lib/chip/targets.mjs";
+
+type Block = { id: number; special: number; inst: string; module: string; cells: number; bbox: number[]; center: number[] };
+type Rect = { left: number; top: number; right: number; bottom: number };
+type Engine = {
+  modules: Block[];
+  setMode(m: "home" | "page"): void; setStory(s: number): void; setHover(id: number): void; hold(on: boolean): void;
+  flyTo(b: Block, o?: { fast?: boolean }): Promise<void>; flyHome(): Promise<void>; placeAt(b: Block): void;
+  setDive(on: boolean): void; rect(b: Block): Rect | null; destroy(): void;
+};
+type ChipApi = {
+  /** Call from a Link's onNavigate: takes over the navigation when the stage can animate it. */
+  intercept(event: { preventDefault(): void }, href: string): void;
+  hover(slug: string | null): void;
+  block(slug: string): Block | null;
+};
+
+const ChipContext = createContext<ChipApi>({ intercept: () => {}, hover: () => {}, block: () => null });
+export const useChip = () => useContext(ChipContext);
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const insetOf = (r: Rect) => `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)`;
+
+export function ChipStage({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const curtainRef = useRef<HTMLDivElement>(null);
+  const selRef = useRef<HTMLDivElement>(null);
+  const engineRef = useRef<Engine | null>(null);
+  const busy = useRef(false);
+  const pathRef = useRef(pathname);
+  const [supported, setSupported] = useState<boolean | null>(null);
+  const slug = slugOf(pathname);
+  const onHome = slug === "";
+
+  // start the engine after first paint, only where it should run
+  useEffect(() => {
+    let cancelled = false;
+    const start = async () => {
+      const mod = await import("@/lib/chip/engine.mjs");
+      if (cancelled) return;
+      const ok = mod.chipStageSupported();
+      setSupported(ok);
+      if (!ok || !canvasRef.current) return;
+      try {
+        const engine = (await mod.createChipEngine(canvasRef.current)) as Engine | null;
+        if (cancelled) { engine?.destroy(); return; }
+        engineRef.current = engine;
+        if (engine) {
+          const s = slugOf(pathRef.current);
+          if (s === "") engine.setMode("home");
+          else { const b = blockFor(s, engine.modules); if (b) engine.placeAt(b); engine.setMode("page"); }
+        }
+      } catch { setSupported(false); }
+    };
+    const idle = (window as Window & { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 120));
+    idle(() => { start(); });
+    return () => { cancelled = true; engineRef.current?.destroy(); engineRef.current = null; };
+  }, []);
+
+  // route changes that we did not animate (back/forward, typed URLs) just put the stage in the right state
+  useEffect(() => {
+    pathRef.current = pathname;
+    document.documentElement.dataset.chip = onHome ? "home" : "page";
+    const engine = engineRef.current;
+    if (!engine || busy.current) return;
+    if (onHome) engine.setMode("home");
+    else { const b = blockFor(slug, engine.modules); if (b) engine.placeAt(b); engine.setMode("page"); }
+  }, [pathname, onHome, slug]);
+
+  // the landing story follows the scroll
+  useEffect(() => {
+    if (!onHome) return;
+    const onScroll = () => engineRef.current?.setStory(scrollY / innerHeight);
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+    return () => removeEventListener("scroll", onScroll);
+  }, [onHome]);
+
+  const arrive = useCallback(async (href: string) => {   // resolves once the router has shown href
+    router.push(href);
+    const until = performance.now() + 4000;
+    while (pathRef.current !== href && performance.now() < until) await sleep(30);
+  }, [router]);
+
+  const openPage = useCallback(async (block: Block, href: string, fast: boolean) => {
+    const engine = engineRef.current!, curtain = curtainRef.current!, sel = selRef.current!;
+    await engine.flyTo(block, { fast });
+    const r = engine.rect(block);
+    if (r) Object.assign(sel.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.right - r.left}px`, height: `${r.bottom - r.top}px` });
+    sel.dataset.on = "1";
+    await sleep(fast ? 200 : 300);
+    const [dx, dy] = entrySide(block.center, block.special);
+    document.documentElement.style.setProperty("--chip-dx", dx.toFixed(2));
+    document.documentElement.style.setProperty("--chip-dy", dy.toFixed(2));
+    engine.setDive(true);
+    curtain.dataset.on = "1";
+    const open = curtain.animate([
+      { clipPath: r ? insetOf(r) : "inset(50%)", backgroundColor: "rgba(244,241,236,.14)" },
+      { backgroundColor: "rgba(244,241,236,.55)", offset: 0.45 },
+      { clipPath: "inset(0px)", backgroundColor: "rgba(244,241,236,1)" },
+    ], { duration: fast ? 720 : 820, easing: "cubic-bezier(.75,0,.2,1)", fill: "forwards" });
+    delete sel.dataset.on;
+    // start the route change once the curtain is mostly paper, so the page is ready when it is full
+    const arrived = sleep((fast ? 720 : 820) * 0.75).then(() => arrive(href));
+    await open.finished;
+    await arrived;
+    document.documentElement.dataset.chipEnter = "1";
+    const reveal = curtain.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "forwards" });
+    await reveal.finished;
+    curtain.getAnimations().forEach((a) => a.cancel()); delete curtain.dataset.on;
+    setTimeout(() => delete document.documentElement.dataset.chipEnter, 900);
+  }, [arrive]);
+
+  const intercept = useCallback((event: { preventDefault(): void }, href: string) => {
+    const engine = engineRef.current;
+    const toSlug = slugOf(href);
+    if (!engine || busy.current || href === pathRef.current) return;
+    const target = toSlug ? blockFor(toSlug, engine.modules) : null;
+    const fromHome = slugOf(pathRef.current) === "";
+    if (toSlug && !target) return;                       // a page with no place on the chip: plain navigation
+    if (!toSlug && fromHome) return;
+    event.preventDefault();
+    busy.current = true;
+    router.prefetch(href);                               // the page loads while we fly
+    (async () => {
+      try {
+        if (target && fromHome) {
+          await openPage(target as Block, href, false);
+        } else if (target) {                              // page → page: the page thins out over the chip
+          engine.hold(true);
+          document.documentElement.dataset.chip = "reveal";
+          await sleep(460);
+          await openPage(target as Block, href, true);
+          engine.hold(false);
+        } else {                                          // page → landing: fold the page back onto its block
+          const curtain = curtainRef.current!;
+          const from = blockFor(slugOf(pathRef.current), engine.modules);
+          engine.hold(true);
+          curtain.dataset.on = "1";
+          curtain.animate([{ clipPath: "inset(0px)", backgroundColor: "rgba(244,241,236,1)" }], { duration: 1, fill: "forwards" });
+          await arrive(href);
+          engine.setMode("home"); engine.setDive(false);
+          const r = from ? engine.rect(from) : null;
+          const fold = curtain.animate([
+            { clipPath: "inset(0px)", backgroundColor: "rgba(244,241,236,1)" },
+            { clipPath: r ? insetOf(r) : "inset(50%)", backgroundColor: "rgba(244,241,236,.1)" },
+          ], { duration: 640, easing: "cubic-bezier(.6,0,.3,1)", fill: "forwards" });
+          await fold.finished;
+          curtain.getAnimations().forEach((a) => a.cancel()); delete curtain.dataset.on;
+          await engine.flyHome();
+          engine.hold(false);
+        }
+      } finally {
+        busy.current = false;
+        const now = slugOf(pathRef.current);
+        document.documentElement.dataset.chip = now === "" ? "home" : "page";
+        if (now !== "") engine.setMode("page");
+      }
+    })();
+  }, [arrive, openPage, router]);
+
+  const api = useMemo<ChipApi>(() => ({
+    intercept,
+    hover(s) {
+      const engine = engineRef.current;
+      if (!engine) return;
+      const b = s ? blockFor(s, engine.modules) : null;
+      engine.setHover(b ? b.id : 0);
+    },
+    block(s) { const engine = engineRef.current; return engine ? (blockFor(s, engine.modules) as Block | null) : null; },
+  }), [intercept]);
+
+  return <ChipContext.Provider value={api}>
+    <div className="chip-stage" aria-hidden="true">
+      {supported !== false && <canvas ref={canvasRef} className="chip-stage__canvas" />}
+      {supported === false && <div className="chip-stage__still" />}
+      <div ref={selRef} className="chip-stage__sel"><i /><i /><i /><i /></div>
+      <div ref={curtainRef} className="chip-stage__curtain" />
+    </div>
+    {children}
+  </ChipContext.Provider>;
+}

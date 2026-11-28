@@ -4,6 +4,8 @@ import { isLocale, locales, type Locale } from "@/lib/site-data";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "../globals.css";
 import "../design-system.css";
+import "../chip.css";
+import { ChipStage } from "@/components/chip/chip-stage";
 import { mono, themeScript } from "@/lib/fonts";
 
 type LocaleLayoutProps = {
@@ -49,5 +51,5 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  return <html lang={locale} className={mono.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head><body>{children}</body></html>;
+  return <html lang={locale} className={mono.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head><body><ChipStage>{children}</ChipStage></body></html>;
 }

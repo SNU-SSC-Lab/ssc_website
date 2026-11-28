@@ -8,6 +8,9 @@ import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
 import { closeOnEscape, nextMenuOpenState } from "@/lib/mobile-nav-state.mjs";
 import { resolveTheme } from "@/lib/theme-preference.mjs";
 import { rememberLocale } from "@/lib/locale-choice.mjs";
+import { useChip } from "@/components/chip/chip-stage";
+import { ChipPageBar } from "@/components/chip/page-bar";
+import { GROUPS, PAGE_TARGETS } from "@/lib/chip/targets.mjs";
 import "./home-page.module.css";
 
 type Theme = "dark" | "light";
@@ -58,6 +61,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
     window.localStorage.setItem("ssc-theme", theme);
   }, [theme]);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const chip = useChip();
   const navRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
@@ -89,9 +93,10 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
   ];
   const isCurrent = (href: string) => safePath === href || safePath.startsWith(`${href}/`);
   const follow = () => { setMenuOpen(false); setOpenGroup(null); };
-  return <header className="topbar">
+  const pageSlug = safePath.split("/")[1] ?? "";
+  return <><header className="topbar">
     <div className="container topbar__inner">
-      <Link className="wordmark" href={`/${locale}`} aria-label={ui.home}>
+      <Link className="wordmark" href={`/${locale}`} aria-label={ui.home} onNavigate={(e) => chip.intercept(e, `/${locale}`)}>
         <Image src="/images/brand/logo-letter-alpha.png" alt="SNU SemiCon" width={240} height={100} />
       </Link>
       <nav id="primary-navigation" ref={navRef} className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label={ui.primaryNavigation}>
@@ -103,11 +108,17 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
             <button type="button" className="nav-group__toggle" aria-expanded={open} aria-controls={`nav-${group.key}`}
                     onClick={() => setOpenGroup(open ? null : group.key)}>
               {group.label}<span aria-hidden="true">▾</span>
+              <small className="nav-group__cat" aria-hidden="true">{GROUPS[group.key as keyof typeof GROUPS].category}</small>
             </button>
             <p className="nav-group__label" aria-hidden="true">{group.label}</p>
             <div id={`nav-${group.key}`} className="nav-group__menu">
               {group.items.map(([href, label]) => <Link key={href} href={`/${locale}${href}`}
-                aria-current={isCurrent(href) ? "page" : undefined} onClick={follow}>{label}</Link>)}
+                aria-current={isCurrent(href) ? "page" : undefined} onClick={follow}
+                onNavigate={(e) => chip.intercept(e, `/${locale}${href}`)}
+                onMouseEnter={() => chip.hover(href.slice(1))} onMouseLeave={() => chip.hover(null)}>
+                <span>{label}</span>
+                <small className="nav-item__inst" aria-hidden="true">{PAGE_TARGETS[href.slice(1) as keyof typeof PAGE_TARGETS]?.inst}</small>
+              </Link>)}
             </div>
           </div>;
         })}
@@ -118,5 +129,6 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
         <button className="menu-toggle" onClick={() => setMenuOpen(nextMenuOpenState)} aria-expanded={menuOpen} aria-controls="primary-navigation" aria-label={menuOpen ? ui.closeMenu : ui.openMenu}><i /><i /></button>
       </div>
     </div>
-  </header>;
+  </header>
+  {pageSlug && pageSlug in PAGE_TARGETS && <ChipPageBar locale={locale} slug={pageSlug} />}</>;
 }
