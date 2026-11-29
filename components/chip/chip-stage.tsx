@@ -139,6 +139,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         if (target && fromHome) {
+          document.documentElement.dataset.chipFly = "1";   // the landing copy steps aside so the whole chip shows
           await openPage(target as Block, href, false);
         } else if (target) {                              // page → page: the page thins out over the chip
           engine.hold(true);
@@ -166,6 +167,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
         }
       } finally {
         busy.current = false;
+        delete document.documentElement.dataset.chipFly;
         const now = slugOf(pathRef.current);
         document.documentElement.dataset.chip = now === "" ? "home" : "page";
         if (now !== "") engine.setMode("page");

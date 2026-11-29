@@ -30,7 +30,6 @@ export function HomePage({ locale }: { locale: Locale }) {
             <SscWordmark className="chip-lockup__ssc" label="SNU SemiCon (SSC)" />
             <span className="chip-lockup__name">{story.lockup}</span>
           </div>
-          <p className="kicker"><span data-scramble>{story.kicker}</span></p>
           <h1 id="hero-title" lang="en">{story.slogan.split("\n").map((line) => <span className="chip-cut" key={line}><span data-line>{line}</span></span>)}</h1>
           {story.sub && <p className="chip-hero__sub">{emph(story.sub)}</p>}
           <p className="chip-hero__lede">{copy.hero.lede}</p>

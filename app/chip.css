@@ -224,3 +224,7 @@ a.rev-entry:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
   .chip-lockup__ssc { width: 112px; }
   .chip-hero h1 { font-size: min(1.55rem, 6.2vw); }
 }
+
+/* leaving the landing for a page: the copy steps aside while the camera shows the whole chip */
+.chip-home :is(main, .site-footer, .chip-shade) { transition: opacity .32s ease; }
+html[data-chip-fly] .chip-home :is(main, .site-footer, .chip-shade) { opacity: 0; pointer-events: none; }
