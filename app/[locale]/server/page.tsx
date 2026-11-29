@@ -25,7 +25,10 @@ export default async function ServerPortal({ params, searchParams }: RouteProps)
   if (!isLocale(locale)) notFound();
   const copy = portalCopy[locale];
   const { login } = await searchParams;
-  const member = await currentMember();
+  // where sign-in is not set up (no Google client or member database, e.g. the public Vercel site), the portal
+  // says so instead of offering a button that would fail, and never touches the database
+  const signInReady = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.SSC_WEB_DATABASE_URL);
+  const member = signInReady ? await currentMember() : null;
   const message = login ? copy.login[login] ?? copy.login.failed : null;
   const hash = member?.role === "operator" ? await sessionHash() : null;
   const stats = hash ? memberStats(await listMembers(hash)) : null;
@@ -46,11 +49,13 @@ export default async function ServerPortal({ params, searchParams }: RouteProps)
         {!member && <div className={styles.signIn}>
           <h2>{copy.signInTitle}</h2>
           <p>{copy.signInBody}</p>
-          <a className={styles.google} href={`/api/auth/google/login?locale=${locale}`}>
-            <GoogleMark />
-            <span>{copy.signIn}</span>
-          </a>
-          <small>{copy.signInNote}</small>
+          {signInReady ? <>
+            <a className={styles.google} href={`/api/auth/google/login?locale=${locale}`}>
+              <GoogleMark />
+              <span>{copy.signIn}</span>
+            </a>
+            <small>{copy.signInNote}</small>
+          </> : <small>{copy.signInSoon}</small>}
         </div>}
 
         {member && <div className={styles.grid}>

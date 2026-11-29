@@ -9,6 +9,7 @@ export const portalCopy = {
     signInBody: "Slack 프로필에 등록된 이메일과 같은 Google 계정으로 로그인하세요.",
     signIn: "Google 계정으로 로그인",
     signInNote: "가입 화면은 없습니다. Slack에 들어오면 운영진이 등록해 드립니다.",
+    signInSoon: "로그인은 준비 중입니다. 서버 계정은 Slack에서 운영진에게 문의해 주세요.",
     signOut: "로그아웃",
     hello: (name: string) => `${name || "부원"}님`,
     cards: {
@@ -73,6 +74,7 @@ export const portalCopy = {
     signInBody: "Use the Google account of the email in your Slack profile.",
     signIn: "Sign in with Google",
     signInNote: "There is no sign-up. Organizers register you once you join Slack.",
+    signInSoon: "Sign-in is coming soon. Ask the organizers on Slack about your server account.",
     signOut: "Sign out",
     hello: (name: string) => name || "Member",
     cards: {
