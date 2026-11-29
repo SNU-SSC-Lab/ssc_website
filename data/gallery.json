@@ -1,4 +1,414 @@
 {
   "version": 1,
-  "events": []
+  "events": [
+    {
+      "id": "24ca00816a0f",
+      "slug": "2026-11-27-fall-conference-of-the-institute-of-electronics-and-informat",
+      "title": {
+        "ko": "전자공학회 추계 학술대회",
+        "en": "Fall Conference of the Institute of Electronics and Information Engineers"
+      },
+      "description": {
+        "ko": "전자공학회 추계 학술대회 참가 및 학술 교류 활동"
+      },
+      "start": "2026-11-27",
+      "end": "2026-11-28",
+      "category": "other",
+      "generation": 2,
+      "credit": null,
+      "cover": "p_869c96992873",
+      "photos": [
+        {
+          "id": "p_869c96992873",
+          "src": "/gallery/24ca00816a0f/869c96992873.webp",
+          "thumb": "/gallery/24ca00816a0f/869c96992873-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "전자공학회 추계 학술대회 사진 1",
+            "en": "Fall Conference of the Institute of Electronics and Information Engineers, photo 1"
+          }
+        },
+        {
+          "id": "p_90b470a5d043",
+          "src": "/gallery/24ca00816a0f/90b470a5d043.webp",
+          "thumb": "/gallery/24ca00816a0f/90b470a5d043-thumb.webp",
+          "width": 1358,
+          "height": 1600,
+          "caption": null,
+          "alt": {
+            "ko": "전자공학회 추계 학술대회 사진 2",
+            "en": "Fall Conference of the Institute of Electronics and Information Engineers, photo 2"
+          }
+        },
+        {
+          "id": "p_93b07c45950f",
+          "src": "/gallery/24ca00816a0f/93b07c45950f.webp",
+          "thumb": "/gallery/24ca00816a0f/93b07c45950f-thumb.webp",
+          "width": 1200,
+          "height": 1600,
+          "caption": null,
+          "alt": {
+            "ko": "전자공학회 추계 학술대회 사진 3",
+            "en": "Fall Conference of the Institute of Electronics and Information Engineers, photo 3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "68e330de748c",
+      "slug": "2026-11-20-68e330de748c",
+      "title": {
+        "ko": "2차 세션 · 성과공유회"
+      },
+      "description": {
+        "ko": "격주 성과공유회 첫 회 · 금(11/20)·토(11/21) 요일별 회로·공정소자 합동"
+      },
+      "start": "2026-11-20",
+      "end": "2026-11-21",
+      "category": "research",
+      "generation": 2,
+      "credit": null,
+      "cover": "p_2243b5bbeaf9",
+      "photos": [
+        {
+          "id": "p_9d5784d963cf",
+          "src": "/gallery/68e330de748c/9d5784d963cf.webp",
+          "thumb": "/gallery/68e330de748c/9d5784d963cf-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2차 세션 · 성과공유회 사진 1",
+            "en": "2차 세션 · 성과공유회, photo 1"
+          }
+        },
+        {
+          "id": "p_53dcd1d3deae",
+          "src": "/gallery/68e330de748c/53dcd1d3deae.webp",
+          "thumb": "/gallery/68e330de748c/53dcd1d3deae-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2차 세션 · 성과공유회 사진 2",
+            "en": "2차 세션 · 성과공유회, photo 2"
+          }
+        },
+        {
+          "id": "p_9ef6e7e33cba",
+          "src": "/gallery/68e330de748c/9ef6e7e33cba.webp",
+          "thumb": "/gallery/68e330de748c/9ef6e7e33cba-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2차 세션 · 성과공유회 사진 3",
+            "en": "2차 세션 · 성과공유회, photo 3"
+          }
+        },
+        {
+          "id": "p_2243b5bbeaf9",
+          "src": "/gallery/68e330de748c/2243b5bbeaf9.webp",
+          "thumb": "/gallery/68e330de748c/2243b5bbeaf9-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2차 세션 · 성과공유회 사진 4",
+            "en": "2차 세션 · 성과공유회, photo 4"
+          }
+        },
+        {
+          "id": "p_73098735d66a",
+          "src": "/gallery/68e330de748c/73098735d66a.webp",
+          "thumb": "/gallery/68e330de748c/73098735d66a-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2차 세션 · 성과공유회 사진 5",
+            "en": "2차 세션 · 성과공유회, photo 5"
+          }
+        },
+        {
+          "id": "p_f62ad4ed6f44",
+          "src": "/gallery/68e330de748c/f62ad4ed6f44.webp",
+          "thumb": "/gallery/68e330de748c/f62ad4ed6f44-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2차 세션 · 성과공유회 사진 6",
+            "en": "2차 세션 · 성과공유회, photo 6"
+          }
+        },
+        {
+          "id": "p_8f85a16f22cd",
+          "src": "/gallery/68e330de748c/8f85a16f22cd.webp",
+          "thumb": "/gallery/68e330de748c/8f85a16f22cd-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2차 세션 · 성과공유회 사진 7",
+            "en": "2차 세션 · 성과공유회, photo 7"
+          }
+        },
+        {
+          "id": "p_620aac6e0d3c",
+          "src": "/gallery/68e330de748c/620aac6e0d3c.webp",
+          "thumb": "/gallery/68e330de748c/620aac6e0d3c-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2차 세션 · 성과공유회 사진 8",
+            "en": "2차 세션 · 성과공유회, photo 8"
+          }
+        },
+        {
+          "id": "p_418d568bf9b1",
+          "src": "/gallery/68e330de748c/418d568bf9b1.webp",
+          "thumb": "/gallery/68e330de748c/418d568bf9b1-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2차 세션 · 성과공유회 사진 9",
+            "en": "2차 세션 · 성과공유회, photo 9"
+          }
+        },
+        {
+          "id": "p_0201724fb5d1",
+          "src": "/gallery/68e330de748c/0201724fb5d1.webp",
+          "thumb": "/gallery/68e330de748c/0201724fb5d1-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2차 세션 · 성과공유회 사진 10",
+            "en": "2차 세션 · 성과공유회, photo 10"
+          }
+        },
+        {
+          "id": "p_3c6a9900a389",
+          "src": "/gallery/68e330de748c/3c6a9900a389.webp",
+          "thumb": "/gallery/68e330de748c/3c6a9900a389-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2차 세션 · 성과공유회 사진 11",
+            "en": "2차 세션 · 성과공유회, photo 11"
+          }
+        }
+      ]
+    },
+    {
+      "id": "a75d35c665e9",
+      "slug": "2026-11-13-a75d35c665e9",
+      "title": {
+        "ko": "1차 세션 · 공정소자 주제발표"
+      },
+      "description": {
+        "ko": "공정소자 첫 세션 · 금(11/13) 1–4조 · 토(11/14) 5–6조 연구 주제 발표"
+      },
+      "start": "2026-11-13",
+      "end": "2026-11-14",
+      "category": "research",
+      "generation": 2,
+      "credit": null,
+      "cover": "p_83af71940837",
+      "photos": [
+        {
+          "id": "p_59dd0cff2d94",
+          "src": "/gallery/a75d35c665e9/59dd0cff2d94.webp",
+          "thumb": "/gallery/a75d35c665e9/59dd0cff2d94-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "1차 세션 · 공정소자 주제발표 사진 1",
+            "en": "1차 세션 · 공정소자 주제발표, photo 1"
+          }
+        },
+        {
+          "id": "p_3e3533182c93",
+          "src": "/gallery/a75d35c665e9/3e3533182c93.webp",
+          "thumb": "/gallery/a75d35c665e9/3e3533182c93-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "1차 세션 · 공정소자 주제발표 사진 2",
+            "en": "1차 세션 · 공정소자 주제발표, photo 2"
+          }
+        },
+        {
+          "id": "p_b79ae598a6db",
+          "src": "/gallery/a75d35c665e9/b79ae598a6db.webp",
+          "thumb": "/gallery/a75d35c665e9/b79ae598a6db-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "1차 세션 · 공정소자 주제발표 사진 3",
+            "en": "1차 세션 · 공정소자 주제발표, photo 3"
+          }
+        },
+        {
+          "id": "p_d8438fa79081",
+          "src": "/gallery/a75d35c665e9/d8438fa79081.webp",
+          "thumb": "/gallery/a75d35c665e9/d8438fa79081-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "1차 세션 · 공정소자 주제발표 사진 4",
+            "en": "1차 세션 · 공정소자 주제발표, photo 4"
+          }
+        },
+        {
+          "id": "p_f2b306844743",
+          "src": "/gallery/a75d35c665e9/f2b306844743.webp",
+          "thumb": "/gallery/a75d35c665e9/f2b306844743-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "1차 세션 · 공정소자 주제발표 사진 5",
+            "en": "1차 세션 · 공정소자 주제발표, photo 5"
+          }
+        },
+        {
+          "id": "p_d35a4574a47f",
+          "src": "/gallery/a75d35c665e9/d35a4574a47f.webp",
+          "thumb": "/gallery/a75d35c665e9/d35a4574a47f-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "1차 세션 · 공정소자 주제발표 사진 6",
+            "en": "1차 세션 · 공정소자 주제발표, photo 6"
+          }
+        },
+        {
+          "id": "p_83af71940837",
+          "src": "/gallery/a75d35c665e9/83af71940837.webp",
+          "thumb": "/gallery/a75d35c665e9/83af71940837-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "1차 세션 · 공정소자 주제발표 사진 7",
+            "en": "1차 세션 · 공정소자 주제발표, photo 7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "f38fd228188d",
+      "slug": "2026-11-06-f38fd228188d",
+      "title": {
+        "ko": "2026 Fall Kickoff"
+      },
+      "description": {
+        "ko": "SSC 2기 킥오프 · 금요일(11/6)·토요일(11/7) 그룹"
+      },
+      "start": "2026-11-06",
+      "end": "2026-11-07",
+      "category": "kickoff",
+      "generation": 2,
+      "credit": null,
+      "cover": "p_11c59656e0a7",
+      "photos": [
+        {
+          "id": "p_11c59656e0a7",
+          "src": "/gallery/f38fd228188d/11c59656e0a7.webp",
+          "thumb": "/gallery/f38fd228188d/11c59656e0a7-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2026 Fall Kickoff 사진 1",
+            "en": "2026 Fall Kickoff, photo 1"
+          }
+        },
+        {
+          "id": "p_4a6d69ec342f",
+          "src": "/gallery/f38fd228188d/4a6d69ec342f.webp",
+          "thumb": "/gallery/f38fd228188d/4a6d69ec342f-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2026 Fall Kickoff 사진 2",
+            "en": "2026 Fall Kickoff, photo 2"
+          }
+        },
+        {
+          "id": "p_da7ef697936e",
+          "src": "/gallery/f38fd228188d/da7ef697936e.webp",
+          "thumb": "/gallery/f38fd228188d/da7ef697936e-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2026 Fall Kickoff 사진 3",
+            "en": "2026 Fall Kickoff, photo 3"
+          }
+        },
+        {
+          "id": "p_d2b247fe47c1",
+          "src": "/gallery/f38fd228188d/d2b247fe47c1.webp",
+          "thumb": "/gallery/f38fd228188d/d2b247fe47c1-thumb.webp",
+          "width": 1600,
+          "height": 1200,
+          "caption": null,
+          "alt": {
+            "ko": "2026 Fall Kickoff 사진 4",
+            "en": "2026 Fall Kickoff, photo 4"
+          }
+        },
+        {
+          "id": "p_30002b9e7802",
+          "src": "/gallery/f38fd228188d/30002b9e7802.webp",
+          "thumb": "/gallery/f38fd228188d/30002b9e7802-thumb.webp",
+          "width": 900,
+          "height": 1600,
+          "caption": null,
+          "alt": {
+            "ko": "2026 Fall Kickoff 사진 5",
+            "en": "2026 Fall Kickoff, photo 5"
+          }
+        },
+        {
+          "id": "p_d898ab3bc86e",
+          "src": "/gallery/f38fd228188d/d898ab3bc86e.webp",
+          "thumb": "/gallery/f38fd228188d/d898ab3bc86e-thumb.webp",
+          "width": 900,
+          "height": 1600,
+          "caption": null,
+          "alt": {
+            "ko": "2026 Fall Kickoff 사진 6",
+            "en": "2026 Fall Kickoff, photo 6"
+          }
+        },
+        {
+          "id": "p_3e031b3c418b",
+          "src": "/gallery/f38fd228188d/3e031b3c418b.webp",
+          "thumb": "/gallery/f38fd228188d/3e031b3c418b-thumb.webp",
+          "width": 1200,
+          "height": 1600,
+          "caption": null,
+          "alt": {
+            "ko": "2026 Fall Kickoff 사진 7",
+            "en": "2026 Fall Kickoff, photo 7"
+          }
+        }
+      ]
+    }
+  ]
 }
