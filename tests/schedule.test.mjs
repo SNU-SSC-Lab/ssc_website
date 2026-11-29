@@ -87,6 +87,17 @@ test("the timeline stretches where boxes need room, so later days stay in order"
   assert.equal(box.top, scale(toDay("2026-11-14")));                 // the box sits on its own day
 });
 
+test("a short range with long text pushes the next days down instead of sharing its column", () => {
+  const origin = toDay("2027-01-01");
+  const video = { ...item("video", "2027-01-08", "2027-01-12"), lane: "external" };
+  const finals = { ...item("finals", "2027-01-13", "2027-01-15"), lane: "external" };
+  const heights = { video: 90, finals: 90 };
+  const scale = timelineScale([video, finals], origin, toDay("2027-01-31"), 6, 30, { heights });
+  assert.ok(scale(toDay("2027-01-13")) >= scale(toDay("2027-01-08")) + 90);   // 1/13 starts below 1/8's box
+  const boxes = layoutLane([video, finals], origin, 6, 30, { heights, scale });
+  assert.deepEqual(boxes.map((b) => b.cols), [1, 1]);                         // one column: no squeeze
+});
+
 test("a short range is drawn on one line", () => {
   const [exam] = layoutLane([item("exam", "2026-10-19", "2026-10-24")], toDay("2026-10-01"), 6, 30);
   assert.deepEqual([exam.height, exam.short], [36, true]);

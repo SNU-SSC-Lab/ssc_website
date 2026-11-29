@@ -199,20 +199,6 @@
       "url": "https://polargate.disu.ac.kr/contest/SIF2027POLARIS"
     },
     {
-      "id": "57c2be6280e7",
-      "lane": "external",
-      "title": {
-        "ko": "POLARIS SIF 2027 온라인 전시·심사",
-        "en": "POLARIS SIF 2027 online exhibition and judging"
-      },
-      "start": "2027-01-05",
-      "end": "2027-01-15",
-      "time": null,
-      "location": null,
-      "program": null,
-      "url": "https://polargate.disu.ac.kr/contest/SIF2027POLARIS"
-    },
-    {
       "id": "917007a1fe2e",
       "lane": "external",
       "title": {
@@ -241,35 +227,18 @@
       "url": "https://polargate.disu.ac.kr/contest/SIF2027POLARIS"
     },
     {
-      "id": "0b201822dcd8",
+      "id": "1d4a20701d63",
       "lane": "external",
       "title": {
-        "ko": "POLARIS SIF 2027 오프라인 전시·심사",
-        "en": "POLARIS SIF 2027 exhibition and judging on site"
+        "ko": "POLARIS SIF 2027 본선 전시·심사·시상식",
+        "en": "POLARIS SIF 2027 finals: exhibition, judging and awards"
       },
       "start": "2027-01-13",
       "end": "2027-01-15",
       "time": null,
       "location": {
-        "ko": "중앙대학교 310관(100주년기념관) 1층",
-        "en": "Chung-Ang University, Bldg 310, 1F"
-      },
-      "program": null,
-      "url": "https://polargate.disu.ac.kr/contest/SIF2027POLARIS"
-    },
-    {
-      "id": "c18e084cba70",
-      "lane": "external",
-      "title": {
-        "ko": "POLARIS SIF 2027 시상식",
-        "en": "POLARIS SIF 2027 awards"
-      },
-      "start": "2027-01-15",
-      "end": null,
-      "time": "10:30",
-      "location": {
-        "ko": "중앙대학교 310관(100주년기념관) 1층",
-        "en": "Chung-Ang University, Bldg 310, 1F"
+        "ko": "중앙대학교 310관(100주년기념관) 1층 · 시상식 1/15 10:30",
+        "en": "Chung-Ang University, Bldg 310, 1F · awards Jan 15, 10:30"
       },
       "program": null,
       "url": "https://polargate.disu.ac.kr/contest/SIF2027POLARIS"
