@@ -228,3 +228,6 @@ a.rev-entry:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
 /* leaving the landing for a page: the copy steps aside while the camera shows the whole chip */
 .chip-home :is(main, .site-footer, .chip-shade) { transition: opacity .32s ease; }
 html[data-chip-fly] .chip-home :is(main, .site-footer, .chip-shade) { opacity: 0; pointer-events: none; }
+
+/* turning the floating package */
+html[data-chip-drag], html[data-chip-drag] * { cursor: grabbing !important; user-select: none; }

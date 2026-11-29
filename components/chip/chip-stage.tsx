@@ -30,6 +30,15 @@ type ChipApi = {
 const ChipContext = createContext<ChipApi>({ intercept: () => {}, hover: () => {}, block: () => null });
 export const useChip = () => useContext(ChipContext);
 
+/** The landing's scene number for a scroll position: 0 at the top, n when the n-th story section sits under
+ *  the header (the scene scrolling stops there), fractions in between, past the last one by screen heights. */
+function storyAt(y: number) {
+  const hh = document.querySelector<HTMLElement>("header.topbar")?.offsetHeight ?? 0;
+  const stops = [0, ...Array.from(document.querySelectorAll<HTMLElement>(".chip-story"), (el) => el.getBoundingClientRect().top + scrollY - hh)];
+  for (let i = 1; i < stops.length; i++) if (y < stops[i]) return i - 1 + (y - stops[i - 1]) / Math.max(1, stops[i] - stops[i - 1]);
+  return stops.length - 1 + (y - stops[stops.length - 1]) / innerHeight;
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const insetOf = (r: Rect) => `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)`;
 
@@ -61,7 +70,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
         engineRef.current = engine;
         if (engine) {
           const s = slugOf(pathRef.current);
-          if (s === "") { engine.setMode("home"); engine.setStory(scrollY / innerHeight); }   // a reload mid-page starts on that scene
+          if (s === "") { engine.setMode("home"); engine.setStory(storyAt(scrollY)); }   // a reload mid-page starts on that scene
           else { const b = blockFor(s, engine.modules); if (b) engine.placeAt(b); engine.setMode("page"); }
         }
       } catch { setSupported(false); }
@@ -84,7 +93,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
   // the landing story follows the scroll
   useEffect(() => {
     if (!onHome) return;
-    const onScroll = () => engineRef.current?.setStory(scrollY / innerHeight);
+    const onScroll = () => engineRef.current?.setStory(storyAt(scrollY));
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
     return () => removeEventListener("scroll", onScroll);

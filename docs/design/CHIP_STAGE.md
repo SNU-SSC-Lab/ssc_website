@@ -55,3 +55,13 @@ along its wires. Every page of the site is a place on that chip, and moving betw
 - what remains is the team's own placement and routing, and the pad and ring positions a die photo shows.
 
 Before this is pushed to a public repository or deployed: team 05's consent, and the MyChip/ETRI terms.
+
+## The first scene: the packaged chip in 3D (2026-11-29)
+
+The landing opens on team 05's die in an open-cavity ceramic package (dark alumina body, stepped cavity,
+gold die-attach floor, bond fingers, seal ring and castellations, 28 gold wires from the die pads). It is
+ray-traced in the same fragment shader (`scene3d` in `lib/chip/engine.mjs`: boxes + capsules), so the die's
+top face is the flat render itself. `orbitCam` (`lib/chip/camera.mjs`) blends the floating, angled view
+(td = 1) into straight-down on the die (td = 0), which equals scene 1's 2D camera pixel for pixel; from
+there the flat render takes over. td follows the scroll (scene 0 → 1); page flights first bring td to 0.
+Drag (right half of the hero) turns the package; it coasts, then settles back. The pointer tilts it.
