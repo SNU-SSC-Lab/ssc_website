@@ -231,3 +231,6 @@ html[data-chip-fly] .chip-home :is(main, .site-footer, .chip-shade) { opacity: 0
 
 /* turning the floating package */
 html[data-chip-drag], html[data-chip-drag] * { cursor: grabbing !important; user-select: none; }
+
+/* phones: the packaged chip on the first screen (its square edge fades into the stage) */
+.chip-backdrop img.chip-backdrop__pkg { -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent); mask-image: radial-gradient(closest-side, #000 72%, transparent); }

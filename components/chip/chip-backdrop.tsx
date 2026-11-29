@@ -1,7 +1,8 @@
 "use client";
 
 // Phones (no WebGL stage): the landing's chip as a quiet background that follows the scroll, like the desktop
-// scenes. On the first screen our die sits whole at the top; scrolling down the story it pulls back and settles
+// scenes. The first screen shows the packaged chip (a still of the desktop's 3D scene, public/chip/package-still.webp);
+// as the scroll starts it gives way to our die seen from above, as the desktop camera swings down. Then scrolling down the story it pulls back and settles
 // in the middle of the screen as the whole 150 mm wafer of the same die, dimmed behind the text, the die count
 // climbing in the corner.
 //
@@ -26,6 +27,7 @@ export function ChipBackdrop() {
     const layers = [...el.querySelectorAll<HTMLElement>("[data-um]")];
     const label = el.querySelector<HTMLElement>(".chip-backdrop__count");
     const sheen = el.querySelector<HTMLElement>(".chip-backdrop__sheen");
+    const pkg = el.querySelector<HTMLElement>(".chip-backdrop__pkg");
     const glow = glowRef.current;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0, last = "";
@@ -51,8 +53,15 @@ export function ChipBackdrop() {
         layer.style.width = layer.style.height = `${size}px`;
         layer.style.transform = `translate(${(W - size) / 2}px, ${cy - size / 2}px)`;
         // first screen: our die alone; its neighbours and the wafer come in as soon as the scroll starts
-        const around = layer.dataset.um === String(DIE) ? 1 : smooth(.015, .1, p);
+        const around = layer.dataset.um === String(DIE) ? smooth(.0, .05, p) : smooth(.015, .1, p);
         layer.style.opacity = String((layer.dataset.fade ? smooth(4, 10, s) : 1) * around);
+      }
+      // the packaged chip on the first screen, centred on the die's place, growing a little as it hands over
+      if (pkg) {
+        const k = smooth(0, .05, p), size = Math.min(W * 1.02, H * .5) * (1 + .35 * k);
+        pkg.style.width = pkg.style.height = `${size}px`;
+        pkg.style.transform = `translate(${(W - size) / 2}px, ${cy - size * .52}px)`;
+        pkg.style.opacity = String(1 - k);
       }
       // bright on the first screen, quiet behind the stories
       // quiet behind the stories, brighter again once the wafer catches the light
@@ -88,6 +97,7 @@ export function ChipBackdrop() {
     {deep && <img data-um={E} src="/chip/wafer.webp" alt="" decoding="async" />}
     {deep && <img data-um={NEAR} data-fade="1" src="/chip/wafer-near.webp" alt="" decoding="async" />}
     <img data-um={DIE} data-fade="1" src="/chip/die-still.webp" alt="" decoding="async" />
+    <img className="chip-backdrop__pkg" src="/chip/package-still.webp" alt="" decoding="async" fetchPriority="high" />
     {/* eslint-enable @next/next/no-img-element */}
     <i className="chip-backdrop__sheen" />
     <p className="chip-backdrop__count"><b>{count.toLocaleString("en-US")}</b> DIES · 150 mm</p>
