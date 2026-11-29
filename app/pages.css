@@ -125,6 +125,8 @@ html[data-chip] .gallery-v2 .mosaic__item:hover img { transform: scale(1.03); fi
 .mosaic__photo--empty em { font: 500 11px/1 var(--font-mono), monospace; font-style: normal; letter-spacing: .14em; color: var(--muted); }
 html[data-chip] .gallery-v2 .mosaic__item > .mosaic__cap { position: static; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding-top: 2px; }
 html[data-chip] .gallery-v2 .mosaic__cap small { grid-column: 1 / -1; font: 500 10px/1.4 var(--font-mono), monospace; letter-spacing: .12em; color: var(--muted); }
+/* event labels can be Korean ("연구 세션 · 2기"); the mono face has no Hangul, so Korean pages set them in the text face */
+html[data-chip][lang="ko"] .gallery-v2 .mosaic__cap small { font: 600 12px/1.4 var(--font-sans); letter-spacing: .02em; }
 html[data-chip] .gallery-v2 .mosaic__cap strong { font-size: clamp(1.05rem, 1.6vw, 1.3rem); letter-spacing: -.015em; }
 html[data-chip] .gallery-v2 .mosaic__cap i { font-style: normal; transition: transform .25s; }
 html[data-chip] .gallery-v2 .mosaic__item:hover .mosaic__cap i { transform: translate(3px, -3px); }
@@ -189,6 +191,8 @@ html[data-chip] .gallery-v2 .mosaic__cap em { grid-column: 1 / -1; font: 500 11p
 .sched-next__item small { color: var(--muted); }
 .sched-next__body > p { margin: 0; color: var(--muted); font-size: .92rem; }
 .sched-next.is-pending .sched-next__count b { color: var(--line-strong); }
+/* a word instead of a count ("진행 중", "Today"): the mono face has no Hangul, so set it in the text face */
+.sched-next__count b.is-word { font-family: var(--font-sans); font-weight: 700; letter-spacing: -.03em; }
 a.sched-next__item:hover strong { text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 700px) { .sched-next { grid-template-columns: 1fr; } .sched-next__count { border-right: 0; border-bottom: 1px solid var(--line); } .sched-next__body { padding-left: 0; } }
 
@@ -243,3 +247,5 @@ a.sched-next__item:hover strong { text-decoration: underline; text-underline-off
   .ds-pins__name { grid-column: 1 / -1; }
   .ds-pins a { font-size: .92rem; white-space: normal; overflow-wrap: anywhere; }
 }
+/* small Korean labels on the next-up block ("오늘", "학사"): the text face, not the Hangul-less mono */
+html[lang="ko"] .sched-next small { font-family: var(--font-sans); font-weight: 600; font-size: 11px; letter-spacing: .04em; }

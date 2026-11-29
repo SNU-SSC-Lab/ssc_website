@@ -101,7 +101,8 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
   return <><header className="topbar">
     <div className="container topbar__inner">
       <Link className="wordmark" href={`/${locale}`} aria-label={ui.home} onNavigate={(e) => chip.intercept(e, `/${locale}`)}>
-        <Image src="/images/brand/logo-letter-alpha.png" alt="SNU SemiCon" width={240} height={100} />
+        {/* always above the fold: load it up front, never lazily (phones sometimes never started the lazy load) */}
+        <Image src="/images/brand/logo-letter-alpha.png" alt="SNU SemiCon" width={240} height={100} preload loading="eager" />
       </Link>
       <nav id="primary-navigation" ref={navRef} className={`main-nav ${menuOpen ? "is-open" : ""}`} aria-label={ui.primaryNavigation}>
         {groups.map((group) => {
@@ -121,7 +122,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
                 onNavigate={(e) => chip.intercept(e, `/${locale}${href}`)}
                 onMouseEnter={() => chip.hover(href.slice(1))} onMouseLeave={() => chip.hover(null)}>
                 <span>{label}</span>
-                <small className="nav-item__inst" aria-hidden="true">{PAGE_TARGETS[href.slice(1) as keyof typeof PAGE_TARGETS]?.inst}</small>
+                <small className="nav-item__inst" aria-hidden="true">{(() => { const t = PAGE_TARGETS[href.slice(1) as keyof typeof PAGE_TARGETS]; return t ? (t.as?.[0] ?? t.inst) : null; })()}</small>
               </Link>)}
             </div>
           </div>;

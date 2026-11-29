@@ -12,7 +12,7 @@ import { entrySide } from "@/lib/chip/camera.mjs";
 import { blockFor, slugOf } from "@/lib/chip/targets.mjs";
 import { ChipBackdrop } from "@/components/chip/chip-backdrop";
 
-type Block = { id: number; special: number; inst: string; module: string; cells: number; bbox: number[]; center: number[]; port?: string; split?: [number, number] };
+type Block = { id: number; special: number; inst: string; module: string; cells: number; bbox: number[]; box?: number[]; center: number[]; port?: string; split?: [number, number] };
 type Rect = { left: number; top: number; right: number; bottom: number };
 type Engine = {
   modules: Block[];
@@ -100,7 +100,9 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
   }, [onHome]);
 
   const arrive = useCallback(async (href: string) => {   // resolves once the router has shown href
-    router.push(href);
+    // the curtain covers the screen by now: start the new page at its top (not at the old page's scroll, for a frame)
+    scrollTo({ top: 0, behavior: "instant" });
+    router.push(href, { scroll: false });
     const until = performance.now() + 4000;
     while (pathRef.current !== href && performance.now() < until) await sleep(30);
   }, [router]);

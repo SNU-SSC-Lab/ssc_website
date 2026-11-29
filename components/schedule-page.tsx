@@ -88,7 +88,7 @@ function NextUp({ today, locale }: { today: number | null; locale: Locale }) {
     if (start <= today) { big = text.now; label = text.todayIs; } else big = text.dday(start - today);
   }
   return <div className={`sched-next${today === null ? " is-pending" : ""}`} aria-live="polite">
-    <div className="sched-next__count"><small>{label}</small><b>{big}</b></div>
+    <div className="sched-next__count"><small>{label}</small><b className={/\d/.test(String(big)) ? undefined : "is-word"}>{big}</b></div>
     {next
       ? <div className="sched-next__body">
           <small><span className={`lane-dot lane-dot--${next.lane}`}>{lane(next.lane)}</span></small>
