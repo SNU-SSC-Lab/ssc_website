@@ -39,6 +39,7 @@ function storyAt(y: number) {
   return stops.length - 1 + (y - stops[stops.length - 1]) / innerHeight;
 }
 
+const reduceMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const insetOf = (r: Rect) => `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)`;
 
@@ -113,7 +114,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
     const r = engine.rect(block);
     if (r) Object.assign(sel.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.right - r.left}px`, height: `${r.bottom - r.top}px` });
     sel.dataset.on = "1";
-    await sleep(fast ? 200 : 300);
+    await sleep(reduceMotion() ? 0 : 380);   // the one stop: the lit block, held a moment
     const [dx, dy] = entrySide(block.center, block.special);
     document.documentElement.style.setProperty("--chip-dx", dx.toFixed(2));
     document.documentElement.style.setProperty("--chip-dy", dy.toFixed(2));
@@ -155,7 +156,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
         } else if (target) {                              // page → page: the page thins out over the chip
           engine.hold(true);
           document.documentElement.dataset.chip = "reveal";
-          await sleep(460);
+          await sleep(140);   // the page starts thinning out; the camera is already on its way
           await openPage(target as Block, href, true);
           engine.hold(false);
         } else {                                          // page → landing: fold the page back onto its block
