@@ -23,13 +23,16 @@ export function GalleryEventGrid({ locale }: { locale: Locale }) {
         className={`mosaic__item gallery-events__item${index === 0 ? " gallery-events__item--lead" : ""}`}
         aria-label={`${text.open} ${title}`}
       >
-        {/* Already resized WebP from the automation; serving it as is keeps the Hobby image quota untouched. */}
-        <Image src={cover.thumb} alt={localized(cover.alt, locale) as string} fill unoptimized
-          sizes="(max-width: 700px) 100vw, 50vw" />
-        <span>
+        {/* a figure on the sheet, like the fallback mosaic: the photo, and its caption under it (not over it).
+            Already resized WebP from the automation; serving it as is keeps the Hobby image quota untouched. */}
+        <span className="mosaic__photo">
+          <Image src={cover.thumb} alt={localized(cover.alt, locale) as string} fill unoptimized
+            sizes="(max-width: 700px) 100vw, 50vw" />
+        </span>
+        <span className="mosaic__cap">
           <small>{meta}</small>
           <strong>{title}</strong>
-          <i>↗</i>
+          <i aria-hidden="true">↗</i>
           <em>{eventDate(event)} · {text.photos(event.photos.length)}</em>
         </span>
       </Link>;

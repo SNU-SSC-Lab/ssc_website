@@ -132,6 +132,12 @@ html[data-chip] .gallery-v2 .mosaic__item:hover .mosaic__cap i { transform: tran
 /* the old overlay rule (.mosaic__item > span, absolute) must not catch the photo frame */
 html[data-chip] .gallery-v2 .mosaic__item > .mosaic__photo { position: relative; inset: auto; display: block; }
 html[data-chip] .gallery-v2 .mosaic__item > .mosaic__photo--empty { display: grid; }
+/* published events (data/gallery.json) use the same figures: rows grow with the caption under the photo */
+html[data-chip] .gallery-v2 .gallery-events { grid-auto-rows: auto; gap: 28px 24px; padding-bottom: clamp(48px, 7vw, 96px); }
+html[data-chip] .gallery-v2 .gallery-events .mosaic__photo { min-height: 240px; }
+html[data-chip] .gallery-v2 .gallery-events__item--lead .mosaic__photo { min-height: 520px; }
+html[data-chip] .gallery-v2 .mosaic__cap em { grid-column: 1 / -1; font: 500 11px/1.4 var(--font-mono), monospace; font-style: normal; letter-spacing: .06em; color: var(--muted); }
+@media (max-width: 700px) { html[data-chip] .gallery-v2 .gallery-events__item--lead .mosaic__photo { min-height: 220px; } }
 
 /* ---- contact: ways to reach SSC as a pin table; FAQ as numbered rows ------------------------------------------ */
 .ds-pins { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
