@@ -1,0 +1,292 @@
+/* ==========================================================================================================
+   SSC "Silicon Section" design system (2026-11-26). Spec: docs/design/DESIGN_SYSTEM.md
+   Source of truth for tokens and the shared look. Loaded after globals.css, whose older rules it overrides
+   (gradients, glows, blur, pills, lifts). New code should use these tokens and classes, not globals.css values.
+   Reference: the SSC hoodie — one navy ink on warm paper, thin technical line drawing, dot-ended leader lines,
+   wide-tracked labels like "06 / SILICON SECTION".
+   ========================================================================================================== */
+
+/* ---- 1. tokens ------------------------------------------------------------------------------------------ */
+:root {
+  --ink: #1b2d52;                                   /* the hoodie navy */
+  --ink-strong: #102448;                            /* hoodie front logo */
+  --paper: #f3f4f2;                                 /* neutral paper (not cream: the accent is the yellow room) */
+  --surface: #fbfcfb;                               /* cards stand off the paper */
+  --muted: #5d6478;
+  --line: color-mix(in srgb, var(--ink) 32%, var(--paper));          /* dividers, card edges (~2:1) */
+  --line-strong: color-mix(in srgb, var(--ink) 58%, var(--paper));   /* control edges: inputs, buttons, chips (≥3:1) */
+  --signal: #8a6200;                                /* state only: errors, focus, "today" — yellow-room amber, 5:1 on paper */
+  --band: #1b2d52;                                  /* flat ink band (hero, footer): never a gradient */
+  --on-band: #f3f4f2;
+  --on-band-muted: color-mix(in srgb, #f3f4f2 72%, #1b2d52);
+  --on-band-line: color-mix(in srgb, #f3f4f2 24%, #1b2d52);
+  /* legacy names, mapped so older rules follow the palette */
+  --blue: var(--ink);
+  --cyan: var(--ink);
+  --nav: var(--paper);
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-label: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --rule: 1px solid var(--line);
+}
+
+:root[data-theme="dark"] {                          /* blueprint: paper-coloured lines on a bright navy (content pages only;
+                                                       the landing keeps its own dark stage in both themes) */
+  --ink: #eef0f2;
+  --ink-strong: #ffffff;
+  --paper: #21365f;                                 /* brighter blueprint navy: ink 10:1, muted 6.5:1 */
+  --surface: #2a4170;
+  --muted: #b6bfd0;
+  --line: color-mix(in srgb, var(--ink) 30%, var(--paper));
+  --line-strong: color-mix(in srgb, var(--ink) 58%, var(--paper));
+  --signal: #f2c14a;
+  --band: #162a4f;                                  /* bands sit a step deeper than the page */
+  --on-band: #eef0f2;
+  --on-band-muted: color-mix(in srgb, #eef0f2 72%, #162a4f);
+  --on-band-line: color-mix(in srgb, #eef0f2 20%, #162a4f);
+  --blue: var(--ink);
+  --cyan: var(--ink);
+  --nav: var(--paper);
+}
+
+/* ---- 2. base -------------------------------------------------------------------------------------------- */
+body { font-family: var(--font-sans); background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font-family: inherit; }
+/* `:root` lifts these above the older `.section h2`-style rules they replace */
+:root :is(h1, h2, h3, h4) { font-weight: 600; letter-spacing: -0.03em; }
+:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }   /* Korean breaks between words, never inside one */
+::selection { background: var(--ink); color: var(--paper); }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+.search-field input:focus-visible { outline: none; }
+.search-field:focus-within { outline: 2px solid var(--signal); outline-offset: 4px; }
+
+/* nothing floats or lifts; entries are drawn instead (section 11) */
+.hero-v2__orb { display: none; }
+
+/* ---- 3. labels: "02 / PROGRAMS" (hoodie: "06 / SILICON SECTION") ---------------------------------------- */
+.kicker, .eyebrow, .faq-layout > div > p.kicker {
+  margin: 0 0 18px;
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: .75rem;
+  font-weight: 500;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.faq-layout > div > p.kicker + h2 { margin-top: 0; }
+.faq-layout > div > h2 + p { margin-top: 18px; }
+
+/* ---- 4. page intro: kicker → h1 → lead, the same on every section page --------------------------------- */
+.section-v2 { padding: 112px 0; }
+.section-intro h1, .section-intro h2, .gallery-heading h1, .gallery-heading h2,
+.faq-layout h2, .contact-v2 h1, .contact-v2 h2, .members-hero h1, .detail-hero h1 {
+  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+.section-intro > p, .section-intro__copy > p, .gallery-heading > p { color: var(--muted); }
+
+/* ---- 5. surfaces: square, 1px rules, no shadows -------------------------------------------------------- */
+.value-card, .program-card, .detail-card, .related-program, .member-signal-card, .member-roster__item,
+.member-card, .schedule-item, .notice-row, .gallery-modal, .upcoming-strip li {
+  border-radius: 0;
+  box-shadow: none;
+}
+:is(.value-card, .program-card, .related-program, .member-signal-card, .schedule-item, .upcoming-strip li):hover {
+  transform: none;
+  box-shadow: none;
+}
+a:is(.program-card, .related-program, .value-card):hover, .upcoming-strip li:hover { border-color: var(--ink); }
+.member-signal-card:hover { border-color: var(--line); }     /* not a link: no hover cue */
+.value-card__line, .program-card:hover .value-card__line { background: var(--ink); }
+.member-signal-card__trace, .directory-count i { display: none; }
+
+/* program card art: a straight die-tile grid instead of a tilted glow pattern */
+.program-card__visual, .visual-1, .visual-2, .visual-3, .visual-02, .visual-03, .visual-04 { background: var(--band); color: var(--on-band); }
+.program-card__visual::before {
+  inset: 0;
+  transform: none;
+  background-image: linear-gradient(var(--on-band-line) 1px, transparent 1px), linear-gradient(90deg, var(--on-band-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.program-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 800px) { .program-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .program-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---- 6. controls: square buttons, chips and tags -------------------------------------------------------- */
+.cta, .button, .filter-row button, .notice-filter button, .icon-button, .locale-button, .menu-toggle,
+.modal-close, .gallery-lightbox__nav, .schedule-today span, .main-nav a, .member-card__avatar {
+  border-radius: 0;
+}
+.cta, .button { min-height: 46px; padding: 0 20px; font-weight: 600; letter-spacing: 0; transition: background .15s, color .15s, border-color .15s; }
+.cta:hover { transform: none; }
+/* primary = ink fill / paper text (both themes); secondary = 1px ink rule */
+.button--primary, .filter-row button.is-active, .notice-filter button.is-active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.button { border: 1px solid var(--ink); background: transparent; color: var(--ink); }
+.button:hover { background: var(--ink); color: var(--paper); }
+.filter-row button, .notice-filter button {
+  border-color: var(--line-strong);
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-size: .72rem;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.filter-row button:hover, .notice-filter button:hover { border-color: var(--ink); }
+/* tags: outlined, mono, readable in both themes */
+.notice-tag, .notice-tag--event {
+  border: 1px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-label);
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.notice-tag--event { color: var(--signal); }
+.icon-button, .locale-button { border-color: var(--line-strong); }
+/* every control edge is the strong line; content edges the normal line */
+input:not([type="checkbox"]):not([type="radio"]), select, textarea, .search-field { border-color: var(--line-strong); }
+:is(.value-card, .program-card, .detail-card, .related-program, .member-signal-card, .member-roster__item, .member-card, .schedule-item, .upcoming-strip li, .notice-list, .notice-row, .accordion, .accordion article) { border-color: var(--line); }
+.schedule-today span { background: var(--signal); }
+
+/* ---- 7. header: solid paper, a rule, no blur ------------------------------------------------------------ */
+.topbar, .site-header { background: var(--paper); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: var(--rule); }
+.main-nav { box-shadow: none; }
+
+/* ---- 8. ink bands: hero, detail hero, members, contact, gallery, footer — flat navy, never a gradient ---- */
+.hero-v2, .detail-hero, .detail-gallery, .members-hero, .contact-v2, .gallery-v2, .recruitment-cta,
+.upcoming-strip, .footer-v2, .site-footer {
+  background: var(--band);
+  background-image: none;
+  color: var(--on-band);
+}
+:is(.hero-v2, .detail-hero, .members-hero, .contact-v2, .gallery-v2, .recruitment-cta, .upcoming-strip, .detail-gallery) :is(.kicker, .eyebrow) {
+  color: var(--on-band-muted);
+}
+.hero-v2__lede, .members-hero h1 + p, .detail-hero__copy > p:last-child, .contact-v2 p:not(.kicker),
+.gallery-heading > p, .recruitment-cta p:last-child, .directory-count span, .hero-v2__metrics span,
+.scroll-cue, .upcoming-strip li time, .upcoming-strip__head a, .detail-gallery figcaption {
+  color: var(--on-band-muted);
+}
+.scroll-cue span { background: var(--on-band-muted); }
+/* die-tile grid lines, no fade mask */
+.hero-v2__grid, .members-hero::before, .detail-hero::before {
+  background-image: linear-gradient(var(--on-band-line) 1px, transparent 1px), linear-gradient(90deg, var(--on-band-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: none;
+  mask-image: none;
+  opacity: .55;
+}
+/* circuit lines become leader lines: straight, thin, ending in a dot */
+.hero-v2__circuit { opacity: 1; }
+.hero-v2__circuit span { height: 1px; background: var(--on-band-muted); opacity: .55; transform: none !important; }   /* straight, like the hoodie's leader lines */
+.hero-v2__circuit span::after { top: -2px; right: -3px; width: 5px; height: 5px; border: 0; border-radius: 50%; background: var(--on-band); }
+/* the big "00 / 01" index: an outlined numeral, like a drawing, not a glow */
+.detail-hero__index { color: transparent; -webkit-text-stroke: 1px var(--on-band-muted); letter-spacing: 0; opacity: 1; }
+.program-card__visual b { font-family: var(--font-label); font-weight: 500; letter-spacing: -0.04em; }
+.hero-v2 h1 { letter-spacing: -0.035em; }
+.directory-count strong { font-family: var(--font-label); font-weight: 500; letter-spacing: -0.02em; }
+.directory-count { border-left-color: var(--on-band-line); }
+/* buttons on a band */
+.cta--solid, .cta--light { background: var(--on-band); color: var(--band); }
+.cta--solid:hover, .cta--light:hover { background: color-mix(in srgb, var(--on-band) 86%, var(--band)); }
+.cta--ghost { border: 1px solid var(--on-band-muted); color: var(--on-band); }
+.cta--ghost:hover { border-color: var(--on-band); }
+:is(.hero-v2, .detail-hero, .members-hero, .contact-v2, .gallery-v2, .recruitment-cta, .upcoming-strip, .footer-v2, .site-footer) :focus-visible { outline-color: var(--on-band); }
+
+/* gallery mosaic: a caption plate instead of a dark gradient veil, no zoom */
+.mosaic__item { background: var(--band); }
+.mosaic__item::after { top: auto; height: 46%; background: color-mix(in srgb, var(--band) 82%, transparent); }
+.mosaic__item:hover img { transform: none; }
+.mosaic__item--visual, .mosaic__circuit { background-image: none; background: var(--band); }
+.mosaic__item small { color: var(--on-band-muted); }
+.gallery-modal { border: 1px solid var(--line-strong); }
+.modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in srgb, var(--band) 86%, transparent); }
+
+/* ---- 9. small readable numbers (contrast ≥ 4.5:1) ------------------------------------------------------- */
+.member-roster__item .member-signal-card__index, .member-signal-card__index { color: var(--ink); font-family: var(--font-label); }
+
+/* ---- 10. schedule board: one ink, ruled lanes ----------------------------------------------------------- */
+/* lanes are told apart by their header labels, not by hue (`!important` beats the per-lane inline --lane) */
+.schedule-board, .schedule-lane, .schedule-item, .lane-dot, .schedule-list__item { --lane: var(--ink) !important; }
+.schedule-board__head { border-bottom: 1px solid var(--line-strong); }
+.schedule-lane { background: transparent; box-shadow: -4px 0 0 -3px var(--line); }        /* a 1px rule on the left */
+.schedule-item { border-color: var(--line-strong); border-left-width: 2px; background: var(--surface); border-radius: 0; }
+.schedule-item.is-range {                                                                   /* hatched, like a drawing */
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 9%, var(--surface)) 0 1px, var(--surface) 1px 7px);
+}
+.schedule-item:hover { border-color: var(--ink); border-left-color: var(--ink); }
+.schedule-item time, .schedule-list__item time { color: var(--ink); font-family: var(--font-label); font-weight: 500; }
+.schedule-month { border-top-color: var(--line-strong); }
+.schedule-today { border-top-color: var(--signal); }
+.schedule-today span { background: var(--signal); color: #fff; }
+.schedule-sample, .schedule-list__item, .schedule-subscribe__file { border-radius: 0; }
+.schedule-cta { background: var(--ink); color: var(--paper); border-radius: 0; }
+.upcoming-strip .lane-dot { color: var(--on-band-muted); --lane: var(--on-band) !important; }
+
+/* ---- 11. motion: drawn, not floated ------------------------------------------------------------------------
+   Principles taken (not copied) from snu-shape.com: enter once and in order, answer interactions small and
+   fast, tie motion to the subject. Our form is the hoodie's: lines are drawn, a signal runs along a trace,
+   a die is scanned. One curve, no loops, nothing at all with "reduce motion".                                */
+:root { --ease: cubic-bezier(.2, 0, 0, 1); --t-ui: .16s; --t-enter: .5s; }
+
+/* label leader: "—▪ 02 / PROGRAMS", drawn when its section enters */
+.kicker, .eyebrow { display: inline-flex; align-items: center; gap: 12px; }
+:is(.kicker, .eyebrow)::before {
+  content: "";
+  flex: 0 0 26px;
+  height: 5px;
+  background:                                        /* a 1px line ending in a small square pad */
+    linear-gradient(currentColor, currentColor) left center / calc(100% - 5px) 1px no-repeat,
+    linear-gradient(currentColor, currentColor) right center / 5px 5px no-repeat;
+  transform-origin: left center;
+  transition: transform var(--t-enter) var(--ease);
+}
+.language-gate :is(.kicker, .eyebrow), .faq-layout :is(.kicker, .eyebrow) { gap: 12px; }
+
+/* sections: the line draws first, then the content appears (opacity only — no rising) */
+[data-reveal] { transition: opacity var(--t-enter) var(--ease) .12s; }
+[data-reveal]:not(.is-visible) { opacity: 0; transform: none; }
+[data-reveal].is-visible { opacity: 1; transform: none; }
+[data-reveal]:not(.is-visible) :is(.kicker, .eyebrow)::before { transform: scaleX(0); }
+
+/* link cards: a signal runs along the bottom trace on hover/focus */
+:is(a.program-card, a.related-program, a.value-card, .upcoming-strip li, a.notice-row, a.member-card) {
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0 2px;
+  transition: background-size .28s var(--ease), border-color var(--t-ui) var(--ease);
+}
+:is(a.program-card, a.related-program, a.value-card, .upcoming-strip li, a.notice-row, a.member-card):is(:hover, :focus-visible) { background-size: 100% 2px; }
+.upcoming-strip li { background-image: linear-gradient(var(--on-band), var(--on-band)); }
+
+/* home: the die grid is scanned once, like a wafer prober */
+.hero-v2__grid::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 22%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--on-band) 9%, transparent) 70%, color-mix(in srgb, var(--on-band) 28%, transparent) 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--on-band) 55%, transparent);
+  opacity: 0;
+  animation: die-scan 1.9s var(--ease) .25s 1 both;
+}
+@keyframes die-scan {
+  0% { opacity: 1; transform: translateY(-100%); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(460%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  [data-reveal]:not(.is-visible) { opacity: 1; }
+  [data-reveal]:not(.is-visible) :is(.kicker, .eyebrow)::before { transform: none; }
+}

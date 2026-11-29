@@ -6,7 +6,7 @@ import { SectionPage } from "@/components/section-pages";
 import type { Locale } from "@/lib/site-data";
 import scheduleData from "@/data/schedule.json";
 import {
-  formatRange, kstToday, layoutLane, localized, monthsCovering, span, timelineScale, validateSchedule,
+  formatRange, kstToday, layoutLane, localized, monthsCovering, span, timelineScale, upcoming, validateSchedule,
 } from "@/lib/schedule.mjs";
 
 type Text = { ko: string; en?: string };
@@ -24,19 +24,23 @@ const MIN_PX = 34;
 
 const copy = {
   ko: {
-    kicker: "03 / SCHEDULE", title: "SSC의 한 학기를\n한눈에", lead: "세미나·성과공유·행사·대회 일정을 한눈에 확인하세요.",
+    kicker: "3 / SCHEDULE", title: "SSC의 한 학기를\n한눈에", lead: "세미나·성과공유·행사·대회 일정을 한눈에 확인하세요.",
     subscribe: "캘린더 구독 (.ics)", subscribeHint: "이 주소를 휴대폰이나 구글 캘린더에 추가하면 일정이 자동으로 갱신됩니다.",
     copied: "주소를 복사했습니다", today: "오늘", empty: "아직 공개된 일정이 없습니다.",
     sample: "지금 보이는 일정은 예시입니다. SSC Notion과 연결되면 실제 일정으로 바뀝니다.",
     month: (month: number) => `${month}월`, program: "프로그램 보기",
+    next: "다음 일정", now: "진행 중", dday: (n: number) => `D-${n}`, todayIs: "오늘",
+    none: "다음 일정은 곧 공지됩니다.", last: "마지막 일정",
   },
   en: {
-    kicker: "03 / SCHEDULE", title: "A semester of SSC,\nat a glance.", lead: "Seminars, progress reviews, events and competitions at a glance.",
+    kicker: "3 / SCHEDULE", title: "A semester of SSC,\nat a glance.", lead: "Seminars, progress reviews, events and competitions at a glance.",
     subscribe: "Subscribe (.ics)", subscribeHint: "Add this address to your phone or Google Calendar to keep the schedule up to date.",
     copied: "Address copied", today: "Today", empty: "No public events yet.",
     sample: "These events are examples. Real events appear once the page is connected to SSC's Notion.",
     month: (month: number) => new Date(Date.UTC(2026, month - 1, 1)).toLocaleString("en", { month: "short", timeZone: "UTC" }),
     program: "View program",
+    next: "Next up", now: "Happening now", dday: (n: number) => `D-${n}`, todayIs: "Today",
+    none: "The next event will be announced soon.", last: "Last event",
   },
 } as const;
 
@@ -69,6 +73,32 @@ function measureHeights(board: HTMLElement): Record<string, number> {
     el.style.height = fixed;
   });
   return out;
+}
+
+/** The one thing a visitor wants first: what is next, and how far away. Filled in on the client (the visitor's KST
+ *  "today"); the server renders the empty shell so nothing shifts. */
+function NextUp({ today, locale }: { today: number | null; locale: Locale }) {
+  const text = copy[locale];
+  const next = today === null ? null : (upcoming(schedule.items, today, 1)[0] as ScheduleItem | undefined) ?? null;
+  const last = [...schedule.items].sort((a, b) => b.start.localeCompare(a.start))[0];
+  const lane = (id: string) => localized(schedule.lanes.find((l) => l.id === id)?.label ?? { ko: id }, locale);
+  let big = today === null ? "—" : "TBA", label: string = text.next;
+  if (next && today !== null) {
+    const { start } = span(next);
+    if (start <= today) { big = text.now; label = text.todayIs; } else big = text.dday(start - today);
+  }
+  return <div className={`sched-next${today === null ? " is-pending" : ""}`} aria-live="polite">
+    <div className="sched-next__count"><small>{label}</small><b className={/\d/.test(String(big)) ? undefined : "is-word"}>{big}</b></div>
+    {next
+      ? <div className="sched-next__body">
+          <small><span className={`lane-dot lane-dot--${next.lane}`}>{lane(next.lane)}</span></small>
+          <ItemLink item={next} locale={locale} className="sched-next__item" />
+        </div>
+      : <div className="sched-next__body">
+          <strong>{today === null ? "" : text.none}</strong>
+          {today !== null && last && <p>{text.last} · {formatRange(last)} {localized(last.title, locale)}</p>}
+        </div>}
+  </div>;
 }
 
 export function SchedulePage({ locale }: { locale: Locale }) {
@@ -139,6 +169,7 @@ export function SchedulePage({ locale }: { locale: Locale }) {
       </div>
     </div>
     <div className="container">
+      <NextUp today={today} locale={locale} />
       {schedule.sample && <p className="schedule-sample" role="note">{text.sample}</p>}
       {!months.length && <p className="empty-state">{text.empty}</p>}
       {months.length > 0 && <div className="schedule-board" data-reveal style={{ "--lanes": schedule.lanes.length } as CSSProperties}>

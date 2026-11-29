@@ -14,6 +14,7 @@ import { observeRevealNodes } from "@/lib/reveal-observer.mjs";
 import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
 import { GalleryEventGrid } from "@/components/gallery-event-grid";
 import { galleryEvents } from "@/lib/gallery-data";
+import { recruitmentFormUrl } from "@/lib/recruitment.mjs";
 import "./home-page.module.css";
 
 function useReveal() {
@@ -57,11 +58,12 @@ export function ProgramsPage({ locale }: { locale: Locale }) {
   const copy = landing[locale];
   const ui = getHomeUiCopy(locale);
   const [program, setProgram] = useState("All");
+  const [active, setActive] = useState(0);
   const programs = getPrograms(locale);
   const filteredPrograms = filterPrograms(programs, program) as typeof programs;
   return <SectionPage locale={locale} path="/programs"><section id="programs" className="section-v2 programs-v2">
           <div className="container section-intro" data-reveal>
-            <div><p className="kicker">02 / PROGRAMS</p><h1>{copy.programSection.title}</h1></div>
+            <div><p className="kicker">2 / PROGRAMS</p><h1>{copy.programSection.title}</h1></div>
             <p>{copy.programSection.description}</p>
           </div>
           <div className="container">
@@ -71,26 +73,38 @@ export function ProgramsPage({ locale }: { locale: Locale }) {
                   key={category}
                   className={program === category ? "is-active" : ""}
                   aria-pressed={program === category}
-                  onClick={() => setProgram(category)}
+                  onClick={() => { setProgram(category); setActive(0); }}
                 >
                   {category}
                 </button>
               ))}
             </div>
-            <div className="program-grid">
-              {filteredPrograms.map((item) => (
-                <Link className="program-card" data-reveal key={item.slug} href={`/${locale}/programs/${item.slug}`}>
-                  <div className={`program-card__visual visual-${item.index}`}>
-                    <span>{item.tag}</span><b>{item.index}</b>
+            {/* vertical tabs: the list on the left, a figure of the chip on the right that follows the pointer */}
+            <div className="prog-split">
+              <ol className="prog-list">
+                {filteredPrograms.map((item, i) => (
+                  <li key={item.slug}>
+                    <Link className={`prog-row${i === Math.min(active, filteredPrograms.length - 1) ? " is-active" : ""}`} href={`/${locale}/programs/${item.slug}`}
+                          onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)}>
+                      <span className="prog-row__n">2.{i + 1}</span>
+                      <span className="prog-row__body"><small>{item.category} · {item.tag}</small><b>{item.title}</b><span>{item.summary}</span></span>
+                      <i aria-hidden="true">→</i>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              <figure className="prog-fig" aria-hidden="true">
+                {filteredPrograms.map((item, i) => (
+                  /* the program's own photo (program-data images[0]); until one exists, an empty plate */
+                  <div key={item.slug} className={`prog-fig__panel${item.images?.[0] ? "" : " prog-fig__panel--empty"}${i === Math.min(active, filteredPrograms.length - 1) ? " is-active" : ""}`}>
+                    {item.images?.[0]
+                      ? <Image src={item.images[0].src} alt="" fill sizes="(max-width: 900px) 0px, 46vw" />
+                      : <span>{locale === "ko" ? "활동 사진 준비 중" : "Photo to come"}</span>}
+                    <b>{item.index}</b>
                   </div>
-                  <div className="program-card__copy">
-                    <p>{item.category}</p>
-                    <h3>{item.title}</h3>
-                    <span>{item.summary}</span>
-                    <strong>{locale === "ko" ? "자세히 보기" : "View details"} <i>→</i></strong>
-                  </div>
-                </Link>
-              ))}
+                ))}
+                <figcaption>Fig. 2.{Math.min(active, filteredPrograms.length - 1) + 1} — {filteredPrograms[Math.min(active, filteredPrograms.length - 1)]?.title}</figcaption>
+              </figure>
             </div>
           </div>
         </section></SectionPage>;
@@ -116,7 +130,7 @@ export function GalleryPage({ locale }: { locale: Locale }) {
   }, [galleryItem]);
   return <SectionPage locale={locale} path="/gallery"><section id="gallery" className="section-v2 gallery-v2">
           <div className="container gallery-heading" data-reveal>
-            <div><p className="kicker">04 / MOMENTS</p><h1>{copy.gallerySection.title}</h1></div>
+            <div><p className="kicker">4 / GALLERY</p><h1>{copy.gallerySection.title}</h1></div>
             <p>{copy.gallerySection.description}</p>
           </div>
           {galleryEvents.length > 0 ? <GalleryEventGrid locale={locale} /> : <div className="container mosaic">
@@ -130,12 +144,13 @@ export function GalleryPage({ locale }: { locale: Locale }) {
                 }}
                 aria-label={`${ui.galleryDetails} ${item.title}`}
               >
-                {item.image ? (
-                  <Image src={item.image} alt={item.alt} fill sizes="(max-width: 700px) 100vw, 50vw" />
-                ) : (
-                  <div className="mosaic__circuit" aria-hidden="true">{String(index + 1).padStart(2, "0")}</div>
-                )}
-                <span><small>{item.label}</small><strong>{item.title}</strong><i>↗</i></span>
+                {/* a figure on the sheet: the photo, and its caption under it (not over it) */}
+                <span className={`mosaic__photo${item.image ? "" : " mosaic__photo--empty"}`}>
+                  {item.image
+                    ? <Image src={item.image} alt={item.alt} fill sizes="(max-width: 700px) 100vw, 50vw" />
+                    : <em aria-hidden="true">{locale === "ko" ? "사진 준비 중" : "Photo to come"}</em>}
+                </span>
+                <span className="mosaic__cap"><small>Fig. 4.{index + 1} · {item.label}</small><strong>{item.title}</strong><i aria-hidden="true">↗</i></span>
               </button>
             ))}
           </div>}
@@ -150,6 +165,20 @@ export function GalleryPage({ locale }: { locale: Locale }) {
         </div>
       )}
   </SectionPage>;
+}
+
+const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+const MONTH_NAMES = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
+/** Notices grouped by month, newest month (and day) first. */
+function groupByMonth<T extends { month: string; date: string }>(items: T[]) {
+  const groups = new Map<number, T[]>();
+  for (const item of items) {
+    const m = MONTHS.indexOf(item.month.toUpperCase());
+    groups.set(m, [...(groups.get(m) ?? []), item]);
+  }
+  return [...groups.entries()].sort((a, b) => b[0] - a[0]).map(([m, list]) => ({
+    mm: String(m + 1).padStart(2, "0"), name: MONTH_NAMES[m] ?? "", items: [...list].sort((a, b) => Number(b.date) - Number(a.date)),
+  }));
 }
 
 export function NewsPage({ locale }: { locale: Locale }) {
@@ -171,7 +200,7 @@ export function NewsPage({ locale }: { locale: Locale }) {
 
   return <SectionPage locale={locale} path="/news"><section id="news" className="section-v2 news-v2">
           <div className="container section-intro" data-reveal>
-            <div><p className="kicker">05 / NEWS</p><h1>{copy.newsSection.title}</h1></div>
+            <div><p className="kicker">5 / NEWS</p><h1>{copy.newsSection.title}</h1></div>
             <p>{copy.newsSection.description} <Link className="news-schedule-link" href={`/${locale}/schedule`}>{locale === "ko" ? "일정 보기 →" : "View schedule →"}</Link></p>
           </div>
           <div className="container news-controls">
@@ -185,54 +214,83 @@ export function NewsPage({ locale }: { locale: Locale }) {
               ))}
             </div>
           </div>
-          <div className="container notice-list">
-            {filteredNotices.map((item) => {
-              const content = (
-                <>
-                  <time>{item.date}<small>{item.month}</small></time>
-                  <span className={`notice-tag notice-tag--${item.type === "Event" ? "event" : "notice"}`}>{item.type}</span>
-                  <div><h3>{item.title}</h3><p>{item.summary}</p></div>
-                  {item.actionLabel && <span className="notice-row__action">{item.actionLabel}</span>}
-                </>
-              );
-
-              if (!item.href) return <article key={item.title} className="notice-row" data-reveal>{content}</article>;
-              if (item.external) {
-                return <a key={item.title} className="notice-row" data-reveal href={item.href} target="_blank" rel="noopener noreferrer">{content}</a>;
-              }
-              return <Link key={item.title} className="notice-row" data-reveal href={item.href}>{content}</Link>;
-            })}
+          {/* a revision history: newest month first, each entry dated like a datasheet revision */}
+          <div className="container rev-log">
+            {groupByMonth(filteredNotices).map(({ mm, name, items }) => <section key={mm} className="rev-month">
+              <h2>2026 · {mm}<small>{name}</small></h2>
+              <div>{items.map((item) => {
+                const content = (
+                  <>
+                    <time>{mm}.{item.date}<small>REV 26.{mm}.{item.date}</small></time>
+                    <div><h3>{item.title}</h3><p>{item.summary}</p>
+                      {item.actionLabel && <span className="rev-entry__action">{item.actionLabel}</span>}</div>
+                    <span className={`notice-tag notice-tag--${item.type === "Event" ? "event" : "notice"}`}>{item.type}</span>
+                  </>
+                );
+                if (!item.href) return <article key={item.title} className="rev-entry">{content}</article>;
+                if (item.external) return <a key={item.title} className="rev-entry" href={item.href} target="_blank" rel="noopener noreferrer">{content}</a>;
+                return <Link key={item.title} className="rev-entry" href={item.href}>{content}</Link>;
+              })}</div>
+            </section>)}
             {filteredNotices.length === 0 && <p className="empty-state">{ui.emptyState}</p>}
           </div>
         </section></SectionPage>;
 }
 
+const SSC_EMAIL = "snusemiconductor@gmail.com";
+
+// Contact as the last page of the datasheet: the ways to reach SSC as a pin table, then the FAQ as numbered rows.
 export function ContactPage({ locale }: { locale: Locale }) {
   const copy = landing[locale];
+  const ko = locale === "ko";
   const [faq, setFaq] = useState<number | null>(0);
-  return <SectionPage locale={locale} path="/contact"><section id="contact" className="contact-v2">
-          <div className="container contact-v2__inner" data-reveal>
-            <p className="kicker">LET&apos;S CONNECT</p>
-            <h1>{copy.contact.title}</h1>
-            <p>{copy.contact.description}</p>
-            <div>
-              <a className="cta cta--light" href="mailto:snusemiconductor@gmail.com">{copy.contact.button} <span>↗</span></a>
-              <a className="social-link" href="https://www.instagram.com/snu.ssc/" target="_blank" rel="noreferrer">Instagram ↗</a>
-            </div>
-          </div>
-        </section>
-    <section id="faq" className="section-v2 faq-v2">
-          <div className="container faq-layout">
-            <div data-reveal><p className="kicker">06 / FAQ</p><h2>{copy.faqSection.title}</h2><p>{copy.faqSection.description}</p></div>
-            <div className="accordion" data-reveal>
-              {copy.faq.map((item, index) => (
-                <article key={item.question} className={faq === index ? "is-open" : ""}>
-                  <h3><button onClick={() => setFaq(faq === index ? null : index)} aria-expanded={faq === index}>{item.question}<span>+</span></button></h3>
-                  <div><p>{item.answer}</p></div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+  const [copied, setCopied] = useState(false);
+  const copyEmail = async () => {
+    try { await navigator.clipboard.writeText(SSC_EMAIL); setCopied(true); window.setTimeout(() => setCopied(false), 2200); }
+    catch { window.location.href = `mailto:${SSC_EMAIL}`; }
+  };
+  const newTab = ko ? " (새 탭에서 열림)" : " (opens in a new tab)";
+  return <SectionPage locale={locale} path="/contact">
+    <section id="contact" className="ds-head contact-v3" aria-labelledby="contact-title"><div className="container">
+      <p className="eyebrow">6 / CONTACT</p>
+      <div className="ds-head__grid">
+        <div><h1 id="contact-title">{copy.contact.title}</h1><p className="ds-head__lead">{copy.contact.description}</p></div>
+        <ul className="ds-pins" aria-label={ko ? "연락 방법" : "Ways to reach SSC"}>
+          <li>
+            <span className="ds-pins__name">EMAIL</span>
+            <a href={`mailto:${SSC_EMAIL}`}>{SSC_EMAIL}</a>
+            <button type="button" onClick={copyEmail} aria-live="polite">{copied ? (ko ? "복사됨" : "Copied") : (ko ? "복사" : "Copy")}</button>
+          </li>
+          <li>
+            <span className="ds-pins__name">INSTAGRAM</span>
+            <a href="https://www.instagram.com/snu.ssc/" target="_blank" rel="noreferrer">@snu.ssc<span className="sr-only">{newTab}</span></a>
+            <i aria-hidden="true">↗</i>
+          </li>
+          <li>
+            <span className="ds-pins__name">APPLY</span>
+            <a href={recruitmentFormUrl} target="_blank" rel="noopener noreferrer">{ko ? "2026 하반기 지원서" : "2026 Fall application"}<span className="sr-only">{newTab}</span></a>
+            <i aria-hidden="true">↗</i>
+          </li>
+        </ul>
+      </div>
+    </div></section>
+    <section id="faq" className="ds-section faq-v3" aria-labelledby="faq-title"><div className="container faq-v3__grid">
+      <div className="faq-v3__head">
+        <p className="eyebrow">6.1 / FAQ</p>
+        <h2 id="faq-title">{copy.faqSection.title}</h2>
+        <p>{copy.faqSection.description}</p>
+      </div>
+      <ol className="faq-v3__list">
+        {copy.faq.map((item, index) => {
+          const open = faq === index;
+          return <li key={item.question} className={open ? "is-open" : ""}>
+            <h3><button type="button" onClick={() => setFaq(open ? null : index)} aria-expanded={open} aria-controls={`faq-a-${index}`}>
+              <span className="faq-v3__n">6.1.{index + 1}</span><span>{item.question}</span><i aria-hidden="true" />
+            </button></h3>
+            <div className="faq-v3__a" id={`faq-a-${index}`} role="region" aria-hidden={!open}><div><p>{item.answer}</p></div></div>
+          </li>;
+        })}
+      </ol>
+    </div></section>
   </SectionPage>;
 }

@@ -138,6 +138,20 @@
       "url": null
     },
     {
+      "id": "ac755f9f5928",
+      "lane": "academic",
+      "title": {
+        "ko": "동아리 휴식기 · 학회 참석 · 기말고사",
+        "en": "Club break · conference · finals"
+      },
+      "start": "2026-11-27",
+      "end": "2026-12-12",
+      "time": null,
+      "location": null,
+      "program": null,
+      "url": null
+    },
+    {
       "id": "12de1bfb8684",
       "lane": "external",
       "title": {
@@ -152,6 +166,82 @@
       },
       "program": "chip-design",
       "url": "https://www.theieie.org/"
+    },
+    {
+      "id": "9301a7e759dd",
+      "lane": "events",
+      "title": {
+        "ko": "동아리 활동 재개",
+        "en": "Club activities resume"
+      },
+      "start": "2026-12-18",
+      "end": null,
+      "time": "16:00",
+      "location": {
+        "ko": "44-1동 신양학술관 206호 (PC방2)",
+        "en": "Bldg 44-1 Shinyang Hall, Room 206 (PC Room 2)"
+      },
+      "program": null,
+      "url": null
+    },
+    {
+      "id": "85b4ec8654f1",
+      "lane": "external",
+      "title": {
+        "ko": "POLARIS SIF 2027 접수",
+        "en": "POLARIS SIF 2027 entries open"
+      },
+      "start": "2026-12-22",
+      "end": "2027-01-04",
+      "time": null,
+      "location": null,
+      "program": null,
+      "url": "https://polargate.disu.ac.kr/contest/SIF2027POLARIS"
+    },
+    {
+      "id": "917007a1fe2e",
+      "lane": "external",
+      "title": {
+        "ko": "POLARIS SIF 2027 본선 진출팀 발표",
+        "en": "POLARIS SIF 2027 finalists announced"
+      },
+      "start": "2027-01-07",
+      "end": null,
+      "time": null,
+      "location": null,
+      "program": null,
+      "url": "https://polargate.disu.ac.kr/contest/SIF2027POLARIS"
+    },
+    {
+      "id": "5b0014ddec25",
+      "lane": "external",
+      "title": {
+        "ko": "POLARIS SIF 2027 본선 발표 영상 제출",
+        "en": "POLARIS SIF 2027 finalist videos due"
+      },
+      "start": "2027-01-08",
+      "end": "2027-01-12",
+      "time": null,
+      "location": null,
+      "program": null,
+      "url": "https://polargate.disu.ac.kr/contest/SIF2027POLARIS"
+    },
+    {
+      "id": "1d4a20701d63",
+      "lane": "external",
+      "title": {
+        "ko": "POLARIS SIF 2027 본선 전시·심사·시상식",
+        "en": "POLARIS SIF 2027 finals: exhibition, judging and awards"
+      },
+      "start": "2027-01-13",
+      "end": "2027-01-15",
+      "time": null,
+      "location": {
+        "ko": "중앙대학교 310관(100주년기념관) 1층 · 시상식 1/15 10:30",
+        "en": "Chung-Ang University, Bldg 310, 1F · awards Jan 15, 10:30"
+      },
+      "program": null,
+      "url": "https://polargate.disu.ac.kr/contest/SIF2027POLARIS"
     }
   ]
 }

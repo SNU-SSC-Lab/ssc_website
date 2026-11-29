@@ -1,48 +1,81 @@
+import { SceneScroll } from "@/components/chip/scene-scroll";
 import Image from "next/image";
 import Link from "next/link";
+import { SscWordmark } from "@/components/brand/ssc-wordmark";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { UpcomingSchedule } from "@/components/upcoming-schedule";
+import { HomeMotion } from "@/components/chip/home-motion";
 import { landing, type Locale } from "@/lib/landing-data";
-import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
+import { storyCopy } from "@/lib/chip/story-copy";
 import "./home-page.module.css";
+
+// The landing page sits over the chip stage (components/chip/chip-stage.tsx): the hero, then three story
+// sections that move the camera (whole die → routing up close → the wafer), then the schedule and footer.
+// "*word*" in the copy is set heavier than the rest of the line: the headings mix a light and a bold weight.
+const emph = (s: string) => s.split(/\*(.+?)\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
 
 export function HomePage({ locale }: { locale: Locale }) {
   const copy = landing[locale];
-  const ui = getHomeUiCopy(locale);
-  return <div className="site-shell home-only">
+  const story = storyCopy[locale];
+  return <div className="site-shell chip-home">
+    <div className="chip-shade" aria-hidden="true" />
     <SiteHeader locale={locale} />
-    <main><section className="hero-v2" aria-labelledby="hero-title">
-          <div className="hero-v2__grid" aria-hidden="true" />
-          <div className="hero-v2__orb hero-v2__orb--one" />
-          <div className="hero-v2__orb hero-v2__orb--two" />
-          <div className="hero-v2__otter" aria-hidden="true">
-            <Image
-              src="/images/brand/otter-hero-alpha.png"
-              alt=""
-              fill
-              preload
-              quality={90}
-              sizes="(max-width: 530px) 92vw, (max-width: 800px) 490px, (max-width: 1535px) 58vw, 890px"
-              style={{ objectFit: "contain" }}
-            />
+    <main>
+      <section className="chip-hero" aria-labelledby="hero-title">
+        <div className="container chip-hero__copy">
+          <div className="chip-lockup">
+            <Image className="chip-lockup__snu" src="/images/brand/snu-emblem.png" alt={locale === "ko" ? "서울대학교" : "Seoul National University"} width={44} height={46} />
+            <span className="chip-lockup__rule" aria-hidden="true" />
+            <SscWordmark className="chip-lockup__ssc" label="SNU SemiCon (SSC)" />
+            <span className="chip-lockup__name">{story.lockup}</span>
           </div>
-          <div className="container hero-v2__content">
-            <p className="kicker">SNU SEMICON · EST. 2025</p>
-            <h1 id="hero-title">{copy.hero.title}</h1>
-            <p className="hero-v2__lede">{copy.hero.lede}</p>
-            <div className="hero-v2__actions">
-              <Link className="cta cta--solid" href={`/${locale}/programs`}>{copy.hero.primary} <span>↗</span></Link>
-              <Link className="cta cta--ghost" href={`/${locale}/about`}>{copy.hero.secondary}</Link>
-            </div>
-            <div className="hero-v2__metrics" aria-label={ui.highlights}>
-              {copy.metrics.map(([number, label]) => <div key={label}><strong>{number}</strong><span>{label}</span></div>)}
-            </div>
+          <h1 id="hero-title" lang="en">{story.slogan.split("\n").map((line) => <span className="chip-cut" key={line}><span data-line>{line}</span></span>)}</h1>
+          {story.sub && <p className="chip-hero__sub">{emph(story.sub)}</p>}
+          <p className="chip-hero__lede">{copy.hero.lede}</p>
+          <div className="chip-hero__actions">
+            <Link className="cta cta--solid" href={`/${locale}/programs`}>{copy.hero.primary} <span aria-hidden="true">→</span></Link>
+            <Link className="cta cta--line" href={`/${locale}/about`}>{copy.hero.secondary}</Link>
           </div>
-          <div className="hero-v2__circuit" aria-hidden="true"><span /><span /><span /><span /></div>
-          <Link className="scroll-cue" href={`/${locale}/about`}><span />{locale === "ko" ? "SSC 알아보기 →" : "EXPLORE SSC →"}</Link>
-        </section>
-        <UpcomingSchedule locale={locale} /></main>
+          <dl className="chip-readout">
+            <div><dt>{story.readout.die}</dt><dd><span data-count="1900" data-pad="4">0000</span> µm</dd></div>
+            <div><dt>{story.readout.wires}</dt><dd data-count="5781" data-pad="4">0000</dd></div>
+            <div><dt>{story.readout.metals}</dt><dd data-count="3">0</dd></div>
+            <div><dt>{story.readout.signal}</dt><dd className="chip-readout__live">{story.readout.live}</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section className="chip-story" aria-labelledby="story-about"><div className="container"><div className="chip-story__in">
+        <p className="kicker">{story.about.kicker}</p>
+        <h2 id="story-about">{emph(story.about.title)}</h2>
+        <p className="chip-story__body">{story.about.body}</p>
+        <div className="chip-stats">{story.about.stats.map(([n, label]) => <div key={label}><b>{n}</b><span>{label}</span></div>)}</div>
+      </div></div></section>
+
+      <section className="chip-story" aria-labelledby="story-design"><div className="container"><div className="chip-story__in">
+        <p className="kicker">{story.design.kicker}</p>
+        <h2 id="story-design">{emph(story.design.title)}</h2>
+        <p className="chip-story__body">{story.design.body}</p>
+        <ol className="chip-rows">{story.design.rows.map(([title, text], i) => <li key={title}>
+          <i>{String(i + 1).padStart(2, "0")}</i><span><b>{title}</b><small>{text}</small></span>
+        </li>)}</ol>
+      </div></div></section>
+
+      <section className="chip-story" aria-labelledby="story-process"><div className="container"><div className="chip-story__in">
+        <p className="kicker">{story.process.kicker}</p>
+        <h2 id="story-process">{emph(story.process.title)}</h2>
+        <p className="chip-story__body">{story.process.body}</p>
+        <ol className="chip-steps">{story.process.steps.map(([name, value], i) => <li className="chip-step" key={name}>
+          <span className="chip-step__box" aria-hidden="true" /><code>STEP {String(i + 1).padStart(2, "0")}</code><span>{name}</span><time>{value}</time>
+        </li>)}</ol>
+      </div></div></section>
+      <div className="chip-story__tail" aria-hidden="true" />
+
+      <UpcomingSchedule locale={locale} />
+    </main>
     <SiteFooter locale={locale} />
+    <HomeMotion />
+    <SceneScroll />
   </div>;
 }

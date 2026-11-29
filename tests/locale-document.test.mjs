@@ -76,7 +76,9 @@ test("localized pages keep each section on its own route with working navigation
   assert.equal(englishHomeResponse.status, 200);
   const englishHome = await englishHomeResponse.text();
   assert.match(englishHome, /<meta name="description" content="SNU SemiCon is a Seoul National University community that learns, builds, and connects through semiconductor technology\."/i);
-  assert.match(englishHome, /aria-label="Switch to dark mode"/i);
+  // the theme is a content-page setting: no toggle on the landing, one on every content page
+  assert.doesNotMatch(englishHome, /aria-label="Switch to (?:dark|light) mode"/i);
+  assert.match(html, /aria-label="Switch to dark mode"/i);
   assert.match(englishHome, /aria-label="Open menu"/i);
   assert.match(englishHome, /id="hero-title"/);
   assert.doesNotMatch(englishHome, /<section[^>]*id="(?:about|programs|gallery|news|contact|faq)"/);
@@ -107,7 +109,8 @@ test("localized pages keep each section on its own route with working navigation
         assert.match(main, /aria-label="Program filters"/);
         assert.match(main, /href="\/en\/programs\/study"/);
       }
-      if (locale === "en" && section === "gallery") assert.match(main, /aria-label="View details for Jeju Technical Workshop"/);
+      // the gallery shows the fallback mosaic until data/gallery.json has published events, then the event cards
+      if (locale === "en" && section === "gallery") assert.match(main, /aria-label="(?:View details for Jeju Technical Workshop|Open album: [^"]+)"/);
       if (locale === "en" && section === "news") {
         assert.match(main, /aria-label="Search news"/);
         assert.match(main, /Circuit Design and Process &amp; Device run in parallel Friday 16:00–18:00 and Saturday 11:00–13:00\./);
