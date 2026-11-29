@@ -86,7 +86,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.chip = onHome ? "home" : "page";
     const engine = engineRef.current;
     if (!engine || busy.current) return;
-    if (onHome) engine.setMode("home");
+    if (onHome) { engine.setMode("home"); engine.setDive(false); void engine.flyHome(); }   // still on a block (e.g. a click mid-flight): fly out
     else { const b = blockFor(slug, engine.modules); if (b) engine.placeAt(b); engine.setMode("page"); }
   }, [pathname, onHome, slug]);
 
@@ -160,6 +160,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
           const curtain = curtainRef.current!;
           const from = blockFor(slugOf(pathRef.current), engine.modules);
           engine.hold(true);
+          document.documentElement.dataset.chipFly = "1";   // the landing copy waits until the camera is home
           curtain.dataset.on = "1";
           curtain.animate([{ clipPath: "inset(0px)", backgroundColor: "rgba(244,241,236,1)" }], { duration: 1, fill: "forwards" });
           await arrive(href);
@@ -179,7 +180,15 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
         delete document.documentElement.dataset.chipFly;
         const now = slugOf(pathRef.current);
         document.documentElement.dataset.chip = now === "" ? "home" : "page";
-        if (now !== "") engine.setMode("page");
+        if (now !== "") {
+          // a link clicked mid-flight navigated without us: settle on wherever the visitor ended up
+          const b = toSlug !== now ? blockFor(now, engine.modules) : null;
+          if (b) engine.placeAt(b as Block);
+          engine.setMode("page");
+        } else if (toSlug) {   // they went home while we were flying to a page: fly back out
+          engine.setMode("home"); engine.setDive(false);
+          void engine.flyHome();
+        }
       }
     })();
   }, [arrive, openPage, router]);
