@@ -1,4 +1,8 @@
-import type { Locale } from "@/lib/site-data";
+import { memberGroups, type Locale } from "@/lib/site-data";
+import { filterCompleteMemberEntries } from "@/lib/member-directory.mjs";
+
+// active members, counted from the roster like the about page (past members left out)
+const MEMBERS = String(memberGroups.filter((g) => g.key !== "past").reduce((n, g) => n + filterCompleteMemberEntries(g.members).length, 0));
 
 // Landing story beside the chip stage. Scene i (1–3) is reached when the i-th section fills the screen.
 // Figures: members from the directory, programs from program-data, one chip (team 05's v_ternary8).
@@ -23,7 +27,7 @@ export const storyCopy: Record<Locale, {
     about: {
       kicker: "01 / ABOUT SSC", title: "*설계*부터 공정, 소자까지.",
       body: "SNU SemiCon은 반도체를 처음부터 끝까지 직접 해 보는 동아리입니다. 회로를 설계하고, 공정을 배우고, 소자를 이해합니다.",
-      stats: [["19", "MEMBERS"], ["04", "PROGRAMS"], ["01", "CHIP · V_TERNARY8"]],
+      stats: [[MEMBERS, "MEMBERS"], ["04", "PROGRAMS"], ["01", "CHIP · V_TERNARY8"]],
     },
     design: {
       kicker: "02 / DESIGN", title: "*RTL*에서 GDS까지.",
@@ -43,7 +47,7 @@ export const storyCopy: Record<Locale, {
     about: {
       kicker: "01 / ABOUT SSC", title: "From *design* to process to device.",
       body: "SNU SemiCon is a club that takes semiconductors end to end: we design circuits, learn the fab process, and understand the devices.",
-      stats: [["19", "MEMBERS"], ["04", "PROGRAMS"], ["01", "CHIP · V_TERNARY8"]],
+      stats: [[MEMBERS, "MEMBERS"], ["04", "PROGRAMS"], ["01", "CHIP · V_TERNARY8"]],
     },
     design: {
       kicker: "02 / DESIGN", title: "From *RTL* to GDS.",

@@ -48,7 +48,7 @@ export const memberGroups: { key: string; title: Record<Locale, string>; label: 
   { key: "advisors", title: { ko: "Advisors", en: "Advisors" }, label: "Advisors", members: [["오세현", "Advisor", "Advisor"], ["한수관", "Advisor", "Advisor"]] },
   { key: "founders", title: { ko: "Founders", en: "Founders" }, label: "Founders", members: [["박병규", "Founder", "Founder"], ["성정후", "Founder", "Founder"]] },
   { key: "members", title: { ko: "1st Generation Members", en: "1st Generation Members" }, label: "1st Generation", members: [["김규림"], ["박서정"], ["이효서"], ["윤태현"], ["이예지"], ["박동휘"], ["이상원"], ["이상준"], ["임시훈"], ["김동건"], ["박형영"]] },
-  // 2nd generation: names to be filled in (names only, no contact details); an empty group is not shown
-  { key: "members-2", title: { ko: "2nd Generation Members", en: "2nd Generation Members" }, label: "2nd Generation", members: [] },
+  // 2nd generation (names only, no contact details), in the order the Slack channel invite listed them
+  { key: "members-2", title: { ko: "2nd Generation Members", en: "2nd Generation Members" }, label: "2nd Generation", members: [["박현호"], ["김령교"], ["서준경"], ["김유빈"], ["이수호"], ["조희성"], ["이재형"], ["이의진"], ["박준혁"], ["심인보"], ["안재효"], ["박지훈"], ["김서준"], ["김예준"], ["윤원빈"]] },
   { key: "past", title: { ko: "Past Members", en: "Past Members" }, label: "Past Members", members: [["지하은", "Founder", "Founder"], ["정석하", "Member", "Member"]] },
 ];
