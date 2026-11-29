@@ -26,7 +26,7 @@ export function ChipPageBar({ locale, slug }: { locale: Locale; slug: string }) 
             style={{ backgroundImage: `url(/chip/${dieLevel ? "die" : "core"}-still.webp)` }}>
         <i style={{ left: pc(x0 - win.x0), top: pc(win.y0 + win.size - y1), width: pc(x1 - x0), height: pc(y1 - y0) }} />
       </Link>
-      <p className="chip-bar__crumb">V_TERNARY8_CHIP_TOP / <b>{block.inst}</b> · {block.module}{block.port ? ` · ${block.port}` : ""}{block.split ? ` · ${block.split[1] > 0 ? "UPPER" : "LOWER"} HALF` : ""} · {block.cells} CELLS</p>
+      <p className="chip-bar__crumb">SSC_TOP / <b>{block.inst}</b> · {block.module}{block.port ? ` · ${block.port}` : ""} · {block.cells} CELLS</p>
     </div>
   </div>;
 }
