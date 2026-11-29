@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/site-data";
 
 export function ChipPageBar({ locale, slug }: { locale: Locale; slug: string }) {
   const stage = useChip();
-  const block = blockFor(slug, chip.modules) as null | { bbox: number[]; inst: string; module: string; cells: number; port?: string };
+  const block = blockFor(slug, chip.modules) as null | { bbox: number[]; inst: string; module: string; cells: number; port?: string; split?: [number, number] };
   if (!block) return null;
   // the small map shows the core, unless the frame reaches outside it (pins at the edge stay on the core map)
   const c = chip.core, [bx0, by0, bx1, by1] = block.bbox;
@@ -26,7 +26,7 @@ export function ChipPageBar({ locale, slug }: { locale: Locale; slug: string }) 
             style={{ backgroundImage: `url(/chip/${dieLevel ? "die" : "core"}-still.webp)` }}>
         <i style={{ left: pc(x0 - win.x0), top: pc(win.y0 + win.size - y1), width: pc(x1 - x0), height: pc(y1 - y0) }} />
       </Link>
-      <p className="chip-bar__crumb">V_TERNARY8_CHIP_TOP / <b>{block.inst}</b> · {block.module}{block.port ? ` · ${block.port}` : ""} · {block.cells} CELLS</p>
+      <p className="chip-bar__crumb">V_TERNARY8_CHIP_TOP / <b>{block.inst}</b> · {block.module}{block.port ? ` · ${block.port}` : ""}{block.split ? ` · ${block.split[1] > 0 ? "UPPER" : "LOWER"} HALF` : ""} · {block.cells} CELLS</p>
     </div>
   </div>;
 }

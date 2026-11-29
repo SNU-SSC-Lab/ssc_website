@@ -12,7 +12,7 @@ import { entrySide } from "@/lib/chip/camera.mjs";
 import { blockFor, slugOf } from "@/lib/chip/targets.mjs";
 import { ChipBackdrop } from "@/components/chip/chip-backdrop";
 
-type Block = { id: number; special: number; inst: string; module: string; cells: number; bbox: number[]; center: number[] };
+type Block = { id: number; special: number; inst: string; module: string; cells: number; bbox: number[]; center: number[]; port?: string; split?: [number, number] };
 type Rect = { left: number; top: number; right: number; bottom: number };
 type Engine = {
   modules: Block[];
