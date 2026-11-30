@@ -294,3 +294,8 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea, .search-fiel
 /* ---- text wrapping: no one-word last lines in paragraphs, headings split into even lines ---------------- */
 p, li, dd { text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; }
+
+/* ---- footer credit line ---------------------------------------------------------------------------------- */
+.site-footer__credit { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 34px; padding-top: 18px;
+  border-top: 1px solid rgb(255 255 255 / .14); }
+.site-footer__credit small { font: 500 11px/1.4 var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase; opacity: .62; }
