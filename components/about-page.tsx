@@ -16,7 +16,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
   const ko = locale === "ko";
   const copy = ko
     ? { title: "함께 배우고, 만들고, 연결합니다.", summary: "SNU SemiCon은 반도체를 더 깊이 탐구하고 직접 설계하며 성장하는 서울대학교 학생 커뮤니티입니다.",
-        manifesto: "Manifesto", values: "함께하는 방식", mission: "전공과 경험의 경계를 넘어",
+        manifesto: "Manifesto", values: "함께하는 방식", mission: "처음 질문부터 깊은 고민까지",
         missionBody: "처음 시작하는 사람의 질문부터 깊어진 기술적 고민까지, 서로 다른 관점을 연결해 한 단계 더 나아갑니다.",
         spec: [["ORGANIZATION", "SNU SemiCon · 서울대학교"], ["AREAS", "Circuit Design · Process & Device"], ["MEMBERS", String(members)], ["PROGRAMS", String(programs).padStart(2, "0")]] }
     : { title: "Learn, build, and connect together.", summary: "SNU SemiCon is a Seoul National University student community for exploring semiconductors, designing with intent, and growing together.",

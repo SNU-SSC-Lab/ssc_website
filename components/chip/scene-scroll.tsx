@@ -2,7 +2,7 @@
 
 // The landing scrolls in scenes, not pixels: one wheel notch, swipe or key press moves to the next stop
 // (first screen → 01 → 02 → 03 → footer), with a set duration and easing, and the chip camera follows the
-// scroll. Desktop pointers only — phones keep their own touch scrolling, with CSS snap points (app/chip.css).
+// scroll. Desktop pointers only — phones keep their own free touch scrolling.
 // Speed: --scene-ms on :root (app/chip.css). Off for reduced motion.
 import { useEffect } from "react";
 

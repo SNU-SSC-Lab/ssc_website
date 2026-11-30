@@ -290,3 +290,7 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea, .search-fiel
   [data-reveal]:not(.is-visible) { opacity: 1; }
   [data-reveal]:not(.is-visible) :is(.kicker, .eyebrow)::before { transform: none; }
 }
+
+/* ---- text wrapping: no one-word last lines in paragraphs, headings split into even lines ---------------- */
+p, li, dd { text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
