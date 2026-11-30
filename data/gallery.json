@@ -5,7 +5,7 @@
       "id": "24ca00816a0f",
       "slug": "2026-11-27-fall-conference-of-the-institute-of-electronics-and-informat",
       "title": {
-        "ko": "전자공학회 추계 학술대회",
+        "ko": "대한전자공학회 추계학술대회",
         "en": "Fall Conference of the Institute of Electronics and Information Engineers"
       },
       "description": {
@@ -60,7 +60,8 @@
       "id": "68e330de748c",
       "slug": "2026-11-20-68e330de748c",
       "title": {
-        "ko": "2차 세션 · 성과공유회"
+        "ko": "2차 세션 · 성과공유회",
+        "en": "Session 2 · Progress review"
       },
       "description": {
         "ko": "격주 성과공유회 첫 회 · 금(11/20)·토(11/21) 요일별 회로·공정소자 합동"
@@ -210,7 +211,8 @@
       "id": "a75d35c665e9",
       "slug": "2026-11-13-a75d35c665e9",
       "title": {
-        "ko": "1차 세션 · 공정소자 주제발표"
+        "ko": "1차 세션 · 공정/소자 주제발표",
+        "en": "Session 1 · Process & device talks"
       },
       "description": {
         "ko": "공정소자 첫 세션 · 금(11/13) 1–4조 · 토(11/14) 5–6조 연구 주제 발표"
@@ -312,7 +314,8 @@
       "id": "f38fd228188d",
       "slug": "2026-11-06-f38fd228188d",
       "title": {
-        "ko": "2026 Fall Kickoff"
+        "ko": "2026 하반기 킥오프",
+        "en": "2026 Fall Kickoff"
       },
       "description": {
         "ko": "SSC 2기 킥오프 · 금요일(11/6)·토요일(11/7) 그룹"

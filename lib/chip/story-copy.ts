@@ -21,7 +21,7 @@ export const storyCopy: Record<Locale, {
   process: { kicker: string; title: string; body: string; steps: [string, string][] };
 }> = {
   ko: {
-    kicker: "SSC · MYCHIP · TEAM 05",
+    kicker: "SSC · MYCHIP",
     slogan: SLOGAN, sub: "반도체의 내일을, *함께* 설계합니다.", lockup: "서울대학교\n반도체 동아리",
     readout: { die: "DIE", wires: "WIRES", metals: "METALS", signal: "SIGNAL", live: "LIVE" },
     about: {
@@ -31,7 +31,7 @@ export const storyCopy: Record<Locale, {
     },
     design: {
       kicker: "02 / DESIGN", title: "*RTL*에서 GDS까지.",
-      body: "뒤에 보이는 배선은 05팀이 직접 설계한 칩의 것입니다. 동작을 코드로 쓰고, 게이트로 바꾸고, 셀을 놓고 선을 잇습니다.",
+      body: "뒤에 보이는 칩은 SSC 회로팀이 실제로 설계한 칩을 바탕으로 만들었습니다. 동작을 코드로 쓰고, 게이트로 바꾸고, 셀을 놓고 선을 잇습니다.",
       rows: [["RTL", "Verilog로 동작을 씁니다"], ["Synthesis", "논리 게이트로 바꿉니다"], ["Place & Route", "셀 347개를 놓고 배선 5,781개를 잇습니다"], ["Signoff", "DRC · LVS · 타이밍을 통과시킵니다"]],
     },
     process: {
@@ -41,7 +41,7 @@ export const storyCopy: Record<Locale, {
     },
   },
   en: {
-    kicker: "SSC · MYCHIP · TEAM 05",
+    kicker: "SSC · MYCHIP",
     slogan: SLOGAN, sub: null, lockup: "Seoul National University\nSemiconductor Club",
     readout: { die: "DIE", wires: "WIRES", metals: "METALS", signal: "SIGNAL", live: "LIVE" },
     about: {
@@ -51,7 +51,7 @@ export const storyCopy: Record<Locale, {
     },
     design: {
       kicker: "02 / DESIGN", title: "From *RTL* to GDS.",
-      body: "The wiring behind this text is from a chip team 05 designed. We write behaviour as code, turn it into gates, place the cells and route the wires.",
+      body: "The chip behind this text is built from one our circuit team actually designed. We write behaviour as code, turn it into gates, place the cells and route the wires.",
       rows: [["RTL", "Describe behaviour in Verilog"], ["Synthesis", "Turn it into logic gates"], ["Place & Route", "Place 347 cells, route 5,781 wires"], ["Signoff", "Pass DRC · LVS · timing"]],
     },
     process: {

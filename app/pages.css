@@ -154,7 +154,7 @@ html[data-chip] .gallery-v2 .mosaic__cap em { grid-column: 1 / -1; font: 500 11p
 
 .faq-v3__grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
 .faq-v3__head { position: sticky; top: 120px; }
-.faq-v3__head h2 { white-space: pre-line; }
+.faq-v3__head h2 { white-space: pre-line; line-height: 1.12; }
 .faq-v3__head p:last-child { margin: 18px 0 0; color: var(--muted); line-height: 1.7; max-width: 380px; }
 .faq-v3__list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
 .faq-v3__list li { border-bottom: 1px solid var(--line); }
@@ -249,3 +249,5 @@ a.sched-next__item:hover strong { text-decoration: underline; text-underline-off
 }
 /* small Korean labels on the next-up block ("오늘", "학사"): the text face, not the Hangul-less mono */
 html[lang="ko"] .sched-next small { font-family: var(--font-sans); font-weight: 600; font-size: 11px; letter-spacing: .04em; }
+/* Korean in label styles (mono-tracked): set close, like the other Korean labels */
+html[lang="ko"] :is(.rev-entry__action, .recruitment-cta .eyebrow, .prog-fig__panel--empty > span) { letter-spacing: .02em; font-family: var(--font-sans); }

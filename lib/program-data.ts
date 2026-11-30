@@ -42,7 +42,7 @@ const programs: Record<Locale, readonly ProgramDetail[]> = {
       index: "01",
       tag: "FUNDAMENTALS",
       title: "반도체 스터디",
-      summary: "금요일 16:00–18:00과 토요일 11:00–13:00 모두 Circuit Design과 Process & Device가 동시에 진행되는 정규 스터디",
+      summary: "금 16:00–18:00, 토 11:00–13:00. 두 시간 모두 Circuit Design과 Process & Device 스터디가 함께 열립니다.",
       overview: "기초 이론을 실제 사례와 연결하고, 서로의 질문을 통해 반도체 기술의 공통 언어를 만들어 갑니다.",
       sections: [
         {
@@ -94,7 +94,7 @@ const programs: Record<Locale, readonly ProgramDetail[]> = {
       index: "03",
       tag: "FIELD NOTE",
       title: "기술 워크숍",
-      summary: "제주 기술 워크숍의 기록",
+      summary: "제주에서 함께 기술을 공부하고 아이디어를 나눈 워크숍",
       overview: "제주에서 진행된 SSC 기술 워크숍의 현장을 사진으로 기록합니다.",
       sections: [
         {
@@ -184,7 +184,7 @@ const programs: Record<Locale, readonly ProgramDetail[]> = {
       index: "03",
       tag: "FIELD NOTE",
       title: "Technical Workshop",
-      summary: "A record of the Jeju Technical Workshop.",
+      summary: "A workshop in Jeju to dig into technology and trade ideas.",
       overview: "Photos from SSC's technical workshop in Jeju.",
       sections: [
         {

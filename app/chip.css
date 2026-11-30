@@ -189,12 +189,8 @@ a.rev-entry:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
   background: linear-gradient(180deg, rgb(var(--lp-stage-rgb) / 0), rgb(var(--lp-stage-rgb) / .55)); }
 
 /* ---- the landing scrolls in scenes (components/chip/scene-scroll.tsx) ----------------------------------------
-   Desktop: one wheel step or key = the next scene, taking --scene-ms. Phones: touch scrolling with snap points. */
+   Desktop: one wheel step or key = the next scene, taking --scene-ms. Phones scroll freely (no snap points). */
 :root { --scene-ms: 950; }
-@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-  html:has(.chip-home) { scroll-snap-type: y proximity; scroll-padding-top: 70px; }
-  .chip-home :is(.chip-hero, .chip-story) { scroll-snap-align: start; }
-}
 
 /* ---- type on the landing --------------------------------------------------------------------------------
    The slogan is English (Michroma, wide, one weight: close to the uniform lettering); numbers and small labels

@@ -14,7 +14,6 @@ import { observeRevealNodes } from "@/lib/reveal-observer.mjs";
 import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
 import { GalleryEventGrid } from "@/components/gallery-event-grid";
 import { galleryEvents } from "@/lib/gallery-data";
-import { recruitmentFormUrl } from "@/lib/recruitment.mjs";
 import "./home-page.module.css";
 
 function useReveal() {
@@ -264,11 +263,6 @@ export function ContactPage({ locale }: { locale: Locale }) {
           <li>
             <span className="ds-pins__name">INSTAGRAM</span>
             <a href="https://www.instagram.com/snu.ssc/" target="_blank" rel="noreferrer">@snu.ssc<span className="sr-only">{newTab}</span></a>
-            <i aria-hidden="true">↗</i>
-          </li>
-          <li>
-            <span className="ds-pins__name">APPLY</span>
-            <a href={recruitmentFormUrl} target="_blank" rel="noopener noreferrer">{ko ? "2026 하반기 지원서" : "2026 Fall application"}<span className="sr-only">{newTab}</span></a>
             <i aria-hidden="true">↗</i>
           </li>
         </ul>
