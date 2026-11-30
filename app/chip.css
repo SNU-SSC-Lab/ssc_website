@@ -20,7 +20,7 @@ html:not([data-chip="home"]):not([data-chip="reveal"]) :is(.chip-stage__canvas, 
 html[data-chip="home"] body { background: var(--lp-stage); }
 
 /* page → page: the page thins out and the chip shows through */
-html[data-chip="reveal"] body > :not(.chip-stage) { opacity: 0; transition: opacity .46s cubic-bezier(.4, 0, .2, 1); }
+html[data-chip="reveal"] body > :not(.chip-stage) { opacity: 0; transition: opacity .22s cubic-bezier(.4, 0, .2, 1); }
 
 /* the selection brackets and the opening page */
 .chip-stage__sel { position: fixed; z-index: 55; pointer-events: none; opacity: 0; transition: opacity .18s; }
