@@ -3,7 +3,7 @@
 // The chip stage lives in the locale layout, so it survives client navigations. The landing page shows it;
 // a page covers it (and it stops drawing). Moving between them is a flight over the chip:
 //   landing → page : fly to the page's block → select it → the selection grows into the page
-//   page → page    : the page thins out → a quicker flight → the same opening
+//   page → page    : the page thins out while the camera glides from module to module → a quick opening (~1.2 s)
 //   page → landing : the page folds back onto its block → fly out
 // Browsers that should not run it (phones, no WebGL2, data saver) get a still image and plain navigation.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -114,24 +114,24 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
     const r = engine.rect(block);
     if (r) Object.assign(sel.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.right - r.left}px`, height: `${r.bottom - r.top}px` });
     sel.dataset.on = "1";
-    await sleep(reduceMotion() ? 0 : 380);   // the one stop: the lit block, held a moment
+    await sleep(reduceMotion() ? 0 : fast ? 120 : 380);   // the one stop: the lit block, held a moment
     const [dx, dy] = entrySide(block.center, block.special);
     document.documentElement.style.setProperty("--chip-dx", dx.toFixed(2));
     document.documentElement.style.setProperty("--chip-dy", dy.toFixed(2));
-    engine.setDive(true);
+    if (!fast) engine.setDive(true);   // page -> page stays at one scale: no push-in as the page opens
     curtain.dataset.on = "1";
     const open = curtain.animate([
       { clipPath: r ? insetOf(r) : "inset(50%)", backgroundColor: "rgba(244,241,236,.14)" },
       { backgroundColor: "rgba(244,241,236,.55)", offset: 0.45 },
       { clipPath: "inset(0px)", backgroundColor: "rgba(244,241,236,1)" },
-    ], { duration: fast ? 720 : 820, easing: "cubic-bezier(.75,0,.2,1)", fill: "forwards" });
+    ], { duration: fast ? 400 : 820, easing: "cubic-bezier(.75,0,.2,1)", fill: "forwards" });
     delete sel.dataset.on;
     // start the route change once the curtain is mostly paper, so the page is ready when it is full
-    const arrived = sleep((fast ? 720 : 820) * 0.75).then(() => arrive(href));
+    const arrived = sleep((fast ? 400 : 820) * 0.75).then(() => arrive(href));
     await open.finished;
     await arrived;
     document.documentElement.dataset.chipEnter = "1";
-    const reveal = curtain.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-out", fill: "forwards" });
+    const reveal = curtain.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fast ? 200 : 300, easing: "ease-out", fill: "forwards" });
     await reveal.finished;
     curtain.getAnimations().forEach((a) => a.cancel()); delete curtain.dataset.on;
     setTimeout(() => delete document.documentElement.dataset.chipEnter, 900);
@@ -156,7 +156,6 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
         } else if (target) {                              // page → page: the page thins out over the chip
           engine.hold(true);
           document.documentElement.dataset.chip = "reveal";
-          await sleep(140);   // the page starts thinning out; the camera is already on its way
           await openPage(target as Block, href, true);
           engine.hold(false);
         } else {                                          // page → landing: fold the page back onto its block
