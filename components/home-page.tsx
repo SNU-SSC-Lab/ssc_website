@@ -31,9 +31,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             <span className="chip-lockup__name">{story.lockup}</span>
           </div>
           <h1 id="hero-title" lang="en" aria-label={story.slogan.replace(/\n/g, " ")}>
-            {story.slogan.split("\n").map((line, lineIndex) => <span className="chip-cut" key={line} aria-hidden="true"><span data-line>
-              {Array.from(line).map((letter, index) => <span className="chip-letter" key={index} style={{ animationDelay: `${80 + lineIndex * 180 + index * 18}ms` }}>{letter === " " ? "\u00a0" : letter}</span>)}
-            </span></span>)}
+            {story.slogan.split("\n").map((line) => <span className="chip-cut" key={line} aria-hidden="true"><span data-line>{line}</span></span>)}
           </h1>
           {story.sub && <p className="chip-hero__sub">{emph(story.sub)}</p>}
           <p className="chip-hero__lede">{copy.hero.lede}</p>
