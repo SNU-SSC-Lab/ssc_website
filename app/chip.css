@@ -13,6 +13,11 @@
 
 .chip-stage__canvas, .chip-stage__still { position: fixed; inset: 0; z-index: 0; display: block; width: 100vw; height: 100vh; pointer-events: none; }
 .chip-stage__still { background: var(--lp-stage) url(/chip/die-still.webp) right -8vw center / auto 92vh no-repeat; }
+.chip-loading { position: fixed; z-index: 40; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 48px); padding: 14px 18px; border: 1px solid rgb(var(--lp-ink-rgb) / .25); border-radius: 6px; background: var(--lp-stage); color: var(--lp-ink); font-size: .875rem; pointer-events: none; }
+.chip-loading__spinner { flex: 0 0 18px; height: 18px; border: 2px solid rgb(var(--lp-ink-rgb) / .25); border-top-color: var(--lp-signal); border-radius: 50%; animation: chip-loading-spin .9s linear infinite; }
+@keyframes chip-loading-spin { to { transform: rotate(360deg); } }
+@media (scripting: none) { .chip-loading { display: none; } }
+@media (prefers-reduced-motion: reduce) { .chip-loading__spinner { animation: none; } }
 html:not([data-chip="home"]):not([data-chip="reveal"]) :is(.chip-stage__canvas, .chip-stage__still) { visibility: hidden; }
 /* content above the canvas; :where() keeps this at zero specificity so the header keeps its own
    sticky position and z-index (otherwise the page bar would sit over the open nav menu) */

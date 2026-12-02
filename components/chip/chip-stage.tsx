@@ -53,32 +53,49 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
   const busy = useRef(false);
   const pathRef = useRef(pathname);
   const [supported, setSupported] = useState<boolean | null>(null);
+  const [ready, setReady] = useState(false);
   const slug = slugOf(pathname);
   const onHome = slug === "";
 
   // start the engine after first paint, only where it should run
   useEffect(() => {
     let cancelled = false;
-    const start = async () => {
-      const mod = await import("@/lib/chip/engine.mjs");
+    const fallback = () => {
       if (cancelled) return;
-      const ok = mod.chipStageSupported();
-      setSupported(ok);
-      if (!ok || !canvasRef.current) return;
+      cancelled = true;
+      engineRef.current?.destroy();
+      engineRef.current = null;
+      setSupported(false);
+    };
+    // A stalled download must not leave a permanent loading indicator.
+    const timeout = window.setTimeout(fallback, 12000);
+    const start = async () => {
       try {
-        const engine = (await mod.createChipEngine(canvasRef.current)) as Engine | null;
+        const mod = await import("@/lib/chip/engine.mjs");
+        if (cancelled) return;
+        const ok = mod.chipStageSupported();
+        if (!ok || !canvasRef.current) { clearTimeout(timeout); fallback(); return; }
+        setSupported(true);
+        const engine = (await mod.createChipEngine(canvasRef.current, { onReady: () => {
+          if (cancelled) return;
+          clearTimeout(timeout);
+          setReady(true);
+        } })) as Engine | null;
         if (cancelled) { engine?.destroy(); return; }
+        if (!engine) { clearTimeout(timeout); fallback(); return; }
         engineRef.current = engine;
-        if (engine) {
-          const s = slugOf(pathRef.current);
-          if (s === "") { engine.setMode("home"); engine.setStory(storyAt(scrollY)); }   // a reload mid-page starts on that scene
-          else { const b = blockFor(s, engine.modules); if (b) engine.placeAt(b); engine.setMode("page"); }
+        const s = slugOf(pathRef.current);
+        if (s === "") { engine.setMode("home"); engine.setStory(storyAt(scrollY)); }   // a reload mid-page starts on that scene
+        else {
+          // Covered pages intentionally do not draw; their loaded engine needs no first-frame deadline.
+          clearTimeout(timeout);
+          const b = blockFor(s, engine.modules); if (b) engine.placeAt(b); engine.setMode("page");
         }
-      } catch { setSupported(false); }
+      } catch { clearTimeout(timeout); fallback(); }
     };
     const idle = (window as Window & { requestIdleCallback?: (f: () => void) => number }).requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 120));
-    idle(() => { start(); });
-    return () => { cancelled = true; engineRef.current?.destroy(); engineRef.current = null; };
+    idle(() => { if (!cancelled) void start(); });
+    return () => { cancelled = true; clearTimeout(timeout); engineRef.current?.destroy(); engineRef.current = null; };
   }, []);
 
   // route changes that we did not animate (back/forward, typed URLs) just put the stage in the right state
@@ -214,12 +231,16 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
 
   return <ChipContext.Provider value={api}>
     <div className="chip-stage" aria-hidden="true">
-      {supported !== false && <canvas ref={canvasRef} className="chip-stage__canvas" />}
-      {supported === false && <div className="chip-stage__still" />}
+      {supported !== false && <canvas ref={canvasRef} className="chip-stage__canvas" style={{ visibility: ready ? undefined : "hidden" }} />}
+      {(!ready || supported === false) && <div className="chip-stage__still" />}
       {supported === false && <ChipBackdrop />}
       <div ref={selRef} className="chip-stage__sel"><i /><i /><i /><i /></div>
       <div ref={curtainRef} className="chip-stage__curtain" />
     </div>
+    {onHome && supported !== false && !ready && <div className="chip-loading" role="status">
+      <span className="chip-loading__spinner" aria-hidden="true" />
+      <span>{pathname.startsWith("/ko") ? "3D 칩을 불러오는 중입니다" : "Loading the 3D chip"}</span>
+    </div>}
     {children}
   </ChipContext.Provider>;
 }
