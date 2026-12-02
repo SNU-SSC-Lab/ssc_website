@@ -1,7 +1,7 @@
 "use client";
 
-// Small motions on the landing copy (techniques studied from 21st.dev "Vertical Cut Reveal" and "Text Scramble",
-// rewritten): the kicker decodes, the headline rises line by line, readout numbers count up, process steps tick.
+// Counters and story steps start after the landing is ready. The first-screen entrances are in chip.css:
+// the headline's letters descend individually while the chip fades in.
 import { useEffect } from "react";
 
 export function HomeMotion() {
