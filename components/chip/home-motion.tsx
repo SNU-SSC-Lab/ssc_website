@@ -1,7 +1,7 @@
 "use client";
 
 // Counters and story steps start after the landing is ready. The first-screen entrances are in chip.css:
-// the headline's letters descend individually while the chip fades in.
+// the headline's masked lines descend in parallel while the chip fades in.
 import { useEffect } from "react";
 
 export function HomeMotion() {
