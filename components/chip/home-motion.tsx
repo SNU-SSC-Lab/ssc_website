@@ -24,8 +24,6 @@ export function HomeMotion() {
       }, 34);
       timers.push(id);
     }
-    document.querySelectorAll<HTMLElement>(".chip-hero [data-line]").forEach((el, i) => later(() => el.classList.add("is-in"), 450 + i * 120));
-    later(() => document.querySelector(".chip-hero")?.classList.add("is-ready"), 1100);
     later(() => {
       document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
         const to = Number(el.dataset.count), start = performance.now();
@@ -36,7 +34,7 @@ export function HomeMotion() {
         };
         requestAnimationFrame(step);
       });
-    }, 2300);
+    }, 0);
 
     const steps = document.querySelector(".chip-steps");
     const io = steps && new IntersectionObserver(([entry]) => {

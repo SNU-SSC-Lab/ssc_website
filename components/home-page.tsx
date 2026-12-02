@@ -5,7 +5,7 @@ import { SscWordmark } from "@/components/brand/ssc-wordmark";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { UpcomingSchedule } from "@/components/upcoming-schedule";
-import { HomeMotion } from "@/components/chip/home-motion";
+import { HomeReveal } from "@/components/chip/home-reveal";
 import { landing, type Locale } from "@/lib/landing-data";
 import { storyCopy } from "@/lib/chip/story-copy";
 import "./home-page.module.css";
@@ -18,14 +18,14 @@ const emph = (s: string) => s.split(/\*(.+?)\*/).map((part, i) => (i % 2 ? <stro
 export function HomePage({ locale }: { locale: Locale }) {
   const copy = landing[locale];
   const story = storyCopy[locale];
-  return <div className="site-shell chip-home">
+  return <HomeReveal>
     <div className="chip-shade" aria-hidden="true" />
     <SiteHeader locale={locale} />
     <main>
       <section className="chip-hero" aria-labelledby="hero-title">
         <div className="container chip-hero__copy">
           <div className="chip-lockup">
-            <Image className="chip-lockup__snu" src="/images/brand/snu-emblem.png" alt={locale === "ko" ? "서울대학교" : "Seoul National University"} width={44} height={46} />
+            <Image className="chip-lockup__snu" src="/images/brand/snu-emblem.png" alt={locale === "ko" ? "서울대학교" : "Seoul National University"} width={44} height={46} loading="eager" />
             <span className="chip-lockup__rule" aria-hidden="true" />
             <SscWordmark className="chip-lockup__ssc" label="SNU SemiCon (SSC)" />
             <span className="chip-lockup__name">{story.lockup}</span>
@@ -75,7 +75,6 @@ export function HomePage({ locale }: { locale: Locale }) {
       <UpcomingSchedule locale={locale} />
     </main>
     <SiteFooter locale={locale} />
-    <HomeMotion />
     <SceneScroll />
-  </div>;
+  </HomeReveal>;
 }
