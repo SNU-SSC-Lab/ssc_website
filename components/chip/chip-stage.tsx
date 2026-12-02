@@ -21,13 +21,14 @@ type Engine = {
   setDive(on: boolean): void; rect(b: Block): Rect | null; destroy(): void;
 };
 type ChipApi = {
+  ready: boolean;
   /** Call from a Link's onNavigate: takes over the navigation when the stage can animate it. */
   intercept(event: { preventDefault(): void }, href: string): void;
   hover(slug: string | null): void;
   block(slug: string): Block | null;
 };
 
-const ChipContext = createContext<ChipApi>({ intercept: () => {}, hover: () => {}, block: () => null });
+const ChipContext = createContext<ChipApi>({ ready: false, intercept: () => {}, hover: () => {}, block: () => null });
 export const useChip = () => useContext(ChipContext);
 
 /** The landing's scene number for a scroll position: 0 at the top, n when the n-th story section sits under
@@ -54,6 +55,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
   const pathRef = useRef(pathname);
   const [supported, setSupported] = useState<boolean | null>(null);
   const [ready, setReady] = useState(false);
+  const markReady = useCallback(() => setReady(true), []);
   const slug = slugOf(pathname);
   const onHome = slug === "";
 
@@ -67,7 +69,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
       engineRef.current = null;
       setSupported(false);
     };
-    // A stalled download must not leave a permanent loading indicator.
+    // A stalled download falls back to the static scene.
     const timeout = window.setTimeout(fallback, 12000);
     const start = async () => {
       try {
@@ -213,6 +215,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
   }, [arrive, openPage, router]);
 
   const api = useMemo<ChipApi>(() => ({
+    ready,
     intercept,
     hover(s) {
       const engine = engineRef.current;
@@ -221,7 +224,7 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
       engine.setHover(b ? b.id : 0);
     },
     block(s) { const engine = engineRef.current; return engine ? (blockFor(s, engine.modules) as Block | null) : null; },
-  }), [intercept]);
+  }), [intercept, ready]);
 
   // phones and browsers without WebGL draw the chip from stills; pages can show their own still-only scenes
   useEffect(() => {
@@ -232,15 +235,11 @@ export function ChipStage({ children }: { children: React.ReactNode }) {
   return <ChipContext.Provider value={api}>
     <div className="chip-stage" aria-hidden="true">
       {supported !== false && <canvas ref={canvasRef} className="chip-stage__canvas" style={{ visibility: ready ? undefined : "hidden" }} />}
-      {(!ready || supported === false) && <div className="chip-stage__still" />}
-      {supported === false && <ChipBackdrop />}
+      {supported === false && <div className="chip-stage__still" />}
+      {supported === false && <ChipBackdrop onReady={markReady} />}
       <div ref={selRef} className="chip-stage__sel"><i /><i /><i /><i /></div>
       <div ref={curtainRef} className="chip-stage__curtain" />
     </div>
-    {onHome && supported !== false && !ready && <div className="chip-loading" role="status">
-      <span className="chip-loading__spinner" aria-hidden="true" />
-      <span>{pathname.startsWith("/ko") ? "3D 칩을 불러오는 중입니다" : "Loading the 3D chip"}</span>
-    </div>}
     {children}
   </ChipContext.Provider>;
 }

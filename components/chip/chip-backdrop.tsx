@@ -16,11 +16,19 @@ const E = 158000, NEAR = 9900, DIE = 1900, P = 1980, DIES = 4009;  // µm, as in
 const TOP = 88;                                                      // the die's top on the first screen (px)
 const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-export function ChipBackdrop() {
+export function ChipBackdrop({ onReady }: { onReady?: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLElement>(null);
   const [deep, setDeep] = useState(false);       // wafer images requested
   const [count, setCount] = useState(1);
+  useEffect(() => {
+    let cancelled = false;
+    const images = Array.from(root.current?.querySelectorAll<HTMLImageElement>("img") ?? []);
+    void Promise.allSettled(images.map((image) => image.decode())).then(() => {
+      if (!cancelled) onReady?.();
+    });
+    return () => { cancelled = true; };
+  }, [onReady]);
   useEffect(() => {
     const el = root.current;
     if (!el) return;
