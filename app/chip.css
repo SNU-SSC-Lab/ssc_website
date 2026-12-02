@@ -57,6 +57,29 @@ html[data-chip-enter] body > :not(.chip-stage) main { animation: chip-enter .7s 
 .chip-hero h1 { margin: 20px 0 16px; max-width: 760px; font-size: clamp(2.6rem, 5.2vw, 5rem); line-height: 1.02; letter-spacing: -.035em; color: var(--lp-ink); }
 .chip-cut { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
 .chip-cut > span { display: inline-block; }
+.chip-letter { display: inline-block; }
+/* Begin both entrances only once the chip, fonts and first-screen images are ready. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  body:has(.chip-home[data-home-ready="true"]) .chip-stage > :is(.chip-stage__canvas, .chip-stage__still, .chip-backdrop, .chip-backdrop-glow) {
+    animation: chip-graphic-in 1s cubic-bezier(.2, .7, .2, 1) backwards;
+  }
+  .chip-home[data-home-ready="true"] :is(.site-header, .chip-lockup) {
+    animation: chip-graphic-in .8s ease-out backwards;
+  }
+  .chip-home[data-home-ready="true"] .chip-letter {
+    animation: chip-letter-in .72s cubic-bezier(.16, 1, .3, 1) both;
+  }
+  .chip-home[data-home-ready="true"] :is(.chip-hero__sub, .chip-hero__lede, .chip-hero__actions, .chip-readout) {
+    animation: chip-copy-in .8s cubic-bezier(.16, 1, .3, 1) both;
+  }
+  .chip-home[data-home-ready="true"] .chip-hero__sub { animation-delay: .22s; }
+  .chip-home[data-home-ready="true"] .chip-hero__lede { animation-delay: .32s; }
+  .chip-home[data-home-ready="true"] .chip-hero__actions { animation-delay: .42s; }
+  .chip-home[data-home-ready="true"] .chip-readout { animation-delay: .52s; }
+}
+@keyframes chip-graphic-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes chip-letter-in { from { opacity: 0; transform: translateY(-110%); } to { opacity: 1; transform: none; } }
+@keyframes chip-copy-in { from { opacity: 0; transform: translateY(-18px); } to { opacity: 1; transform: none; } }
 .chip-hero__lede { max-width: 520px; margin: 0; white-space: pre-line; font-size: 1.06rem; line-height: 1.65; color: rgb(var(--lp-ink-rgb) / .74); }
 .chip-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .chip-home .cta--solid { background: var(--lp-ink); color: var(--lp-stage); }
