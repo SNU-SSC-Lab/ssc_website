@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { BoardDiagram, CheckOrderDiagram } from "@/components/projects-diagrams";
+import { BoardDiagram, CardDiagram, CheckOrderDiagram } from "@/components/projects-diagrams";
 import {
   commonPins, deviceTeam, overview, projects, relatedActivity, STEPS, timeline, verificationFlow,
   type Project, type Text,
@@ -14,7 +14,7 @@ import type { Locale } from "@/lib/site-data";
 
 const CH = "8";
 
-function ProjectCard({ locale, project, n }: { locale: Locale; project: Project; n: string }) {
+function ProjectCard({ locale, project, n, fig }: { locale: Locale; project: Project; n: string; fig: string }) {
   const ko = locale === "ko";
   const tx = (t: Text) => t[locale];
   const steps = STEPS[project.track];
@@ -35,6 +35,11 @@ function ProjectCard({ locale, project, n }: { locale: Locale; project: Project;
     </div>
 
     <p className="pj-card__intro">{ko ? project.intro_ko : project.intro_en}</p>
+
+    <figure className="pj-card__diagram">
+      <div className="pj-card__diagram-box"><CardDiagram locale={locale} id={project.id} /></div>
+      <figcaption><small>Fig. {fig}</small>{tx(project.diagram.basis)}</figcaption>
+    </figure>
 
     {project.image && <figure className="pj-card__fig">
       <div className="pj-card__photo"><Image src={project.image.src} alt={tx(project.image.alt)} fill sizes="(max-width: 900px) 100vw, 40vw" /></div>
@@ -149,7 +154,7 @@ export function ProjectsPage({ locale }: { locale: Locale }) {
           <p>{t.vcoreLead}</p>
         </header>
         <p className="pj-disclaimer">{t.disclaimer}</p>
-        <div className="pj-cards">{vcore.map((p, i) => <ProjectCard key={p.id} locale={locale} project={p} n={`${CH}.4.${i + 1}`} />)}</div>
+        <div className="pj-cards">{vcore.map((p, i) => <ProjectCard key={p.id} locale={locale} project={p} n={`${CH}.4.${i + 1}`} fig={`${CH}.${3 + i}`} />)}</div>
       </div></section>
 
       <section className="ds-section" aria-labelledby="pj-pcore-title"><div className="container">
@@ -157,7 +162,7 @@ export function ProjectsPage({ locale }: { locale: Locale }) {
           <div><p className="eyebrow">{CH}.5 / P-CORE</p><h2 id="pj-pcore-title">{t.pcore}</h2></div>
           <p>{t.pcoreLead}</p>
         </header>
-        <div className="pj-cards">{pcore.map((p, i) => <ProjectCard key={p.id} locale={locale} project={p} n={`${CH}.5.${i + 1}`} />)}</div>
+        <div className="pj-cards">{pcore.map((p, i) => <ProjectCard key={p.id} locale={locale} project={p} n={`${CH}.5.${i + 1}`} fig={`${CH}.${3 + vcore.length + i}`} />)}</div>
       </div></section>
 
       <section className="ds-section" aria-labelledby="pj-device-title"><div className="container">

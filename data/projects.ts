@@ -43,6 +43,9 @@ export type Project = {
   metrics: Metric[];
   /** a whole-chip layout view from the team's repository; null when there is none (no cell close-ups) */
   image: { src: string; alt: Text } | null;
+  /** the card's block diagram (components/projects-diagrams.tsx, keyed by id): what it was drawn from.
+   *  `basis` is printed under the figure; `source` names the files (not rendered). */
+  diagram: { basis: Text; source: string };
   /** hidden: names stay out until each member's consent to publication is on record */
   members: string[];
   memberCount: number;
@@ -63,10 +66,15 @@ export const STEPS: Record<Track, Text[]> = {
   ],
 };
 
-// Officers change this to { ko: "제출 완료", en: "Submitted" } once the submission is confirmed.
-const PREPARING: Text = { ko: "설계 완료 · MyChip 2026년 4차 제출 준비", en: "Design complete · preparing the 4th MyChip 2026 submission" };
+// The submission status shown on every card. This is the only place to change it: officers set it to
+// { ko: "제출 완료", en: "Submitted" } once the submission is confirmed.
+export const SUBMISSION_STATUS: Text = { ko: "설계 완료 · MyChip 2026년 4차 제출 준비", en: "Design complete · preparing the 4th MyChip 2026 submission" };
 
 const same = (s: string): Text => ({ ko: s, en: s });
+
+// Team 2's physical-design numbers are on its backend branch, NOT merged into main yet (checked 2026-12-21).
+// When team 2 merges it, change only this ref to "circuit-team-02@main"; the paths under src/backend/ stay the same.
+const T2_REF = "circuit-team-02@backend/t2-pre-signoff-20261121-03f7425"; // backend 브랜치, main 미병합
 const SYNTH_TT: Text = { ko: "합성 결과 · TT corner", en: "Synthesis · TT corner" };
 const FUNC_SIM: Text = { ko: "기능 시뮬레이션", en: "Functional simulation" };
 const SIGNOFF: Text = { ko: "검증 도구 결과 · 칩 전체", en: "Verification tool · whole chip" };
@@ -115,9 +123,13 @@ export const projects: Project[] = [
       },
     ],
     image: null,
+    diagram: {
+      basis: { ko: "팀 RTL의 모듈 구조를 기준으로 그린 블록도", en: "Block diagram drawn from the team's RTL module structure" },
+      source: "circuit-team-01@main:src/projects/census8/rtl/ (v_census8_top.v, census8/census8_core.v, cmp_lt8.v, nibble_rx.v, nibble_tx.v)",
+    },
     members: [],
     memberCount: 3,
-    status: PREPARING,
+    status: SUBMISSION_STATUS,
   },
   {
     id: "match4",
@@ -135,28 +147,33 @@ export const projects: Project[] = [
         label: { ko: "셀 면적", en: "Cell area" },
         value: same("184,205 µm²"),
         note: SYNTH_TT,
-        source: "circuit-team-02@backend/t2-pre-signoff-20261121-03f7425:src/backend/docs/RUN_20261121_KO.md (Liberty area 184,204.8 µm²)",
+        source: `${T2_REF}:src/backend/docs/RUN_20261121_KO.md (Liberty area 184,204.8 µm²)`,
       },
       {
         // README_RTL.md §7 says 67 flip-flops: a generic-gate synthesis of the RTL before the reset fix (PR #3).
         // The physical design was built from the reset-fixed RTL, whose synthesis has 65 (RUN_20261121_KO.md,
         // and RC1H_REVIEW_KO.md: "원래 65개 FF"). The page uses the synthesis the layout was built from.
+        // Both files are on team 2's backend branch, not merged into main yet (see T2_REF).
         label: { ko: "셀 · 플립플롭", en: "Cells · flip-flops" },
         value: { ko: "299개 · 65개", en: "299 · 65" },
         note: SYNTH_TT,
-        source: "circuit-team-02@backend/t2-pre-signoff-20261121-03f7425:src/backend/docs/RUN_20261121_KO.md (표준셀 299개, FF 65개)",
+        source: `${T2_REF}:src/backend/docs/RUN_20261121_KO.md (표준셀 299개, FF 65개)`,
       },
       {
         label: { ko: "시험 통과", en: "Tests passed" },
         value: { ko: "83,133개 패킷", en: "83,133 packets" },
         note: FUNC_SIM,
-        source: "circuit-team-02@backend/t2-pre-signoff-20261121-03f7425:src/backend/docs/RC1H_REVIEW_KO.md (외부 핀: 디지털 패킷 83,133개, reset 165회 통과)",
+        source: `${T2_REF}:src/backend/docs/RC1H_REVIEW_KO.md (외부 핀: 디지털 패킷 83,133개, reset 165회 통과)`,
       },
     ],
     image: null,
+    diagram: {
+      basis: { ko: "팀 RTL의 모듈 구조를 기준으로 그린 블록도", en: "Block diagram drawn from the team's RTL module structure" },
+      source: `${T2_REF}:src/rtl/t2_top.v, src/rtl/t2_hamming_core.v`,
+    },
     members: [],
     memberCount: 3,
-    status: PREPARING,
+    status: SUBMISSION_STATUS,
   },
   {
     id: "ternary8-a",
@@ -192,9 +209,13 @@ export const projects: Project[] = [
       },
     ],
     image: null,
+    diagram: {
+      basis: { ko: "팀 RTL의 모듈 구조를 기준으로 그린 블록도", en: "Block diagram drawn from the team's RTL module structure" },
+      source: "circuit-team-05@main:src/ (nibble_rx, weight_shift_reg, ternary_decoder, ternary_term, adder12, accumulator_reg, illegal_flag_reg, dot8_controller, result_tx)",
+    },
     members: [],
     memberCount: 3,
-    status: PREPARING,
+    status: SUBMISSION_STATUS,
   },
   {
     id: "ternary8-b",
@@ -234,9 +255,13 @@ export const projects: Project[] = [
       },
     ],
     image: null,
+    diagram: {
+      basis: { ko: "팀 RTL의 모듈 구조를 기준으로 그린 블록도", en: "Block diagram drawn from the team's RTL module structure" },
+      source: "circuit-team-03@main:src/rtl/v_ternary8_top.v (t8_nibble_rx, dot8_core, ternary_term, t8_nibble_tx)",
+    },
     members: [],
     memberCount: 3,
-    status: PREPARING,
+    status: SUBMISSION_STATUS,
   },
   {
     id: "bgr",
@@ -271,9 +296,13 @@ export const projects: Project[] = [
       },
     ],
     image: null,
+    diagram: {
+      basis: { ko: "회로도가 저장소에 없어, LVS 보고서의 소자 구성과 사양을 기준으로 그린 개념 블록도", en: "No schematic is in the repository: a conceptual block diagram from the LVS device mix and the specification" },
+      source: "circuit-team-04@main:mychip/3-signoff/lvs.rpt (ports VDD VSS VREF EN; MOS, bipolar, resistor and compensation-capacitor instances), mychip.toml [chip.spec]; circuit-integration@main:contract/teams.toml (\"bandgap reference + startup\"). No schematic or netlist is in the repository.",
+    },
     members: [],
     memberCount: 3,
-    status: PREPARING,
+    status: SUBMISSION_STATUS,
   },
   {
     id: "ldo",
@@ -316,9 +345,13 @@ export const projects: Project[] = [
       },
     ],
     image: null,
+    diagram: {
+      basis: { ko: "팀 회로 넷리스트의 구조를 기준으로 그린 블록도", en: "Block diagram drawn from the structure of the team's circuit netlist" },
+      source: "circuit-team-06@main:src/netlist/ldo_core.scs (5T OTA, PMOS pass device, 1:1 feedback divider, resistor bias with EN)",
+    },
     members: [],
     memberCount: 3,
-    status: PREPARING,
+    status: SUBMISSION_STATUS,
   },
 ];
 
@@ -339,7 +372,7 @@ export const overview = {
     { k: { ko: "공정 · 패키지", en: "Process · package" }, v: same("0.5 μm Analog CMOS · 28-pin SOP") },
     { k: { ko: "시험 칩", en: "Test chips" }, v: { ko: "6개", en: "6" } },
     { k: { ko: "참여", en: "Students" }, v: { ko: "학부생 15명", en: "15 undergraduates" } },
-    { k: { ko: "지도", en: "Advisor" }, v: { ko: "김태완 교수님 (서울대)", en: "Prof. Taewan Kim (SNU)" } },
+    { k: { ko: "지도", en: "Advisor" }, v: { ko: "김태완 교수님 (서울대)", en: "Prof. Tae-Wan Kim (SNU)" } },
   ],
   vision: {
     ko: "종합반도체회사(IDM)처럼, 칩설계팀이 설계하고 공정소자팀이 구현한다",

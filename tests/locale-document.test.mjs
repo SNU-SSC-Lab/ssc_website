@@ -115,6 +115,9 @@ test("localized pages keep each section on its own route with working navigation
         // six chip cards, both figures, and none of what must stay off the page
         assert.equal((main.match(/<article class="pj-card"/g) ?? []).length, 6);
         assert.equal((main.match(/<svg class="pj-svg"/g) ?? []).length, 2);
+        assert.equal((main.match(/<svg class="pj-svg pj-svg--card"/g) ?? []).length, 6, "one block diagram per card");
+        // block diagrams only: no cell names, process-kit device names or transistor sizes
+        assert.doesNotMatch(main, /nmos4|pmos4|p2res|PNPBJT|PIPCAP|P2RES|NDIODE|PDIODE|DFFPOSX|NAND2X|INVX|BUFX|\bw=\d|\bl=\d/i);
         assert.doesNotMatch(main, /circuit-team-0\d|SNU-SSC-Lab|github\.com|_top\b|TERNARY8_CHIP|census8_sop28|ssc30|@[\w.-]+\.(?:ac|com|kr)\b/);
         assert.match(main, locale === "ko" ? /팀원 3명/ : /3 members/);
         assert.match(main, /waiver/);

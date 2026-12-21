@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 // Node strips the types of a .ts file it imports; data/projects.ts has no imports of its own for that reason.
-import { projects, STEPS, timeline, overview, deviceTeam, relatedActivity, commonPins } from "../data/projects.ts";
+import { projects, SUBMISSION_STATUS, STEPS, timeline, overview, deviceTeam, relatedActivity, commonPins } from "../data/projects.ts";
 
 // Everything the page prints (sources and members are kept in the data but never rendered).
 function rendered(p) {
   const omit = (obj, keys) => Object.fromEntries(Object.entries(obj).filter(([k]) => !keys.includes(k)));
-  return JSON.stringify({ ...omit(p, ["members"]), metrics: p.metrics.map((m) => omit(m, ["source"])) });
+  return JSON.stringify({ ...omit(p, ["members"]), metrics: p.metrics.map((m) => omit(m, ["source"])), diagram: omit(p.diagram, ["source"]) });
 }
 
 const TOP_NAMES = /v_census8_top|census8_sop28|t2_top|v_match4_top|v_ternary8_top|ternary8_sop28|TERNARY8_CHIP|B4_bgr_chip_top|ldo_chip_top/i;
@@ -24,6 +24,8 @@ test("six chips: four V-Core and two P-Core, with the fields the page needs", ()
       assert.ok(m.note.ko && m.note.en, `${p.id} ${m.label.en}: every number says what kind of result it is`);
       assert.match(m.source, /^circuit-team-0\d@/, `${p.id} ${m.label.en}: every number has a source`);
     }
+    assert.ok(p.diagram.basis.ko && p.diagram.basis.en, `${p.id}: the figure says what it was drawn from`);
+    assert.match(p.diagram.source, /^circuit-team-0\d@/, `${p.id}: the figure has a source`);
   }
 });
 
@@ -45,6 +47,17 @@ test("waived DRC results are shown as waivers, never as zero", () => {
     assert.match(drc[0].value.ko, /waiver 1건/);
     assert.doesNotMatch(drc[0].value.ko, /0건/);
   }
+});
+
+test("team 2's numbers point at its unmerged backend branch through one ref", () => {
+  const match4 = projects.find((p) => p.id === "match4");
+  for (const src of [...match4.metrics.map((m) => m.source), match4.diagram.source]) {
+    assert.match(src, /^circuit-team-02@backend\/t2-pre-signoff-20261121-03f7425:/);
+  }
+});
+
+test("the submission status lives in one constant", () => {
+  for (const p of projects) assert.equal(p.status, SUBMISSION_STATUS);
 });
 
 test("the last timeline entry has no specific date", () => {
