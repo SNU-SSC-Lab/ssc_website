@@ -1,7 +1,7 @@
 # 홈페이지 구조 조사 (Website Architecture Audit)
 
 - 상태: 조사 완료 · 2026-11-22 · **v2 2026-11-24**: §1–5의 조사 사실은 그대로, 새 인증·예약 엔진이 더하는 요구사항을 §6에 추가
-- 대상: `snu-ssc/ssc_website` `main` = `3181a8c` (PR #9 머지 직후). 갤러리 화면은 이후 PR #11(리뷰 대기)에 구현됨
+- 대상: `SNU-SSC-Lab/ssc_website` `main` = `3181a8c` (PR #9 머지 직후). 갤러리 화면은 이후 PR #11(리뷰 대기)에 구현됨
 - 함께 보기: [전체 아키텍처](ARCHITECTURE_OVERVIEW.md) · [갤러리 자동화](GALLERY_AUTOMATION_DESIGN.md) · [서버 예약](SERVER_RESERVATION_DESIGN.md) · [AX 연동](SSC_AX_INTEGRATION_PLAN.md) · [로드맵](IMPLEMENTATION_ROADMAP.md)
 
 > 이 문서의 모든 항목은 저장소 파일을 직접 읽고 확인했다. 확인하지 못한 것은 "미확인"으로 적었다.

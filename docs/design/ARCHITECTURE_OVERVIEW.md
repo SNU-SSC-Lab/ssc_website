@@ -3,7 +3,7 @@
 - 상태: **Architecture Revision v2** · 2026-11-24 · 설계안, 구현 승인 별도 (v1: 2026-11-22)
 - 확정 (2026-11-24): 인증 = **Slack OIDC + 기존 Linux 계정(`sscNN`) 매핑** · 예약 = **CPU/RAM 자원 기반 동시 예약** · 예약 원본 = **PostgreSQL**
 - 이 폴더의 문서: [홈페이지 조사](WEBSITE_ARCHITECTURE_AUDIT.md) · [갤러리 자동화](GALLERY_AUTOMATION_DESIGN.md) · [서버 예약](SERVER_RESERVATION_DESIGN.md) · [AX 연동](SSC_AX_INTEGRATION_PLAN.md) · [로드맵](IMPLEMENTATION_ROADMAP.md)
-- 구현 현황: 갤러리 홈페이지 쪽 `snu-ssc/ssc_website#11`, AX A17 `SNU-SSC-Lab/ssc-ax#47`(꺼진 채) — 둘 다 리뷰 대기, 머지 전. 서버 예약은 구현 전
+- 구현 현황: 갤러리 홈페이지 쪽 `SNU-SSC-Lab/ssc_website#11`, AX A17 `SNU-SSC-Lab/ssc-ax#47`(꺼진 채) — 둘 다 리뷰 대기, 머지 전. 서버 예약은 구현 전
 
 ## 용어 (모든 문서 공통)
 
@@ -46,7 +46,7 @@ flowchart LR
     SQL[("SQLite<br/>once · 지표 · 상태")]
   end
 
-  subgraph GH["GitHub snu-ssc/ssc_website"]
+  subgraph GH["GitHub SNU-SSC-Lab/ssc_website"]
     J1["data/schedule.json"]
     J2["data/gallery.json<br/>public/gallery/**"]
   end

@@ -19,7 +19,7 @@
 
 ## 1. 확인된 사항
 
-### 1.1 홈페이지 (`snu-ssc/ssc_website`)
+### 1.1 홈페이지 (`SNU-SSC-Lab/ssc_website`)
 
 | 사실 | 근거 |
 | --- | --- |
