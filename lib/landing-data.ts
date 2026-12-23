@@ -11,7 +11,7 @@ type Notice = NoticeBase & (
 );
 
 type LandingCopy = {
-  nav: Record<"about" | "programs" | "schedule" | "gallery" | "news" | "contact" | "server", string>;
+  nav: Record<"about" | "programs" | "projects" | "schedule" | "gallery" | "news" | "contact" | "server", string>;
   navGroups: Record<"ssc" | "activity" | "infra", string>;
   hero: { title: string; lede: string; primary: string; secondary: string };
   metrics: [string, string][];
@@ -27,7 +27,7 @@ const workshop = "/images/activities/jeju-technical-workshop.jpg";
 
 export const landing: Record<Locale, LandingCopy> = {
   ko: {
-    nav: { about: "소개", programs: "프로그램", schedule: "일정", gallery: "갤러리", news: "소식", contact: "연락처", server: "서버 포털" },
+    nav: { about: "소개", programs: "프로그램", projects: "프로젝트", schedule: "일정", gallery: "갤러리", news: "소식", contact: "연락처", server: "서버 포털" },
     navGroups: { ssc: "SSC", activity: "활동", infra: "인프라" },
     hero: { title: "반도체의 내일을\n함께 설계합니다.", lede: "SNU SemiCon은 배우고, 만들고, 연결하며\n차세대 반도체 리더로 성장하는 서울대학교 학생 커뮤니티입니다.", primary: "프로그램 살펴보기", secondary: "SSC 소개" },
     metrics: [["06", "CORE AREAS"], ["20+", "MEMBERS"], ["∞", "POSSIBILITIES"]],
@@ -41,7 +41,7 @@ export const landing: Record<Locale, LandingCopy> = {
     contact: { title: "다음 회로를\n함께 그려볼까요?", description: "새로운 질문, 협업 제안, SSC에 대한 모든 문의를 기다립니다.", button: "SSC에 연락하기" },
   },
   en: {
-    nav: { about: "About", programs: "Programs", schedule: "Schedule", gallery: "Gallery", news: "News", contact: "Contact", server: "Server Portal" },
+    nav: { about: "About", programs: "Programs", projects: "Projects", schedule: "Schedule", gallery: "Gallery", news: "News", contact: "Contact", server: "Server Portal" },
     navGroups: { ssc: "SSC", activity: "Activities", infra: "Infrastructure" },
     hero: { title: "Designing the future\nof semiconductors, together.", lede: "SNU SemiCon is a student community at Seoul National University\nwhere curiosity becomes capability and ideas become silicon.", primary: "Explore programs", secondary: "About SSC" },
     metrics: [["06", "CORE AREAS"], ["20+", "MEMBERS"], ["∞", "POSSIBILITIES"]],
