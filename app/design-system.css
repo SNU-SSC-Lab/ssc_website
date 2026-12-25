@@ -29,6 +29,25 @@
   --rule: 1px solid var(--line);
 }
 
+/* scales (DESIGN_SYSTEM.md §4, §5, §8). Names keep clear of Tailwind's --text-* and --spacing.
+   Breakpoints cannot be variables: 1000px (menu), 900px (layout), 560px (phones). */
+:root {
+  --fs-micro: .6875rem;                             /* 11px: units, figure numbers. The smallest size allowed */
+  --fs-label: .75rem;                               /* 12px: numbered labels, tags, filters */
+  --fs-sm: .875rem;                                 /* 14px: captions, tables */
+  --fs-body: 1rem;
+  --fs-lead: 1.0625rem;                             /* 17px: the text under a page title */
+  --fs-h3: clamp(1.25rem, 2vw, 1.6rem);
+  --fs-h2: clamp(1.9rem, 3.4vw, 2.9rem);
+  --fs-h1: clamp(2.4rem, 4.6vw, 4.2rem);
+  --fs-num: clamp(2.4rem, 5vw, 3.8rem);             /* one big number, e.g. D-12 */
+  --ls-label: .12em;
+  --ls-head: -.03em;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px; --sp-8: 72px;
+  --section-y: clamp(56px, 8vw, 112px);
+  --t-trace: .28s;                                  /* a line running along an edge; --ease, --t-ui, --t-enter: section 11 */
+}
+
 :root[data-theme="dark"] {                          /* blueprint: paper-coloured lines on a bright navy (content pages only;
                                                        the landing keeps its own dark stage in both themes) */
   --ink: #eef0f2;
