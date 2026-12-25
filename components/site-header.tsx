@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { landing, type Locale } from "@/lib/landing-data";
+import { getNavGroups } from "@/lib/nav-groups";
+import type { Locale } from "@/lib/landing-data";
 import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
 import { closeOnEscape, nextMenuOpenState } from "@/lib/mobile-nav-state.mjs";
 import { resolveTheme } from "@/lib/theme-preference.mjs";
@@ -46,7 +47,6 @@ function getServerThemePreferenceSnapshot() {
 
 
 export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: string }) {
-  const copy = landing[locale];
   const ui = getHomeUiCopy(locale);
   const other = locale === "ko" ? "en" : "ko";
   const safePath = path.startsWith("/") && !path.startsWith("//") ? path : "";
@@ -88,13 +88,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
   }, [menuOpen]);
   // Three groups instead of a long row; the logo is the way home. Every link stays in the page (CSS shows a
   // group on hover, focus or click), so crawlers and the navigation test still see all of them.
-  const groups: { key: string; label: string; items: [string, string][] }[] = [
-    { key: "ssc", label: copy.navGroups.ssc,
-      items: [["/about", copy.nav.about], ["/members", locale === "ko" ? "멤버" : "Members"], ["/contact", copy.nav.contact]] },
-    { key: "activity", label: copy.navGroups.activity,
-      items: [["/programs", copy.nav.programs], ["/schedule", copy.nav.schedule], ["/gallery", copy.nav.gallery], ["/news", copy.nav.news]] },
-    { key: "infra", label: copy.navGroups.infra, items: [["/server", copy.nav.server]] },
-  ];
+  const groups = getNavGroups(locale);
   const isCurrent = (href: string) => safePath === href || safePath.startsWith(`${href}/`);
   const follow = () => { setMenuOpen(false); setOpenGroup(null); };
   const pageSlug = safePath.split("/")[1] ?? "";

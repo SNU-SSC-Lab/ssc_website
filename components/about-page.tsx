@@ -1,3 +1,5 @@
+import { Draw } from "@/components/draw";
+import { LineFigure } from "@/components/line-figures";
 import { PageHead } from "@/components/page-head";
 import { RecruitmentCta } from "@/components/recruitment-cta";
 import { ScrollWords } from "@/components/scroll-words";
@@ -37,8 +39,9 @@ export function AboutPage({ locale }: { locale: Locale }) {
 
       <section className="ds-section" aria-labelledby="about-values-title"><div className="container">
         <header className="ds-section__head"><p className="eyebrow">1.2 / LEARN · BUILD · CONNECT</p><h2 id="about-values-title">{copy.values}</h2></header>
-        <ol className="ds-rows">{home.about.values.map((v, i) => <li key={v.title}>
-          <span className="ds-rows__n">{`1.2.${i + 1}`}</span>
+        <ol className="ds-trio">{home.about.values.map((v, i) => <li key={v.title}>
+          <span className="ds-rows__n">{`Fig. 1.2.${i + 1}`}</span>
+          <Draw><LineFigure name={(["layers", "die", "board"] as const)[i % 3]} /></Draw>
           <h3>{v.title}</h3>
           <p>{v.description}</p>
         </li>)}</ol>

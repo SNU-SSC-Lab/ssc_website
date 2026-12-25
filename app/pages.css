@@ -47,15 +47,14 @@
 /* ---- programs: vertical tabs + a figure of the chip ------------------------------------------------------ */
 .prog-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); gap: clamp(28px, 4vw, 64px); align-items: start; margin-top: 8px; }
 .prog-list { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
-.prog-row { display: grid; grid-template-columns: 52px 1fr 24px; gap: 16px; align-items: start; padding: 24px 0; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none;
-  background: linear-gradient(var(--ink), var(--ink)) left bottom / 0 2px no-repeat; transition: background-size .45s cubic-bezier(.2, 0, 0, 1); }
+.prog-row { display: grid; grid-template-columns: 52px 1fr 24px; gap: 16px; align-items: start; margin: 0 -16px; padding: 24px 16px; color: inherit; text-decoration: none;
+  background: linear-gradient(var(--ink), var(--ink)) left bottom / 100% 0 no-repeat; transition: background-size var(--t-trace) var(--ease), color var(--t-ui); }
+.prog-list li { border-bottom: 1px solid var(--line); }
 .prog-row__n { padding-top: 6px; font: 500 var(--fs-micro)/1 var(--font-mono), monospace; letter-spacing: .1em; color: var(--muted); }
 .prog-row__body small { display: block; font: 500 var(--fs-micro)/1.4 var(--font-mono), monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .prog-row__body b { display: block; margin: 8px 0 6px; font-size: var(--fs-h3); letter-spacing: -.025em; color: color-mix(in srgb, var(--ink) 55%, var(--paper)); transition: color .2s; }
 .prog-row__body > span { display: block; max-width: 520px; color: var(--muted); line-height: 1.6; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .4s cubic-bezier(.2, 0, 0, 1), opacity .3s; }
 .prog-row i { padding-top: 34px; font-style: normal; opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .2s; }
-.prog-row.is-active { background-size: 100% 2px; }
-.prog-row.is-active .prog-row__body b { color: var(--ink); }
 .prog-row.is-active .prog-row__body > span { max-height: 6em; opacity: 1; }
 .prog-row.is-active i { opacity: 1; transform: none; }
 .prog-fig { position: sticky; top: 104px; margin: 0; aspect-ratio: 4 / 5; background: var(--paper); outline: 1px solid var(--line-strong); overflow: hidden; }
@@ -66,7 +65,7 @@
 .prog-fig__panel--empty { background: color-mix(in srgb, var(--ink) 4%, var(--paper)); display: grid; place-items: center; }
 .prog-fig__panel.prog-fig__panel--empty::after { background: none; inset: 18px; border: 1px dashed var(--line-strong); }
 .prog-fig__panel--empty span { font: 500 var(--fs-micro)/1 var(--font-mono), monospace; letter-spacing: .14em; color: var(--muted); }
-.prog-fig__panel--empty b { -webkit-text-stroke-color: var(--line-strong); }
+.prog-fig__panel.prog-fig__panel--empty b { -webkit-text-stroke-color: var(--line-strong); }
 .prog-fig__panel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, color-mix(in srgb, var(--band) 86%, transparent)); }
 .prog-fig__panel b { position: absolute; z-index: 1; right: 22px; bottom: 12px; font: 600 clamp(4rem, 9vw, 7.5rem)/1 var(--font-mono), monospace; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--on-band) 75%, transparent); }
 /* a scan line crosses the figure when it changes */
@@ -232,7 +231,6 @@ a.sched-next__item:hover strong { text-decoration: underline; text-underline-off
 /* related programs: always open rows */
 .prog-row.is-static .prog-row__body b { color: var(--ink); }
 .prog-row.is-static .prog-row__body > span { max-height: none; opacity: 1; }
-.prog-row.is-static:hover { background-size: 100% 2px; }
 .prog-row.is-static:hover i { opacity: 1; transform: none; }
 @media (max-width: 900px) {
   .ds-rows--detail li { grid-template-columns: 1fr; }
@@ -370,3 +368,89 @@ html[lang="ko"] :is(.pj-stage__steps li, .pj-card__n span, .pj-timeline__when, .
   .pj-spec div, .pj-related div { grid-template-columns: 96px 1fr; }
   .pj-stage__steps li { font-size: var(--fs-micro); padding: 6px 2px; }
 }
+
+/* ---- picked row: ink fills it from the bottom line up, text turns to paper --------------------------------- */
+@media (hover: hover) {
+  .prog-row.is-active, .prog-row.is-static:is(:hover, :focus-visible), a.rev-entry:is(:hover, :focus-visible) {
+    --muted: color-mix(in srgb, var(--paper) 74%, var(--ink));
+    background-size: 100% 100%; color: var(--paper);
+  }
+  :is(.prog-row.is-active, .prog-row.is-static:is(:hover, :focus-visible)) .prog-row__body b { color: var(--paper); }
+  a.rev-entry:is(:hover, :focus-visible) :is(time, h3, .notice-tag) { color: var(--paper); text-decoration: none; }
+}
+a.rev-entry { position: relative; margin-inline: -16px; padding-inline: 16px; border-bottom: 0; background: linear-gradient(var(--ink), var(--ink)) left bottom / 100% 0 no-repeat;
+  transition: background-size var(--t-trace) var(--ease), color var(--t-ui); }
+a.rev-entry:not(:last-child)::after { content: ""; position: absolute; inset: auto 16px 0; height: 1px; background: var(--line); }
+.rev-entry, .rev-entry:last-child { padding-top: 22px; margin-bottom: 0; }
+.rev-month > div { margin-top: -22px; }
+
+/* ---- line drawings (components/line-figures.tsx) ----------------------------------------------------------- */
+.line-fig { display: block; width: 100%; height: auto; overflow: visible; }
+.line-fig path { fill: var(--paper); stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
+.line-fig path.line-fig__signal { stroke: var(--signal); stroke-width: 1.6; }
+.line-fig path.is-open { fill: none; }
+.line-fig path.line-fig__guide { fill: none; stroke: var(--line-strong); stroke-dasharray: 2 4; }
+/* drawn once: on entering the screen (components/draw.tsx), or when its tab is picked */
+:is(.draw, .prog-fig__panel) .traced { stroke-dasharray: 1; }
+.draw.is-waiting .traced, .prog-fig__panel:not(.is-active) .traced { stroke-dashoffset: 1; }
+.draw.is-waiting .line-fig__guide { opacity: 0; }
+:is(.draw.is-drawn, .prog-fig__panel.is-active) .traced { animation: line-draw .9s var(--ease) both; }
+@keyframes line-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* three ideas side by side, each with its drawing */
+.ds-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); }
+.ds-trio li { padding: var(--sp-5) var(--sp-6) var(--sp-6); }
+.ds-trio li:first-child { padding-left: 0; }
+.ds-trio li:last-child { padding-right: 0; }
+.ds-trio li + li { border-left: 1px solid var(--line); }
+.ds-trio .draw { margin: var(--sp-5) auto var(--sp-6); max-width: 300px; }
+.ds-trio h3 { margin: 0 0 var(--sp-2); font-size: var(--fs-h3); }
+.ds-trio p { margin: 0; color: var(--muted); line-height: 1.7; }
+.ds-overview { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.prog-fig__panel--empty .line-fig { width: 78%; margin-bottom: 12%; }
+
+/* ---- page head: the spec table's lines are ruled one after another ------------------------------------------ */
+.ds-spec div { border-bottom: 0; background: linear-gradient(var(--line), var(--line)) left bottom / 100% 1px no-repeat; animation: rule-draw var(--t-enter) var(--ease) backwards; }
+.ds-spec div:nth-child(2) { animation-delay: .08s; }
+.ds-spec div:nth-child(3) { animation-delay: .16s; }
+.ds-spec div:nth-child(n + 4) { animation-delay: .24s; }
+@keyframes rule-draw { from { background-size: 0 1px; } }
+
+/* ---- section ruler at the right edge (components/section-rail.tsx) ------------------------------------------- */
+.ds-rail { position: fixed; z-index: 5; right: 10px; top: 50%; transform: translateY(-50%); border: 1px solid var(--line-strong); border-right: 0; background: var(--paper); }
+.ds-rail ol { margin: 0; padding: var(--sp-2) 0; list-style: none; }
+.ds-rail a { position: relative; display: flex; align-items: center; justify-content: flex-end; width: 34px; height: 26px; color: var(--ink); }
+.ds-rail a::after { content: ""; width: 10px; height: 1px; background: var(--line-strong); transition: width var(--t-trace) var(--ease), background var(--t-ui); }
+.ds-rail a:is(:hover, :focus-visible)::after { width: 18px; background: var(--ink); }
+.ds-rail a[aria-current]::after { width: 26px; height: 2px; background: var(--signal); }
+.ds-rail span { position: absolute; right: 100%; padding: 6px 10px; border: 1px solid var(--line-strong); background: var(--paper); white-space: nowrap;
+  font: 500 var(--fs-micro)/1.2 var(--font-label); letter-spacing: .08em; opacity: 0; pointer-events: none; transition: opacity var(--t-ui); }
+.ds-rail a:is(:hover, :focus-visible) span { opacity: 1; }
+
+/* ---- footer: site map, and the uniform's letters as a routed trace ------------------------------------------ */
+.site-footer__inner { align-items: start; }
+.site-footer .site-footer__map { display: flex; gap: clamp(28px, 5vw, 72px); }
+.site-footer__map p { margin: 0 0 var(--sp-3); font: 500 var(--fs-micro)/1.4 var(--font-label); letter-spacing: var(--ls-label); color: var(--on-band-muted); }
+.site-footer__map ul { display: grid; gap: var(--sp-2); margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); }
+.site-footer__map a { background: linear-gradient(currentColor, currentColor) left bottom / 0 1px no-repeat; transition: background-size var(--t-trace) var(--ease); }
+.site-footer__map a:is(:hover, :focus-visible) { background-size: 100% 1px; }
+.site-footer__links { flex-direction: column; }
+.site-footer .site-footer__links { gap: var(--sp-3); font-size: var(--fs-sm); }
+.site-footer__mark { margin-top: var(--sp-8); }
+.chip-home .site-footer__mark { display: none; }     /* the landing already has the letters, and its last scene is one screen */
+.ssc-trace { display: block; width: 100%; height: auto; }
+.ssc-trace__edge { stroke: var(--on-band-line); stroke-width: 10; }
+.ssc-trace__core { stroke: var(--band); stroke-width: 9.4; }
+.ssc-trace__signal { stroke: var(--on-band-muted); stroke-width: .5; }
+.ssc-trace__via { fill: var(--band); stroke: var(--on-band-muted); stroke-width: .7; }
+
+@media (max-width: 900px) {
+  .ds-trio, .ds-overview { grid-template-columns: 1fr; }
+  .ds-trio li, .ds-trio li:first-child, .ds-trio li:last-child { padding: var(--sp-5) 0; }
+  .ds-trio li + li { border-left: 0; border-top: 1px solid var(--line); }
+  .ds-trio .draw, .ds-overview .draw { max-width: 280px; margin: var(--sp-4) auto; }
+  .site-footer__inner { flex-direction: column; gap: var(--sp-6); }
+  .site-footer__links { flex-direction: row; }
+}
+@media (prefers-reduced-motion: reduce) { :is(.draw, .prog-fig__panel) .traced { stroke-dashoffset: 0 !important; } }
+@media print { .ds-rail { display: none; } }
