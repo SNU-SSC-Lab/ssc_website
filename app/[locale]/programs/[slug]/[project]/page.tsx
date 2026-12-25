@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectsPage } from "@/components/projects-page";
 import { projectList } from "@/data/projects";
+import { localizedMetadata } from "@/lib/seo";
 import { isLocale, locales } from "@/lib/site-data";
 
 type RouteProps = { params: Promise<{ locale: string; slug: string; project: string }> };
@@ -22,12 +23,7 @@ async function resolve(params: RouteProps["params"]) {
 
 export async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
   const { locale, project } = await resolve(params);
-  const path = `/programs/${PROGRAM}/${project.slug}`;
-  return {
-    title: project.title[locale],
-    description: project.summary[locale],
-    alternates: { canonical: `/${locale}${path}`, languages: { ko: `/ko${path}`, en: `/en${path}` } },
-  };
+  return localizedMetadata(locale, `/programs/${PROGRAM}/${project.slug}`, project.title[locale], project.summary[locale]);
 }
 
 export default async function ProjectRoute({ params }: RouteProps) {

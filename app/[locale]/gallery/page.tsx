@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GalleryPage } from "@/components/section-pages";
 import { isLocale } from "@/lib/site-data";
-import { landing } from "@/lib/landing-data";
+import { sectionMetadata } from "@/lib/seo";
 
 type RouteProps = { params: Promise<{ locale: string }> };
 
 export async function generateMetadata({ params }: RouteProps): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return { title: landing[locale].nav.gallery };
+  return sectionMetadata(locale, "gallery");
 }
 
 export default async function Page({ params }: RouteProps) {
