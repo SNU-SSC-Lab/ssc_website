@@ -1,4 +1,4 @@
-@media (max-width: 800px) {
+@media (max-width: 900px) {
   :global(body.mobile-menu-open) { overflow: hidden; }
 
   :global(.topbar__inner) {
@@ -31,7 +31,7 @@
 
 :global(.topbar a:focus-visible),
 :global(.topbar button:focus-visible) {
-  outline: 3px solid var(--cyan);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 
@@ -44,22 +44,13 @@
 :global(.main-nav a[aria-current="page"]),
 :global(.main-nav a[aria-current="page"]:hover) {
   color: var(--paper);
-  background: var(--blue);
-  border-color: var(--blue);
+  background: var(--ink);
+  border-color: var(--ink);
   box-shadow: none;
 }
 
 :global(.section-page) {
   min-height: calc(100svh - 78px);
-}
-
-:global(.section-intro h1),
-:global(.gallery-heading h1) {
-  margin: 0;
-  white-space: pre-line;
-  font-size: clamp(2.55rem, 5vw, 4.9rem);
-  line-height: 1.04;
-  letter-spacing: -.065em;
 }
 
 @media (max-width: 1000px) {
@@ -91,13 +82,12 @@
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 900px) {
   :global(.section-page) { min-height: calc(100svh - 70px); }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   :global(.topbar .locale-button) { display: grid; }
-  :global(.section-intro h1), :global(.gallery-heading h1) { font-size: 2.55rem; }
 }
 
 /* ---- grouped navigation: SSC · 활동 · 인프라 (site-header.tsx). Square, ruled, no shadow (DESIGN_SYSTEM.md) */
@@ -112,11 +102,11 @@
   border-radius: 0;
   background: transparent;
   color: var(--muted);
-  font-size: .88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   transition: color .15s, border-color .15s;
 }
-:global(.nav-group__toggle span) { font-size: .6rem; transition: transform .15s; }
+:global(.nav-group__toggle span) { font-size: var(--fs-micro); transition: transform .15s; }
 :global(.nav-group.is-current .nav-group__toggle) { color: var(--ink); }
 :global(.main-nav a[aria-current="page"]) { border-radius: 0; }
 
@@ -156,7 +146,7 @@
     margin: 0 0 8px;
     color: var(--muted);
     font-family: var(--font-label);
-    font-size: .72rem;
+    font-size: var(--fs-micro);
     letter-spacing: .14em;
     text-transform: uppercase;
   }

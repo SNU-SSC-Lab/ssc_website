@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/page-head";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { filterCompleteMemberEntries } from "@/lib/member-directory.mjs";
@@ -15,13 +16,7 @@ export function MembersPage({ locale }: { locale: Locale }) {
   const spec: [string, string][] = [["DIRECTORY", String(total)], ["ACTIVE", String(active)], ["LEADERSHIP", String(leaders).padStart(2, "0")], ["GROUPS", String(groups.length).padStart(2, "0")]];
 
   return <><SiteHeader locale={locale} path="/members" /><main className="ds-page members-v3">
-    <section className="ds-head" aria-labelledby="members-title"><div className="container">
-      <p className="eyebrow">7 / MEMBERS</p>
-      <div className="ds-head__grid">
-        <div><h1 id="members-title">{copy.title}</h1><p className="ds-head__lead">{copy.lead}</p></div>
-        <dl className="ds-spec">{spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      </div>
-    </div></section>
+    <PageHead id="members-title" label="7 / MEMBERS" title={copy.title} lead={copy.lead} spec={spec} />
     {groups.map(({ group, members }, gi) => {
       const lead = group.key === "leadership", past = group.key === "past";
       return <section className={`ds-section ds-roster-block${past ? " is-past" : ""}`} key={group.key} aria-labelledby={`members-${group.key}`}><div className="container">

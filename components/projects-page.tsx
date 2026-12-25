@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PageHead } from "@/components/page-head";
 import { RecruitmentCta } from "@/components/recruitment-cta";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -95,13 +96,7 @@ export function ProjectsPage({ locale, project }: { locale: Locale; project: Pro
   return <>
     <SiteHeader locale={locale} path={`/programs/chip-design/${project.slug}`} />
     <main className="ds-page projects-v3">
-      <section className="ds-head" aria-labelledby="projects-title"><div className="container">
-        <p className="eyebrow"><Link className="ds-back" href={`/${locale}/programs/chip-design`}>2.2 / CHIP DESIGN</Link> / {project.term}</p>
-        <div className="ds-head__grid">
-          <div><h1 id="projects-title">{tx(overview.title)}</h1><p className="ds-head__lead">{tx(overview.summary)}</p></div>
-          <dl className="ds-spec pj-spec">{spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        </div>
-      </div></section>
+      <PageHead id="projects-title" label={<><Link className="ds-back" href={`/${locale}/programs/chip-design`}>2.2 / CHIP DESIGN</Link> / {project.term}</>} title={tx(overview.title)} lead={tx(overview.summary)} spec={spec} />
 
       <section className="ds-section ds-section--quote" aria-label={ko ? "동아리 비전" : "Club vision"}><div className="container">
         <p className="eyebrow">{CH}.1 / VISION</p>

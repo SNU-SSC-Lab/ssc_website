@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PageHead } from "@/components/page-head";
 import { RecruitmentCta } from "@/components/recruitment-cta";
 import { RelatedPrograms } from "@/components/related-programs";
 import { SiteFooter } from "@/components/site-footer";
@@ -20,13 +21,7 @@ export function ProgramDetailPage({ locale, program }: { locale: Locale; program
   return <>
     <SiteHeader locale={locale} path={`/programs/${program.slug}`} />
     <main className="ds-page program-v3">
-      <section className="ds-head" aria-labelledby="detail-title"><div className="container">
-        <p className="eyebrow"><Link className="ds-back" href={`/${locale}/programs`}>2 / PROGRAMS</Link> / {program.category.toUpperCase()} · {program.tag.toUpperCase()}</p>
-        <div className="ds-head__grid">
-          <div><h1 id="detail-title">{program.title}</h1><p className="ds-head__lead">{program.summary}</p></div>
-          <dl className="ds-spec">{spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        </div>
-      </div></section>
+      <PageHead id="detail-title" label={<><Link className="ds-back" href={`/${locale}/programs`}>2 / PROGRAMS</Link> / {program.category.toUpperCase()} · {program.tag.toUpperCase()}</>} title={program.title} lead={program.summary} spec={spec} />
 
       <section className="ds-section" aria-labelledby="program-overview-title"><div className="container">
         <p className="eyebrow">{n}.1 / OVERVIEW</p>

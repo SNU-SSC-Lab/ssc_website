@@ -85,7 +85,7 @@ button, input, select, textarea { font-family: inherit; }
   margin: 0 0 18px;
   color: var(--ink);
   font-family: var(--font-label);
-  font-size: .75rem;
+  font-size: var(--fs-label);
   font-weight: 500;
   letter-spacing: .14em;
   text-transform: uppercase;
@@ -93,13 +93,6 @@ button, input, select, textarea { font-family: inherit; }
 
 /* ---- 4. page intro: kicker → h1 → lead, the same on every section page --------------------------------- */
 .section-v2 { padding: 112px 0; }
-.section-intro h1, .section-intro h2, .gallery-heading h1, .gallery-heading h2, .detail-hero h1 {
-  font-size: clamp(2.4rem, 4.6vw, 4.2rem);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
-}
-.section-intro > p, .gallery-heading > p { color: var(--muted); }
 
 /* ---- 5. surfaces: square, 1px rules, no shadows -------------------------------------------------------- */
 .schedule-item, .gallery-modal, .upcoming-strip li {
@@ -133,7 +126,7 @@ button, input, select, textarea { font-family: inherit; }
   border-color: var(--line-strong);
   color: var(--ink);
   font-family: var(--font-label);
-  font-size: .72rem;
+  font-size: var(--fs-micro);
   font-weight: 500;
   letter-spacing: .08em;
   text-transform: uppercase;
@@ -162,36 +155,26 @@ input:not([type="checkbox"]):not([type="radio"]), select, textarea, .search-fiel
 .main-nav { box-shadow: none; }
 
 /* ---- 8. ink bands: hero, detail hero, members, contact, gallery, footer — flat navy, never a gradient ---- */
-.detail-hero, .detail-gallery, .gallery-v2, .recruitment-cta,
+.gallery-v2, .recruitment-cta,
 .upcoming-strip, .site-footer {
   background: var(--band);
   background-image: none;
   color: var(--on-band);
 }
-:is(.detail-hero, .gallery-v2, .recruitment-cta, .upcoming-strip, .detail-gallery) :is(.kicker, .eyebrow) {
+:is(.gallery-v2, .recruitment-cta, .upcoming-strip) :is(.kicker, .eyebrow) {
   color: var(--on-band-muted);
 }
-.detail-hero__copy > p:last-child,
-.gallery-heading > p, .recruitment-cta p:last-child, .upcoming-strip li time, .upcoming-strip__head a, .detail-gallery figcaption {
+.recruitment-cta p:last-child, .upcoming-strip li time, .upcoming-strip__head a {
   color: var(--on-band-muted);
 }
 /* die-tile grid lines, no fade mask */
-.detail-hero::before {
-  background-image: linear-gradient(var(--on-band-line) 1px, transparent 1px), linear-gradient(90deg, var(--on-band-line) 1px, transparent 1px);
-  background-size: 48px 48px;
-  -webkit-mask-image: none;
-  mask-image: none;
-  opacity: .55;
-}
-/* circuit lines become leader lines: straight, thin, ending in a dot */   /* straight, like the hoodie's leader lines */
 /* the big "00 / 01" index: an outlined numeral, like a drawing, not a glow */
-.detail-hero__index { color: transparent; -webkit-text-stroke: 1px var(--on-band-muted); letter-spacing: 0; opacity: 1; }
 /* buttons on a band */
 .cta--solid { background: var(--on-band); color: var(--band); }
 .cta--solid:hover { background: color-mix(in srgb, var(--on-band) 86%, var(--band)); }
 .cta--ghost { border: 1px solid var(--on-band-muted); color: var(--on-band); }
 .cta--ghost:hover { border-color: var(--on-band); }
-:is(.detail-hero, .gallery-v2, .recruitment-cta, .upcoming-strip, .site-footer) :focus-visible { outline-color: var(--on-band); }
+:is(.gallery-v2, .recruitment-cta, .upcoming-strip, .site-footer) :focus-visible { outline-color: var(--on-band); }
 
 /* gallery mosaic: a caption plate instead of a dark gradient veil, no zoom */
 .mosaic__item { background: var(--band); }
@@ -273,7 +256,7 @@ h1, h2, h3 { text-wrap: balance; }
 /* ---- footer credit line ---------------------------------------------------------------------------------- */
 .site-footer__credit { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 34px; padding-top: 18px;
   border-top: 1px solid rgb(255 255 255 / .14); }
-.site-footer__credit small { font: 500 11px/1.4 var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase; opacity: .62; }
+.site-footer__credit small { font: 500 var(--fs-micro)/1.4 var(--font-mono), monospace; letter-spacing: .1em; text-transform: uppercase; opacity: .62; }
 .site-footer nav a { display: inline-flex; align-items: center; gap: 7px; }
 .site-footer nav svg { flex: none; opacity: .85; }
 .site-footer__credit a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / .35); }
