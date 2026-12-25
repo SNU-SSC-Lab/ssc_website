@@ -119,13 +119,21 @@ test("localized pages keep each section on its own route with working navigation
     }
   }
 
-  // the MyChip page lives under its program; the old address leads there
+  // programs → chip design (the list of projects) → the MyChip project; the old address leads to the project
   for (const locale of ["en", "ko"]) {
     const moved = await fetch(`${baseUrl}/${locale}/projects`, { redirect: "manual" });
     assert.equal(moved.status, 308);
-    assert.equal(new URL(moved.headers.get("location"), baseUrl).pathname, `/${locale}/programs/chip-design`);
+    assert.equal(new URL(moved.headers.get("location"), baseUrl).pathname, `/${locale}/programs/chip-design/mychip-2026-fall`);
 
-    const page = await fetch(`${baseUrl}/${locale}/programs/chip-design`);
+    const list = await fetch(`${baseUrl}/${locale}/programs/chip-design`);
+    assert.equal(list.status, 200);
+    const listMain = (await list.text()).match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
+    assert.equal((listMain.match(/<h1\b/g) ?? []).length, 1);
+    assert.match(listMain, new RegExp(`class="prog-row[^"]*" href="/${locale}/programs/chip-design/mychip-2026-fall"`));
+    assert.doesNotMatch(listMain, /<article class="pj-card"/);
+    for (const missing of ["chip-design/nope", "study/mychip-2026-fall"]) assert.equal((await fetch(`${baseUrl}/${locale}/programs/${missing}`)).status, 404, missing);
+
+    const page = await fetch(`${baseUrl}/${locale}/programs/chip-design/mychip-2026-fall`);
     assert.equal(page.status, 200);
     const document = await page.text();
     const header = document.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
@@ -134,6 +142,7 @@ test("localized pages keep each section on its own route with working navigation
     const main = document.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
     assert.equal((main.match(/<h1\b/g) ?? []).length, 1);
     assert.match(main, new RegExp(`href="/${locale}/programs/process-device"`));
+    assert.match(main, new RegExp(`href="/${locale}/programs/chip-design"`), "a way back to the list");
     // six chip cards, both figures, and none of what must stay off the page
     assert.equal((main.match(/<article class="pj-card"/g) ?? []).length, 6);
     assert.equal((main.match(/<svg class="pj-svg"/g) ?? []).length, 2);
