@@ -3,6 +3,7 @@ import type { Locale } from "./site-data";
 export const programSlugs = [
   "study",
   "chip-design",
+  "process-device",
   "technical-workshop",
   "industry-visit",
 ] as const;
@@ -75,23 +76,33 @@ const programs: Record<Locale, readonly ProgramDetail[]> = {
       title: "칩 설계 프로젝트",
       summary: "아이디어에서 RTL과 검증까지 직접 만드는 설계 프로젝트",
       overview: "관심 주제를 설계 과제로 구체화하고 구현과 검증을 반복해 결과물로 완성합니다.",
+      sections: [],   // its page is components/projects-page.tsx, from data/projects.ts
+    },
+    {
+      slug: "process-device",
+      category: "Project",
+      index: "03",
+      tag: "DEVICE LAB",
+      title: "공정·소자 프로젝트",
+      summary: "TCAD로 소자를 분석하는 공정소자팀의 프로젝트. 2027년 본격 진행 예정",
+      overview: "칩설계팀이 설계하고 공정소자팀이 구현한다는 목표 아래, 반도체 소자의 구조와 동작을 분석하는 프로젝트입니다.",
       sections: [
         {
-          eyebrow: "PROCESS",
-          title: "Idea to implementation",
-          body: "관심 분야를 바탕으로 요구사항과 설계 범위를 정하고, 구현 가능한 프로젝트로 발전시킵니다.",
+          eyebrow: "FOCUS",
+          title: "TCAD 기반 소자 분석",
+          body: "TCAD 시뮬레이션으로 소자의 구조와 동작을 분석합니다.",
         },
         {
-          eyebrow: "PRACTICE",
-          title: "Build and validate",
-          body: "설계와 검증을 반복하며 결과를 공유하고 다음 개선점을 찾습니다.",
+          eyebrow: "PLAN",
+          title: "2027년 본격 진행",
+          body: "2027년부터 본격적으로 진행할 예정입니다.",
         },
       ],
     },
     {
       slug: "technical-workshop",
       category: "Industry",
-      index: "03",
+      index: "04",
       tag: "FIELD NOTE",
       title: "기술 워크숍",
       summary: "제주에서 함께 기술을 공부하고 아이디어를 나눈 워크숍",
@@ -111,7 +122,7 @@ const programs: Record<Locale, readonly ProgramDetail[]> = {
     {
       slug: "industry-visit",
       category: "Industry",
-      index: "04",
+      index: "05",
       tag: "NETWORK",
       title: "산업 현장 방문",
       summary: "연구실과 기업의 접점에서 다음 질문을 발견하는 현장 탐방",
@@ -165,23 +176,33 @@ const programs: Record<Locale, readonly ProgramDetail[]> = {
       title: "Chip Design Project",
       summary: "Hands-on projects from initial ideas through RTL and verification.",
       overview: "Turn an area of interest into a concrete design challenge, then iterate through implementation and validation.",
+      sections: [],   // its page is components/projects-page.tsx, from data/projects.ts
+    },
+    {
+      slug: "process-device",
+      category: "Project",
+      index: "03",
+      tag: "DEVICE LAB",
+      title: "Process & Device Project",
+      summary: "The process & device team's TCAD-based device analysis, in earnest from 2027.",
+      overview: "The chip-design team designs, the process & device team builds: with that goal, this project analyses how semiconductor devices are structured and how they behave.",
       sections: [
         {
-          eyebrow: "PROCESS",
-          title: "Idea to implementation",
-          body: "Define a project scope from an area of interest and develop it into a buildable design challenge.",
+          eyebrow: "FOCUS",
+          title: "TCAD-based device analysis",
+          body: "Analyse device structure and behaviour with TCAD simulation.",
         },
         {
-          eyebrow: "PRACTICE",
-          title: "Build and validate",
-          body: "Iterate through design and validation, share results, and identify the next improvement.",
+          eyebrow: "PLAN",
+          title: "In earnest from 2027",
+          body: "The project is planned to run in earnest from 2027.",
         },
       ],
     },
     {
       slug: "technical-workshop",
       category: "Industry",
-      index: "03",
+      index: "04",
       tag: "FIELD NOTE",
       title: "Technical Workshop",
       summary: "A workshop in Jeju to dig into technology and trade ideas.",
@@ -201,7 +222,7 @@ const programs: Record<Locale, readonly ProgramDetail[]> = {
     {
       slug: "industry-visit",
       category: "Industry",
-      index: "04",
+      index: "05",
       tag: "NETWORK",
       title: "Industry Visit",
       summary: "Field visits that reveal the next questions at the edge of research and industry.",

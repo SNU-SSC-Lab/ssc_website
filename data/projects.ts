@@ -1,4 +1,4 @@
-// MyChip chip-design project (2026 fall), shown at /[locale]/projects.
+// MyChip chip-design project (2026 fall), shown at /[locale]/programs/chip-design.
 //
 // Every number below comes from a team repository under the SNU-SSC-Lab organisation; `source` names the file
 // (repository@ref:path). Sources and members are kept for the officers and never rendered: the page is a server

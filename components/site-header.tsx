@@ -92,7 +92,7 @@ export function SiteHeader({ locale, path = "" }: { locale: Locale; path?: strin
     { key: "ssc", label: copy.navGroups.ssc,
       items: [["/about", copy.nav.about], ["/members", locale === "ko" ? "멤버" : "Members"], ["/contact", copy.nav.contact]] },
     { key: "activity", label: copy.navGroups.activity,
-      items: [["/programs", copy.nav.programs], ["/projects", copy.nav.projects], ["/schedule", copy.nav.schedule], ["/gallery", copy.nav.gallery], ["/news", copy.nav.news]] },
+      items: [["/programs", copy.nav.programs], ["/schedule", copy.nav.schedule], ["/gallery", copy.nav.gallery], ["/news", copy.nav.news]] },
     { key: "infra", label: copy.navGroups.infra, items: [["/server", copy.nav.server]] },
   ];
   const isCurrent = (href: string) => safePath === href || safePath.startsWith(`${href}/`);
