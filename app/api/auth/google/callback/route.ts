@@ -1,9 +1,10 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { NextResponse, type NextRequest } from "next/server";
+import { findByEmail, signSession } from "@/lib/auth/members.mjs";
 import {
-  FLOW_COOKIE, GOOGLE, SESSION_COOKIE, SESSION_TTL_SECONDS, checkClaims, decodeFlow, portalPath, randomToken, tokenHash,
+  FLOW_COOKIE, GOOGLE, SESSION_COOKIE, SESSION_TTL_SECONDS, checkClaims, decodeFlow, portalPath,
 } from "@/lib/auth/oidc.mjs";
-import { login } from "@/lib/server/db";
+import { listMembers, signInReady } from "@/lib/server/members";
 import { sessionCookieOptions } from "@/lib/server/session";
 
 export const dynamic = "force-dynamic";
@@ -12,7 +13,7 @@ const jwks = createRemoteJWKSet(new URL(GOOGLE.jwks));
 
 /**
  * Google redirects here with ?code&state. Checks the flow cookie, exchanges the code (PKCE), verifies the ID
- * token, then asks the database whether this Google account belongs to an active member (ssc.web_login).
+ * token, then looks the verified email up in the Notion member list (read fresh, not from the cache).
  * Unknown or inactive accounts get no session. No Google tokens are stored.
  */
 export async function GET(request: NextRequest) {
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
 
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  if (!clientId || !clientSecret) return new NextResponse("Sign-in is not configured", { status: 503 });
+  if (!signInReady() || !clientId || !clientSecret) return new NextResponse("Sign-in is not configured", { status: 503 });
   if (!flow || !params.get("state") || params.get("state") !== flow.state) return done("expired");
   if (params.get("error")) return done("cancelled");
   const code = params.get("code");
@@ -58,9 +59,16 @@ export async function GET(request: NextRequest) {
   const identity = checkClaims(claims, { clientId, nonce: flow.nonce });
   if ("error" in identity) return done(identity.error ?? "failed");
 
-  const token = randomToken();
-  const result = await login(identity.email, identity.sub, tokenHash(token), SESSION_TTL_SECONDS);
-  if (result !== "ok") return done(result);
+  let members;
+  try {
+    members = await listMembers({ since: Infinity });
+  } catch (error) {
+    console.error("portal sign-in: member list unavailable:", (error as Error).message);
+    return done("unavailable");
+  }
+  const { member, error } = findByEmail(members, identity.email);
+  if (!member) return done(error ?? "failed");
+  const token = await signSession(member, process.env.SSC_SESSION_SECRET, SESSION_TTL_SECONDS);
   const response = done(null);
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(SESSION_TTL_SECONDS));
   return response;

@@ -5,8 +5,8 @@ import { GoogleMark } from "@/components/google-mark";
 import { PageHead } from "@/components/page-head";
 import { SectionPage } from "@/components/section-pages";
 import { memberStats, portalCopy } from "@/lib/portal-copy";
-import { listMembers } from "@/lib/server/db";
-import { currentMember, sessionHash } from "@/lib/server/session";
+import { listMembers, signInReady, type Member } from "@/lib/server/members";
+import { currentMember } from "@/lib/server/session";
 import { isLocale } from "@/lib/site-data";
 import { signOut } from "./actions";
 import styles from "./portal.module.css";
@@ -26,13 +26,22 @@ export default async function ServerPortal({ params, searchParams }: RouteProps)
   if (!isLocale(locale)) notFound();
   const copy = portalCopy[locale];
   const { login } = await searchParams;
-  // where sign-in is not set up (no Google client or member database, e.g. the public Vercel site), the portal
-  // says so instead of offering a button that would fail, and never touches the database
-  const signInReady = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.SSC_WEB_DATABASE_URL);
-  const member = signInReady ? await currentMember() : null;
-  const message = login ? copy.login[login] ?? copy.login.failed : null;
-  const hash = member?.role === "operator" ? await sessionHash() : null;
-  const stats = hash ? memberStats(await listMembers(hash)) : null;
+  // where sign-in is not set up, the portal says so instead of offering a button that would fail
+  const ready = signInReady();
+  let member: Member | null = null;
+  let stats: ReturnType<typeof memberStats> | null = null;
+  let problem = login;
+  if (ready) {
+    try {
+      member = await currentMember();
+      if (member?.role === "operator") stats = memberStats(await listMembers());
+    } catch (error) {
+      console.error("portal: member list unavailable:", (error as Error).message);
+      member = null;
+      problem = "unavailable";
+    }
+  }
+  const message = problem ? copy.login[problem] ?? copy.login.failed : null;
 
   return <SectionPage locale={locale} path="/server">
     <PageHead id="portal-title" label={copy.kicker} title={copy.title} lead={copy.lead} />
@@ -43,7 +52,7 @@ export default async function ServerPortal({ params, searchParams }: RouteProps)
         {!member && <div className={styles.signIn}>
           <h2>{copy.signInTitle}</h2>
           <p>{copy.signInBody}</p>
-          {signInReady ? <>
+          {ready ? <>
             <a className={styles.google} href={`/api/auth/google/login?locale=${locale}`}>
               <GoogleMark />
               <span>{copy.signIn}</span>

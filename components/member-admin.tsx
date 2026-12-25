@@ -5,13 +5,13 @@ import type { AdminCopy } from "@/lib/portal-copy";
 import styles from "@/app/[locale]/server/portal.module.css";
 
 export type AdminMember = {
-  member_id: string;
+  id: string;
+  url: string | null;
   display_name: string;
   email: string;
   role: "member" | "operator";
   linux_account: string | null;
   active: boolean;
-  google_linked: boolean;
 };
 
 type Filter = "all" | "active" | "pending" | "operators" | "inactive";
@@ -24,13 +24,8 @@ const FILTERS: Record<Filter, (m: AdminMember) => boolean> = {
   inactive: (m) => !m.active,
 };
 
-/**
- * The organizer member table: search and filters are client-side over the rows the server sent; every save is a
- * Server Action (`save`) that re-checks the session and the organizer role in the database.
- */
-export function MemberAdmin({ members, copy, locale, save, touched }: {
-  members: AdminMember[]; copy: AdminCopy; locale: string; save: (data: FormData) => Promise<void>; touched?: string;
-}) {
+/** The organizer member table: search and filters are client-side over the rows the server sent. Read-only. */
+export function MemberAdmin({ members, copy }: { members: AdminMember[]; copy: AdminCopy }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const counts = useMemo(() => Object.fromEntries(
@@ -64,65 +59,34 @@ export function MemberAdmin({ members, copy, locale, save, touched }: {
         <table className={styles.table}>
           <thead><tr>
             <th>{copy.columns.member}</th><th>{copy.columns.role}</th><th>{copy.columns.account}</th>
-            <th>{copy.columns.active}</th><th>{copy.columns.google}</th><th><span className={styles.srOnly}>{copy.save}</span></th>
+            <th>{copy.columns.active}</th><th>{copy.columns.edit}</th>
           </tr></thead>
           <tbody>
-            {shown.map((m) => <MemberRow key={m.member_id} member={m} copy={copy} locale={locale} save={save}
-                                         touched={touched === m.member_id} />)}
+            {shown.map((m) => <MemberRow key={m.id} member={m} copy={copy} />)}
           </tbody>
         </table>
       </div>}
   </div>;
 }
 
-function MemberRow({ member, copy, locale, save, touched }: {
-  member: AdminMember; copy: AdminCopy; locale: string; save: (data: FormData) => Promise<void>; touched: boolean;
-}) {
-  const [role, setRole] = useState(member.role);
-  const [account, setAccount] = useState(member.linux_account ?? "");
-  const [active, setActive] = useState(member.active);
-  const dirty = role !== member.role || account.trim().toLowerCase() !== (member.linux_account ?? "") || active !== member.active;
-  const form = `member-${member.member_id}`;
-  const rowClass = [!member.active && styles.inactive, touched && styles.touched].filter(Boolean).join(" ") || undefined;
-
-  return <tr className={rowClass}>
+function MemberRow({ member, copy }: { member: AdminMember; copy: AdminCopy }) {
+  return <tr className={member.active ? undefined : styles.inactive}>
     <td data-label={copy.columns.member}>
       <div className={styles.who}>
         <strong>{member.display_name || "—"}</strong>
-        <span>{member.email}</span>
+        <span>{member.email || "—"}</span>
       </div>
     </td>
-    <td data-label={copy.columns.role}>
-      <select name="role" form={form} value={role} onChange={(e) => setRole(e.target.value as AdminMember["role"])}
-              aria-label={`${copy.columns.role} · ${member.display_name}`}>
-        <option value="member">{copy.roles.member}</option>
-        <option value="operator">{copy.roles.operator}</option>
-      </select>
-    </td>
-    <td data-label={copy.columns.account}>
-      <input name="linux_account" form={form} value={account} onChange={(e) => setAccount(e.target.value)}
-             placeholder="ssc00" pattern="[sS][sS][cC][0-9]{2}" size={7} className={styles.mono}
-             aria-label={`${copy.columns.account} · ${member.display_name}`} />
-    </td>
+    <td data-label={copy.columns.role}>{copy.roles[member.role]}</td>
+    <td data-label={copy.columns.account}><span className={styles.mono}>{member.linux_account ?? "—"}</span></td>
     <td data-label={copy.columns.active}>
-      <label className={styles.switch}>
-        <input type="checkbox" name="active" form={form} checked={active} onChange={(e) => setActive(e.target.checked)}
-               aria-label={`${copy.columns.active} · ${member.display_name}`} />
-        <span aria-hidden="true" />
-      </label>
-      {!member.active && <span className={styles.badge} data-tone="muted">{copy.inactiveBadge}</span>}
-    </td>
-    <td data-label={copy.columns.google}>
-      <span className={styles.badge} data-tone={member.google_linked ? "green" : "muted"}>
-        {member.google_linked ? copy.linked : copy.notLinked}
+      <span className={styles.badge} data-tone={member.active ? "green" : "muted"}>
+        {member.active ? copy.activeBadge : copy.inactiveBadge}
       </span>
     </td>
-    <td className={styles.saveCell}>
-      <form id={form} action={save}>
-        <input type="hidden" name="locale" value={locale} />
-        <input type="hidden" name="member_id" value={member.member_id} />
-        <button className={styles.saveButton} type="submit" disabled={!dirty}>{copy.save}</button>
-      </form>
+    <td data-label={copy.columns.edit}>
+      {member.url ? <a className={styles.rowLink} href={member.url} target="_blank" rel="noreferrer"
+                       aria-label={`${copy.edit} · ${member.display_name}`}>{copy.edit} ↗</a> : "—"}
     </td>
   </tr>;
 }

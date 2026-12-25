@@ -4,14 +4,14 @@ import { notFound, redirect } from "next/navigation";
 import { MemberAdmin } from "@/components/member-admin";
 import { PageHead } from "@/components/page-head";
 import { SectionPage } from "@/components/section-pages";
+import { portalPath } from "@/lib/auth/oidc.mjs";
 import { memberStats, plainCopy, portalCopy } from "@/lib/portal-copy";
-import { listMembers } from "@/lib/server/db";
-import { currentMember, sessionHash } from "@/lib/server/session";
+import { listMembers, signInReady, type Member } from "@/lib/server/members";
+import { currentMember } from "@/lib/server/session";
 import { isLocale } from "@/lib/site-data";
-import { saveMember } from "../actions";
 import styles from "../portal.module.css";
 
-type RouteProps = { params: Promise<{ locale: string }>; searchParams: Promise<{ result?: string; member?: string }> };
+type RouteProps = { params: Promise<{ locale: string }> };
 
 export const dynamic = "force-dynamic";
 
@@ -21,23 +21,23 @@ export async function generateMetadata({ params }: RouteProps): Promise<Metadata
   return { title: portalCopy[locale].adminTitle, robots: { index: false, follow: false } };
 }
 
-/** Organizer-only member table. The page check is for UX; ssc.op_members/op_update_member enforce the role. */
-export default async function MembersAdmin({ params, searchParams }: RouteProps) {
+/** Organizer-only, read-only member table. Members are edited in Notion; this check is what keeps others out. */
+export default async function MembersAdmin({ params }: RouteProps) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const copy = portalCopy[locale];
-  const me = await currentMember();
-  const hash = await sessionHash();
-  if (!me || me.role !== "operator" || !hash) redirect(`/${locale}/server`);
-  const rows = await listMembers(hash);
-  const members = rows.map((m) => ({
-    member_id: String(m.member_id), display_name: m.display_name, email: m.email, role: m.role,
-    linux_account: m.linux_account, active: m.active, google_linked: m.google_linked,
-  }));
-  const stats = memberStats(members);
-  const { result, member } = await searchParams;
-  const message = result ? copy.result[result] ?? copy.result.invalid : null;
-  const ok = result === "updated" || result === "unchanged";
+  if (!signInReady()) redirect(`/${locale}/server`);
+  let me: Member | null;
+  let rows: Member[] = [];
+  try {
+    me = await currentMember();
+    if (me?.role === "operator") rows = await listMembers();
+  } catch (error) {
+    console.error("portal members: member list unavailable:", (error as Error).message);
+    redirect(portalPath(locale, "unavailable"));
+  }
+  if (me?.role !== "operator") redirect(`/${locale}/server`);
+  const stats = memberStats(rows);
 
   return <SectionPage locale={locale} path="/server/admin">
     <PageHead id="admin-title" label={<><Link className="ds-back" href={`/${locale}/server`} aria-label={copy.back}>{copy.kicker}</Link> / MEMBERS</>}
@@ -48,8 +48,7 @@ export default async function MembersAdmin({ params, searchParams }: RouteProps)
           {(["total", "active", "pending", "operators"] as const).map((key) =>
             <div key={key}><dt>{copy.stats[key]}</dt><dd>{stats[key]}</dd></div>)}
         </dl>
-        {message && <p className={ok ? styles.ok : styles.alert} role="status">{message}</p>}
-        <MemberAdmin members={members} copy={plainCopy(copy)} locale={locale} save={saveMember} touched={member} />
+        <MemberAdmin members={rows} copy={plainCopy(copy)} />
       </div>
     </section>
   </SectionPage>;
