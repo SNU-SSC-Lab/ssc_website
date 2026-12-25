@@ -2,6 +2,10 @@
 
 Postgres (Supabase Free for the PoC). Schema `ssc`, created by `db/migrations/*.sql`.
 
+> **This migration list is frozen.** The `ssc` schema now lives in
+> [SNU-SSC-Lab/ssc-db](https://github.com/SNU-SSC-Lab/ssc-db). Add new migrations to its `migrations/` directory,
+> not here. `scripts/db-migrate.mjs` and `db/migrations/` stay because `tests/db-members.test.mjs` imports them.
+
 ## Model
 
 | Who | Connects as | May do |
