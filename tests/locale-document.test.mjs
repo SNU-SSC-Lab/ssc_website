@@ -85,7 +85,7 @@ test("localized pages keep each section on its own route with working navigation
   assert.doesNotMatch(englishHome, /href="#(?:about|programs)"/);
 
   for (const locale of ["en", "ko"]) {
-    for (const section of ["about", "programs", "gallery", "news", "members", "contact"]) {
+    for (const section of ["about", "programs", "projects", "gallery", "news", "members", "contact"]) {
       const page = await fetch(`${baseUrl}/${locale}/${section}`);
       assert.equal(page.status, 200, `${locale}/${section} is reachable directly`);
       const document = await page.text();
@@ -97,7 +97,7 @@ test("localized pages keep each section on its own route with working navigation
       assert.ok(header);
       assert.match(header, new RegExp(`<a(?=[^>]*href="/${locale}/${section}")(?=[^>]*aria-current="page")[^>]*>`));
       assert.match(header, new RegExp(`href="/${locale === "en" ? "ko" : "en"}/${section}"`));
-      for (const target of ["about", "programs", "gallery", "news", "members", "contact"]) {
+      for (const target of ["about", "programs", "projects", "gallery", "news", "members", "contact"]) {
         assert.match(header, new RegExp(`href="/${locale}/${target}"`));
         if (["programs", "gallery", "news", "contact"].includes(target) && target !== section) {
           assert.doesNotMatch(main, new RegExp(`<section[^>]*id="${target}"`));
@@ -111,6 +111,17 @@ test("localized pages keep each section on its own route with working navigation
       }
       // the gallery shows the fallback mosaic until data/gallery.json has published events, then the event cards
       if (locale === "en" && section === "gallery") assert.match(main, /aria-label="(?:View details for Jeju Technical Workshop|Open album: [^"]+)"/);
+      if (section === "projects") {
+        // six chip cards, both figures, and none of what must stay off the page
+        assert.equal((main.match(/<article class="pj-card"/g) ?? []).length, 6);
+        assert.equal((main.match(/<svg class="pj-svg"/g) ?? []).length, 2);
+        assert.equal((main.match(/<svg class="pj-svg pj-svg--card"/g) ?? []).length, 6, "one block diagram per card");
+        // block diagrams only: no cell names, process-kit device names or transistor sizes
+        assert.doesNotMatch(main, /nmos4|pmos4|p2res|PNPBJT|PIPCAP|P2RES|NDIODE|PDIODE|DFFPOSX|NAND2X|INVX|BUFX|\bw=\d|\bl=\d/i);
+        assert.doesNotMatch(main, /circuit-team-0\d|SNU-SSC-Lab|github\.com|_top\b|TERNARY8_CHIP|census8_sop28|ssc30|@[\w.-]+\.(?:ac|com|kr)\b/);
+        assert.match(main, locale === "ko" ? /팀원 3명/ : /3 members/);
+        assert.match(main, /waiver/);
+      }
       if (locale === "en" && section === "news") {
         assert.match(main, /aria-label="Search news"/);
         assert.match(main, /Circuit Design and Process &amp; Device run in parallel Friday 16:00–18:00 and Saturday 11:00–13:00\./);
