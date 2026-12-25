@@ -85,7 +85,7 @@ test("localized pages keep each section on its own route with working navigation
   assert.doesNotMatch(englishHome, /href="#(?:about|programs)"/);
 
   for (const locale of ["en", "ko"]) {
-    for (const section of ["about", "programs", "projects", "gallery", "news", "members", "contact"]) {
+    for (const section of ["about", "programs", "gallery", "news", "members", "contact"]) {
       const page = await fetch(`${baseUrl}/${locale}/${section}`);
       assert.equal(page.status, 200, `${locale}/${section} is reachable directly`);
       const document = await page.text();
@@ -97,7 +97,7 @@ test("localized pages keep each section on its own route with working navigation
       assert.ok(header);
       assert.match(header, new RegExp(`<a(?=[^>]*href="/${locale}/${section}")(?=[^>]*aria-current="page")[^>]*>`));
       assert.match(header, new RegExp(`href="/${locale === "en" ? "ko" : "en"}/${section}"`));
-      for (const target of ["about", "programs", "projects", "gallery", "news", "members", "contact"]) {
+      for (const target of ["about", "programs", "gallery", "news", "members", "contact"]) {
         assert.match(header, new RegExp(`href="/${locale}/${target}"`));
         if (["programs", "gallery", "news", "contact"].includes(target) && target !== section) {
           assert.doesNotMatch(main, new RegExp(`<section[^>]*id="${target}"`));
@@ -107,26 +107,42 @@ test("localized pages keep each section on its own route with working navigation
       else assert.doesNotMatch(main, /id="(?:faq|about-faq-title)"/);
       if (locale === "en" && section === "programs") {
         assert.match(main, /aria-label="Program filters"/);
-        assert.match(main, /href="\/en\/programs\/study"/);
+        const rows = [...main.matchAll(/class="prog-row[^"]*" href="\/en\/programs\/([\w-]+)"/g)].map((m) => m[1]);
+        assert.deepEqual(rows, ["study", "chip-design", "process-device", "technical-workshop", "industry-visit"]);
       }
       // the gallery shows the fallback mosaic until data/gallery.json has published events, then the event cards
       if (locale === "en" && section === "gallery") assert.match(main, /aria-label="(?:View details for Jeju Technical Workshop|Open album: [^"]+)"/);
-      if (section === "projects") {
-        // six chip cards, both figures, and none of what must stay off the page
-        assert.equal((main.match(/<article class="pj-card"/g) ?? []).length, 6);
-        assert.equal((main.match(/<svg class="pj-svg"/g) ?? []).length, 2);
-        assert.equal((main.match(/<svg class="pj-svg pj-svg--card"/g) ?? []).length, 6, "one block diagram per card");
-        // block diagrams only: no cell names, process-kit device names or transistor sizes
-        assert.doesNotMatch(main, /nmos4|pmos4|p2res|PNPBJT|PIPCAP|P2RES|NDIODE|PDIODE|DFFPOSX|NAND2X|INVX|BUFX|\bw=\d|\bl=\d/i);
-        assert.doesNotMatch(main, /circuit-team-0\d|SNU-SSC-Lab|github\.com|_top\b|TERNARY8_CHIP|census8_sop28|ssc30|@[\w.-]+\.(?:ac|com|kr)\b/);
-        assert.match(main, locale === "ko" ? /팀원 3명/ : /3 members/);
-        assert.match(main, /waiver/);
-      }
       if (locale === "en" && section === "news") {
         assert.match(main, /aria-label="Search news"/);
         assert.match(main, /Circuit Design and Process &amp; Device run in parallel Friday 16:00–18:00 and Saturday 11:00–13:00\./);
       }
     }
+  }
+
+  // the MyChip page lives under its program; the old address leads there
+  for (const locale of ["en", "ko"]) {
+    const moved = await fetch(`${baseUrl}/${locale}/projects`, { redirect: "manual" });
+    assert.equal(moved.status, 308);
+    assert.equal(new URL(moved.headers.get("location"), baseUrl).pathname, `/${locale}/programs/chip-design`);
+
+    const page = await fetch(`${baseUrl}/${locale}/programs/chip-design`);
+    assert.equal(page.status, 200);
+    const document = await page.text();
+    const header = document.match(/<header\b[^>]*>[\s\S]*?<\/header>/)?.[0];
+    assert.match(header, new RegExp(`<a(?=[^>]*href="/${locale}/programs")(?=[^>]*aria-current="page")[^>]*>`));
+    assert.doesNotMatch(header, new RegExp(`href="/${locale}/projects"`));
+    const main = document.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];
+    assert.equal((main.match(/<h1\b/g) ?? []).length, 1);
+    assert.match(main, new RegExp(`href="/${locale}/programs/process-device"`));
+    // six chip cards, both figures, and none of what must stay off the page
+    assert.equal((main.match(/<article class="pj-card"/g) ?? []).length, 6);
+    assert.equal((main.match(/<svg class="pj-svg"/g) ?? []).length, 2);
+    assert.equal((main.match(/<svg class="pj-svg pj-svg--card"/g) ?? []).length, 6, "one block diagram per card");
+    // block diagrams only: no cell names, process-kit device names or transistor sizes
+    assert.doesNotMatch(main, /nmos4|pmos4|p2res|PNPBJT|PIPCAP|P2RES|NDIODE|PDIODE|DFFPOSX|NAND2X|INVX|BUFX|\bw=\d|\bl=\d/i);
+    assert.doesNotMatch(main, /circuit-team-0\d|SNU-SSC-Lab|github\.com|_top\b|TERNARY8_CHIP|census8_sop28|ssc30|@[\w.-]+\.(?:ac|com|kr)\b/);
+    assert.match(main, locale === "ko" ? /팀원 3명/ : /3 members/);
+    assert.match(main, /waiver/);
   }
 
   const koreanHomeResponse = await fetch(`${baseUrl}/ko`);

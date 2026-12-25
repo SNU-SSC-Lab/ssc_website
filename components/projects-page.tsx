@@ -1,4 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
+import { RecruitmentCta } from "@/components/recruitment-cta";
+import { RelatedPrograms } from "@/components/related-programs";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { BoardDiagram, CardDiagram, CheckOrderDiagram } from "@/components/projects-diagrams";
@@ -6,13 +9,14 @@ import {
   commonPins, deviceTeam, overview, projects, relatedActivity, STEPS, timeline, verificationFlow,
   type Project, type Text,
 } from "@/data/projects";
+import type { ProgramDetail } from "@/lib/program-data";
 import type { Locale } from "@/lib/site-data";
 
-// The MyChip project as chapter 8 of the datasheet: spec block, timeline, the shared design method with two figures,
+// The chip-design program (/programs/chip-design) is the MyChip project: spec block, timeline, the shared design method with two figures,
 // then one card per chip (V-Core, P-Core), the device team, and a related talk. A server component on purpose: the
 // data file also holds each number's source path and a hidden member list, and neither may reach the browser.
 
-const CH = "8";
+const CH = "2.2";   // the program's number: programs are chapter 2, chip design is the second
 
 function ProjectCard({ locale, project, n, fig }: { locale: Locale; project: Project; n: string; fig: string }) {
   const ko = locale === "ko";
@@ -56,7 +60,7 @@ function ProjectCard({ locale, project, n, fig }: { locale: Locale; project: Pro
   </article>;
 }
 
-export function ProjectsPage({ locale }: { locale: Locale }) {
+export function ProjectsPage({ locale, program }: { locale: Locale; program: ProgramDetail }) {
   const ko = locale === "ko";
   const tx = (t: Text) => t[locale];
   const vcore = projects.filter((p) => p.track === "v-core");
@@ -91,10 +95,10 @@ export function ProjectsPage({ locale }: { locale: Locale }) {
   const spec: [string, string][] = overview.facts.map(({ k, v }) => [tx(k), tx(v)]);
 
   return <>
-    <SiteHeader locale={locale} path="/projects" />
+    <SiteHeader locale={locale} path={`/programs/${program.slug}`} />
     <main className="ds-page projects-v3">
       <section className="ds-head" aria-labelledby="projects-title"><div className="container">
-        <p className="eyebrow">{CH} / PROJECTS</p>
+        <p className="eyebrow"><Link className="ds-back" href={`/${locale}/programs`}>2 / PROGRAMS</Link> / {program.category.toUpperCase()} · {program.tag.toUpperCase()}</p>
         <div className="ds-head__grid">
           <div><h1 id="projects-title">{tx(overview.title)}</h1><p className="ds-head__lead">{tx(overview.summary)}</p></div>
           <dl className="ds-spec pj-spec">{spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -170,6 +174,7 @@ export function ProjectsPage({ locale }: { locale: Locale }) {
         <article className="pj-card pj-card--note" aria-label={tx(deviceTeam.title)}>
           <p className="pj-card__n">{CH}.6.1<span>{tx(deviceTeam.title)}</span></p>
           <p className="pj-card__note">{tx(deviceTeam.body)}</p>
+          <p className="pj-card__team"><Link className="ds-back" href={`/${locale}/programs/process-device`}>{ko ? "공정·소자 프로젝트 보기 →" : "Process & Device Project →"}</Link></p>
         </article>
       </div></section>
 
@@ -182,6 +187,9 @@ export function ProjectsPage({ locale }: { locale: Locale }) {
         </dl>
         <p className="pj-related__note">{tx(relatedActivity.note)}</p>
       </div></section>
+
+      <RelatedPrograms locale={locale} currentSlug={program.slug} index={8} chapter={CH} />
+      <RecruitmentCta locale={locale} />
     </main>
     <SiteFooter locale={locale} />
   </>;

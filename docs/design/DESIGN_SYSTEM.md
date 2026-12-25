@@ -100,7 +100,7 @@ SiteFooter
 
 ```tsx
 <section className="ds-head" aria-labelledby="page-title"><div className="container">
-  <p className="eyebrow">9 / PAGE NAME</p>
+  <p className="eyebrow">8 / PAGE NAME</p>
   <div className="ds-head__grid">
     <div><h1 id="page-title">제목</h1><p className="ds-head__lead">설명</p></div>
     <dl className="ds-spec"><div><dt>KEY</dt><dd>값</dd></div></dl>
@@ -112,11 +112,12 @@ SiteFooter
 
 **번호는 페이지의 주소다.** 바꾸지 않고, 새 페이지는 다음 번호를 받는다.
 
-| 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 소개 | 프로그램 | 일정 | 갤러리 | 소식 | 연락 | 멤버 | 프로젝트 |
+| 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 소개 | 프로그램 | 일정 | 갤러리 | 소식 | 연락 | 멤버 |
 
 - 섹션은 `2.1`, 항목은 `2.1.3`, 그림은 `Fig. 2.1`. 한 페이지 안에서 빠짐없이 이어진다.
+- 프로그램은 목록 순서대로 `2.1`~`2.5`. 칩 설계 프로젝트(MyChip)는 `2.2`이고, 예전의 독립 페이지 번호 8은 비었다.
 - 서버 포털은 부원용 도구라 번호 없이 `SERVER PORTAL`로 쓴다.
 
 ## 7. 컴포넌트
@@ -204,11 +205,10 @@ SiteFooter
 | 1 | 페이지 머리를 공용 `PageHead`로 통일 | 프로그램·일정·소식은 `section-intro`, 갤러리는 `gallery-heading`, 포털은 자체 스타일 |
 | 2 | 제목을 `--fs-h1`으로 | `ds-head`는 최대 83px, `section-intro`는 67px, 멤버는 56px |
 | 3 | 갤러리 앨범을 새 틀로 | 옛 `detail-hero` 사용 |
-| 4 | 프로젝트에 칩 위치 바 추가 | `targets.mjs`에 자리가 없음 |
-| 5 | 10px 이하 글자를 `--fs-micro` 이상으로 | 라벨 곳곳에 9~10px |
-| 6 | Sheet의 `--chip-signal`을 `--signal`로 | `pages.css` 4곳 |
-| 7 | 글자 크기·분기점을 페이지별로 토큰으로 | 대부분 직접 적은 값 |
-| 8 | `globals.css`의 옛 규칙 삭제, 폐기 예정 토큰 제거 | 뒤 파일들이 덮어쓰는 중 |
+| 4 | 10px 이하 글자를 `--fs-micro` 이상으로 | 라벨 곳곳에 9~10px |
+| 5 | Sheet의 `--chip-signal`을 `--signal`로 | `pages.css` 4곳 |
+| 6 | 글자 크기·분기점을 페이지별로 토큰으로 | 대부분 직접 적은 값 |
+| 7 | `globals.css`의 옛 규칙 삭제, 폐기 예정 토큰 제거 | 뒤 파일들이 덮어쓰는 중 |
 
 ## 12. 검사와 변경 절차
 
