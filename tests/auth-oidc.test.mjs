@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  checkClaims, decodeFlow, encodeFlow, pkceChallenge, portalPath, safeLocale, startFlow, tokenHash,
+  checkClaims, decodeFlow, encodeFlow, pkceChallenge, portalPath, safeLocale, startFlow,
 } from "../lib/auth/oidc.mjs";
 
 const clientId = "client-1.apps.googleusercontent.com";
@@ -54,7 +54,6 @@ test("checkClaims rejects wrong issuer, audience, nonce, expiry, unverified emai
 });
 
 test("helpers", () => {
-  assert.equal(tokenHash("abc").length, 32);
   assert.equal(safeLocale("fr"), "ko");
   assert.equal(portalPath("en", null), "/en/server");
   assert.equal(portalPath("evil", "not_registered"), "/ko/server?login=not_registered");

@@ -8,7 +8,7 @@ import { randomBytes } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import postgres from "postgres";
 import { migrate } from "../scripts/db-migrate.mjs";
-import { tokenHash } from "../lib/auth/oidc.mjs";
+import { createHash } from "node:crypto";
 
 const base = process.env.SSC_TEST_DATABASE_URL;
 const skip = !base && "SSC_TEST_DATABASE_URL not set";
@@ -26,7 +26,7 @@ describe("members schema and RBAC", { skip }, () => {
   }
   const web = (fn) => as("ssc_web", fn);
   const ax = (fn) => as("ssc_ax", fn);
-  const hash = (t) => tokenHash(t);
+  const hash = (t) => createHash("sha256").update(t, "utf8").digest();
   const DAY = "1 day";
 
   before(async () => {

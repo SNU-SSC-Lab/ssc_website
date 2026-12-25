@@ -1,4 +1,8 @@
-# Server Portal database (members & login)
+# Server Portal database (members & login) — retired for login
+
+> **2026-12-25: the website no longer uses this database.** The member list is the Notion database *Members*
+> and sign-in reads it directly ([docs/server-portal-login.md](../docs/server-portal-login.md)). The schema and
+> scripts stay here for reference until the old database is shut down.
 
 Postgres (Supabase Free for the PoC). Schema `ssc`, created by `db/migrations/*.sql`.
 
