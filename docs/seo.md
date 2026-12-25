@@ -15,13 +15,13 @@ not a sitemap entry. Locale routes render `<html lang>` on the server.
 | Files | Added or fixed |
 | --- | --- |
 | `lib/seo.ts` | Official origin; localized titles/descriptions; page canonicals and hreflang; Open Graph/Twitter metadata; optional sharing image; Organization data. |
-| `app/[locale]/layout.tsx` | Production metadata base, localized defaults, title template, indexing policy, Organization JSON-LD. |
+| `app/[locale]/layout.tsx` | Production metadata base, localized defaults, title template, indexing policy, WebSite and Organization JSON-LD. |
 | `app/(language-gate)/layout.tsx` | Root-route metadata and JSON-LD (the route itself only redirects). |
 | `app/[locale]/page.tsx` | Homepage metadata with self-canonicals and matching social titles. |
 | `app/[locale]/{about,programs,schedule,gallery,news,members,contact}/page.tsx` | Individual metadata for all seven sections; schedule keeps its `text/calendar` alternate to `/schedule.ics`. Members titles lead with "Members" because that page is English-only. |
 | `app/[locale]/gallery/[slug]/page.tsx` | Album canonical/hreflang via `albumMetadata`, cover photo as OG/Twitter image; English pages without English copy get their own description. |
 | `app/[locale]/programs/[slug]/page.tsx`, `[project]/page.tsx` under it | Existing program titles/summaries reused; production canonical, hreflang, and social metadata. |
-| `components/organization-json-ld.tsx` | Native JSON-LD script with `<` escaped to prevent script injection. |
+| `components/site-json-ld.tsx` | WebSite (the site name Google shows in results) and Organization data. Native JSON-LD script with `<` escaped to prevent script injection. |
 | `app/sitemap.ts` | In both languages: home and section pages, program details from `getPrograms`, chip-design projects from `projectList`, gallery albums from `data/gallery.json` (dated by the event's last day). |
 | `app/robots.ts` | Allows public crawling and references the production sitemap. |
 | `app/favicon.ico`, `app/icon.png`, `app/apple-icon.png` | Existing SSC otter artwork resized as file-based icons; replaces the Vercel triangle. |

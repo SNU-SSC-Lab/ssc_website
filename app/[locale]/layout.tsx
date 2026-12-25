@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { isLocale, locales } from "@/lib/site-data";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import { homeMetadata, siteUrl } from "@/lib/seo";
-import { OrganizationJsonLd } from "@/components/organization-json-ld";
+import { SiteJsonLd } from "@/components/site-json-ld";
 import "../globals.css";
 import "../design-system.css";
 import "../chip.css";
@@ -37,5 +37,5 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  return <html lang={locale} className={`${mono.variable} ${slogan.variable} ${tech.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head><body><OrganizationJsonLd /><ChipStage>{children}</ChipStage></body></html>;
+  return <html lang={locale} className={`${mono.variable} ${slogan.variable} ${tech.variable}`} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head><body><SiteJsonLd /><ChipStage>{children}</ChipStage></body></html>;
 }

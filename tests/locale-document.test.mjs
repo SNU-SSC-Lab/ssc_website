@@ -227,7 +227,10 @@ async function verifySeo(baseUrl) {
 
     const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
     assert.equal(jsonLd.length, 1);
-    const organization = JSON.parse(jsonLd[0][1]);
+    const [website, organization] = JSON.parse(jsonLd[0][1])["@graph"];
+    assert.equal(website["@type"], "WebSite");
+    assert.equal(website.name, "SNU SemiCon", "the site name Google shows");
+    assert.equal(website.url, `${production}/`);
     assert.equal(organization["@type"], "Organization");
     assert.equal(organization.name, "SNU SemiCon");
     assert.equal(organization.url, production);
