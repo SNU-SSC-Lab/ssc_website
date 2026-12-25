@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Separate local checkouts include their own generated build output.
+    ".worktrees/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

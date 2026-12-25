@@ -4,6 +4,7 @@ import { ProgramDetailPage } from "@/components/program-detail-page";
 import { ProjectListPage } from "@/components/project-list-page";
 import { getProgram, getPrograms, programSlugs, type ProgramSlug } from "@/lib/program-data";
 import { isLocale, locales } from "@/lib/site-data";
+import { localizedMetadata } from "@/lib/seo";
 
 type ProgramRouteProps = { params: Promise<{ locale: string; slug: string }> };
 
@@ -25,14 +26,7 @@ async function resolveProgram(params: ProgramRouteProps["params"]) {
 
 export async function generateMetadata({ params }: ProgramRouteProps): Promise<Metadata> {
   const { locale, program } = await resolveProgram(params);
-  return {
-    title: program.title,
-    description: program.summary,
-    alternates: {
-      canonical: `/${locale}/programs/${program.slug}`,
-      languages: { ko: `/ko/programs/${program.slug}`, en: `/en/programs/${program.slug}` },
-    },
-  };
+  return localizedMetadata(locale, `/programs/${program.slug}`, program.title, program.summary);
 }
 
 export default async function ProgramRoute({ params }: ProgramRouteProps) {

@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:net";
 import test from "node:test";
+import { existsSync, readFileSync } from "node:fs";
 
 const projectRoot = fileURLToPath(new URL("../", import.meta.url));
 
@@ -75,7 +76,7 @@ test("localized pages keep each section on its own route with working navigation
   const englishHomeResponse = await fetch(`${baseUrl}/en`);
   assert.equal(englishHomeResponse.status, 200);
   const englishHome = await englishHomeResponse.text();
-  assert.match(englishHome, /<meta name="description" content="SNU SemiCon is a Seoul National University community that learns, builds, and connects through semiconductor technology\."/i);
+  assert.match(englishHome, /<meta name="description" content="SNU SemiCon \(SSC\) is Seoul National University&#x27;s semiconductor club, exploring semiconductor design, AI hardware, circuit design, research projects, and industry collaboration\."/i);
   // the theme is a content-page setting: no toggle on the landing, one on every content page
   assert.doesNotMatch(englishHome, /aria-label="Switch to (?:dark|light) mode"/i);
   assert.match(html, /aria-label="Switch to dark mode"/i);
@@ -159,5 +160,147 @@ test("localized pages keep each section on its own route with working navigation
   const koreanHome = await koreanHomeResponse.text();
   assert.match(koreanHome, /<html[^>]*\blang="ko"/i);
   assert.match(koreanHome, /<meta[^>]*\bproperty="og:locale"[^>]*\bcontent="ko_KR"[^>]*>/i);
-  assert.match(koreanHome, /<meta name="description" content="서울대학교 반도체 학회 SNU SemiCon\. 배우고, 만들고, 연결하며 반도체의 내일을 설계합니다\."/i);
+  assert.match(koreanHome, /<meta name="description" content="서울대학교 반도체 동아리 SNU SemiCon\(SSC\)\. 반도체 설계, AI 반도체, 회로 설계, 연구 프로젝트 및 산학 활동을 진행하는 서울대학교 학생 커뮤니티입니다\."/i);
+
+  await verifySeo(baseUrl);
 });
+
+function attributes(tag) {
+  return Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
+}
+
+async function verifySeo(baseUrl) {
+  const production = "https://www.snussc.com";
+  const sections = ["", "/about", "/programs", "/schedule", "/gallery", "/news", "/members", "/contact"];
+  const programs = ["study", "chip-design", "chip-design/mychip-2026-fall", "process-device", "technical-workshop", "industry-visit"];
+  const paths = [...["ko", "en"].flatMap((locale) => [
+    ...sections.map((section) => `/${locale}${section}`),
+    ...programs.map((slug) => `/${locale}/programs/${slug}`),
+  ])];
+  const titles = new Set();
+  const descriptions = new Set();
+  const hasSocialImage = existsSync(new URL("../public/og-image.png", import.meta.url));
+
+  for (const path of paths) {
+    const response = await fetch(`${baseUrl}${path}`);
+    assert.equal(response.status, 200, path);
+    assert.doesNotMatch(response.headers.get("x-robots-tag") ?? "", /noindex|nofollow/i);
+    const html = await response.text();
+    const titleTags = [...html.matchAll(/<title>(.*?)<\/title>/g)];
+    assert.equal(titleTags.length, 1, `${path}: exactly one title`);
+    const title = titleTags[0][1];
+    assert.ok(!titles.has(title), `${path}: unique title`);
+    titles.add(title);
+    const tags = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));
+    const meta = (name) => tags.filter((tag) => tag.name === name || tag.property === name).map((tag) => tag.content);
+    const description = meta("description");
+    assert.equal(description.length, 1, `${path}: exactly one description`);
+    assert.ok(description[0].length > 10);
+    assert.ok(!descriptions.has(description[0]), `${path}: unique description`);
+    descriptions.add(description[0]);
+    assert.deepEqual(meta("og:title"), [title]);
+    assert.deepEqual(meta("og:description"), description);
+    assert.deepEqual(meta("twitter:title"), [title]);
+    assert.deepEqual(meta("twitter:description"), description);
+    const canonical = `${production}${path}`;
+    const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag));
+    assert.deepEqual(links.filter((link) => link.rel === "canonical").map((link) => link.href), [canonical]);
+    assert.deepEqual(meta("og:url"), [canonical]);
+    assert.deepEqual(meta("og:site_name"), ["SNU SemiCon"]);
+    assert.deepEqual(meta("og:type"), ["website"]);
+    assert.match(meta("robots").join(","), /index, follow/);
+    assert.doesNotMatch(meta("robots").join(","), /noindex|nofollow/);
+    const locale = path.startsWith("/en") ? "en" : "ko";
+    const suffix = path.slice(3);
+    assert.deepEqual(meta("og:locale"), [locale === "ko" ? "ko_KR" : "en_US"]);
+    assert.deepEqual(meta("og:locale:alternate"), [locale === "ko" ? "en_US" : "ko_KR"]);
+    const alternates = Object.fromEntries(links.filter((link) => link.rel === "alternate" && (link.hrefLang ?? link.hreflang)).map((link) => [link.hrefLang ?? link.hreflang, link.href]));
+    assert.deepEqual(alternates, {
+      ko: `${production}/ko${suffix}`, en: `${production}/en${suffix}`,
+      ...(suffix === "" ? { "x-default": production } : {}),
+    });
+    assert.ok(links.some((link) => link.rel === "icon" && link.href.startsWith("/favicon.ico")));
+    assert.ok(links.some((link) => link.rel === "icon" && link.href.startsWith("/icon.png")));
+    assert.ok(links.some((link) => link.rel === "apple-touch-icon" && link.href.startsWith("/apple-icon.png")));
+    assert.deepEqual(meta("og:image"), hasSocialImage ? [`${production}/og-image.png`] : []);
+    assert.deepEqual(meta("twitter:card"), [hasSocialImage ? "summary_large_image" : "summary"]);
+
+    const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+    assert.equal(jsonLd.length, 1);
+    const organization = JSON.parse(jsonLd[0][1]);
+    assert.equal(organization["@type"], "Organization");
+    assert.equal(organization.name, "SNU SemiCon");
+    assert.equal(organization.url, production);
+    assert.deepEqual(organization.sameAs, ["https://www.instagram.com/snu.ssc/"]);
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${path}: one H1`);
+  }
+
+  const gallery = JSON.parse(readFileSync(new URL("../data/gallery.json", import.meta.url), "utf8"));
+  const albums = ["ko", "en"].flatMap((locale) => gallery.events.map((event) => ({ locale, event, path: `/${locale}/gallery/${event.slug}` })));
+  for (const { locale, event, path } of albums) {
+    const response = await fetch(`${baseUrl}${path}`);
+    assert.equal(response.status, 200, path);
+    const html = await response.text();
+    const tags = [...html.matchAll(/<meta\b[^>]*>/g)].map(([tag]) => attributes(tag));
+    const meta = (name) => tags.filter((tag) => tag.name === name || tag.property === name).map((tag) => tag.content);
+    const links = [...html.matchAll(/<link\b[^>]*>/g)].map(([tag]) => attributes(tag));
+    assert.deepEqual(links.filter((link) => link.rel === "canonical").map((link) => link.href), [`${production}${path}`]);
+    assert.deepEqual(meta("og:url"), [`${production}${path}`]);
+    const alternates = Object.fromEntries(links.filter((link) => link.rel === "alternate" && (link.hrefLang ?? link.hreflang)).map((link) => [link.hrefLang ?? link.hreflang, link.href]));
+    assert.deepEqual(alternates, { ko: `${production}/ko/gallery/${event.slug}`, en: `${production}/en/gallery/${event.slug}` });
+    const cover = event.photos.find((photo) => photo.id === event.cover) ?? event.photos[0];
+    assert.deepEqual(meta("og:image"), [`${production}${cover.src}`], path);
+    assert.deepEqual(meta("twitter:card"), ["summary_large_image"]);
+    assert.equal(meta("description").length, 1);
+    if (locale === "en" && !event.description?.en) assert.match(meta("description")[0], /^Photos from /, path);
+    assert.doesNotMatch(meta("robots").join(","), /noindex/);
+  }
+  const schedule = await (await fetch(`${baseUrl}/ko/schedule`)).text();
+  assert.match(schedule, /<link[^>]*rel="alternate"[^>]*type="text\/calendar"[^>]*href="[^"]*\/schedule\.ics"/);
+
+  for (const [language, target] of [["ko-KR,ko;q=0.9", "/ko"], ["en-US,en;q=0.9", "/en"], ["", "/en"]]) {
+    const root = await fetch(`${baseUrl}/`, { redirect: "manual", headers: { "accept-language": language } });
+    assert.equal(root.status, 307, "/ redirects temporarily, so neither locale replaces it in search");
+    assert.equal(new URL(root.headers.get("location"), baseUrl).pathname, target);
+  }
+
+  const robotsResponse = await fetch(`${baseUrl}/robots.txt`);
+  assert.equal(robotsResponse.status, 200);
+  const robots = await robotsResponse.text();
+  assert.match(robots, /User-Agent: \*/i);
+  assert.match(robots, /Allow: \/\s/);
+  assert.match(robots, /Sitemap: https:\/\/www\.snussc\.com\/sitemap\.xml/);
+  assert.doesNotMatch(robots, /Disallow: \/\s/);
+
+  const sitemapResponse = await fetch(`${baseUrl}/sitemap.xml`);
+  assert.equal(sitemapResponse.status, 200);
+  const sitemap = await sitemapResponse.text();
+  const entries = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, entry]) => entry);
+  const indexed = [...paths, ...albums.map(({ path }) => path)];
+  assert.equal(entries.length, indexed.length);
+  assert.deepEqual(entries.map((entry) => entry.match(/<loc>(.*?)<\/loc>/)[1]).sort(), indexed.map((path) => `${production}${path}`).sort());
+  for (const entry of entries) {
+    assert.match(entry, /<lastmod>\d{4}-\d{2}-\d{2}/);
+    assert.match(entry, /<changefreq>(weekly|monthly|yearly)<\/changefreq>/);
+    assert.match(entry, /<xhtml:link rel="alternate" hreflang="ko"/);
+    assert.match(entry, /<xhtml:link rel="alternate" hreflang="en"/);
+  }
+
+  for (const [path, size] of [["/icon.png", 96], ["/apple-icon.png", 180]]) {
+    const response = await fetch(`${baseUrl}${path}`);
+    assert.equal(response.status, 200);
+    const png = Buffer.from(await response.arrayBuffer());
+    assert.equal(png.subarray(1, 4).toString(), "PNG");
+    assert.equal(png.readUInt32BE(16), size);
+    assert.equal(png.readUInt32BE(20), size);
+  }
+  const favicon = await fetch(`${baseUrl}/favicon.ico`);
+  assert.equal(favicon.status, 200);
+  const ico = Buffer.from(await favicon.arrayBuffer());
+  assert.equal(ico.readUInt16LE(2), 1);
+  assert.equal(ico.readUInt16LE(4), 5);
+  assert.equal((await fetch(`${baseUrl}/images/brand/logo-letter-alpha.png`)).status, 200);
+  for (const path of ["/fr", "/ko/programs/missing", "/en/programs/missing"]) {
+    assert.equal((await fetch(`${baseUrl}${path}`)).status, 404, `${path}: invalid routes stay 404`);
+  }
+}
