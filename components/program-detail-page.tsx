@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Draw } from "@/components/draw";
+import { LineFigure, programFigure } from "@/components/line-figures";
 import { PageHead } from "@/components/page-head";
 import { RecruitmentCta } from "@/components/recruitment-cta";
 import { RelatedPrograms } from "@/components/related-programs";
@@ -12,6 +14,7 @@ import type { Locale } from "@/lib/site-data";
 export function ProgramDetailPage({ locale, program }: { locale: Locale; program: ProgramDetail }) {
   const ko = locale === "ko";
   const n = `2.${Number(program.index)}`;
+  const figure = programFigure[program.slug];
   const hasPhotos = !!program.images?.length;
   const t = ko
     ? { overview: "프로그램 소개", details: "진행 방식", gallery: "현장 기록", back: "프로그램 전체" }
@@ -23,10 +26,11 @@ export function ProgramDetailPage({ locale, program }: { locale: Locale; program
     <main className="ds-page program-v3">
       <PageHead id="detail-title" label={<><Link className="ds-back" href={`/${locale}/programs`}>2 / PROGRAMS</Link> / {program.category.toUpperCase()} · {program.tag.toUpperCase()}</>} title={program.title} lead={program.summary} spec={spec} />
 
-      <section className="ds-section" aria-labelledby="program-overview-title"><div className="container">
+      <section className="ds-section" aria-labelledby="program-overview-title"><div className={`container${figure ? " ds-overview" : ""}`}><div>
         <p className="eyebrow">{n}.1 / OVERVIEW</p>
         <h2 id="program-overview-title" className="sr-only">{t.overview}</h2>
         <p className="ds-big">{program.overview}</p>
+        </div>{figure && <Draw><LineFigure name={figure} /></Draw>}
       </div></section>
 
       <section className="ds-section" aria-labelledby="program-details-title"><div className="container">

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { LineFigure, programFigure } from "@/components/line-figures";
 import { PageHead } from "@/components/page-head";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -95,11 +96,13 @@ export function ProgramsPage({ locale }: { locale: Locale }) {
               </ol>
               <figure className="prog-fig" aria-hidden="true">
                 {filteredPrograms.map((item, i) => (
-                  /* the program's own photo (program-data images[0]); until one exists, an empty plate */
+                  /* the program's own photo (program-data images[0]); until one exists, its line drawing */
                   <div key={item.slug} className={`prog-fig__panel${item.images?.[0] ? "" : " prog-fig__panel--empty"}${i === Math.min(active, filteredPrograms.length - 1) ? " is-active" : ""}`}>
                     {item.images?.[0]
                       ? <Image src={item.images[0].src} alt="" fill sizes="(max-width: 900px) 0px, 46vw" />
-                      : <span>{locale === "ko" ? "활동 사진 준비 중" : "Photo to come"}</span>}
+                      : programFigure[item.slug]
+                        ? <LineFigure name={programFigure[item.slug]} />
+                        : <span>{locale === "ko" ? "활동 사진 준비 중" : "Photo to come"}</span>}
                     <b>{item.index}</b>
                   </div>
                 ))}
