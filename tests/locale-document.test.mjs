@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { get } from "node:http";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:net";
 import test from "node:test";
@@ -169,7 +170,24 @@ function attributes(tag) {
   return Object.fromEntries([...tag.matchAll(/([\w:-]+)="([^"]*)"/g)].map(([, key, value]) => [key, value]));
 }
 
+// fetch cannot set Host, so ask with node:http
+async function requestAsHost(baseUrl, path, host) {
+  const request = get(new URL(path, baseUrl), { headers: { host } });
+  const [response] = await once(request, "response");
+  response.resume();
+  return { status: response.statusCode, location: response.headers.location };
+}
+
 async function verifySeo(baseUrl) {
+  for (const path of ["/", "/ko", "/en/gallery?from=old", "/sitemap.xml"]) {
+    const moved = await requestAsHost(baseUrl, path, "ssc-website-black.vercel.app");
+    assert.equal(moved.status, 308, path);
+    assert.equal(new URL(moved.location).href, `https://www.snussc.com${path}`);
+  }
+  for (const host of ["www.snussc.com", "ssc-website-git-branch-ssc.vercel.app"]) {
+    assert.equal((await requestAsHost(baseUrl, "/ko", host)).status, 200, `${host} is not redirected`);
+  }
+
   const production = "https://www.snussc.com";
   const sections = ["", "/about", "/programs", "/schedule", "/gallery", "/news", "/members", "/contact"];
   const programs = ["study", "chip-design", "chip-design/mychip-2026-fall", "process-device", "technical-workshop", "industry-visit"];
