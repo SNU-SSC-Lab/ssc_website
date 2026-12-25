@@ -4,7 +4,7 @@
 - 확정 (2026-11-24): Slack OIDC + `sscNN` 매핑 · CPU/RAM 자원 기반 동시 예약 · 예약 원본 PostgreSQL
 - 함께 보기: [홈페이지 조사](WEBSITE_ARCHITECTURE_AUDIT.md) · [갤러리](GALLERY_AUTOMATION_DESIGN.md) · [서버 예약](SERVER_RESERVATION_DESIGN.md) · [AX 연동](SSC_AX_INTEGRATION_PLAN.md) · [전체 그림](ARCHITECTURE_OVERVIEW.md)
 
-경로 표기: `web:` = `snu-ssc/ssc_website`, `ax:` = `SNU-SSC-Lab/ssc-ax`. 용어는 [전체 그림 §용어](ARCHITECTURE_OVERVIEW.md#용어-모든-문서-공통).
+경로 표기: `web:` = `SNU-SSC-Lab/ssc_website`, `ax:` = `SNU-SSC-Lab/ssc-ax`. 용어는 [전체 그림 §용어](ARCHITECTURE_OVERVIEW.md#용어-모든-문서-공통).
 
 공통 규칙: 홈페이지 PR은 사용자 확인 후 운영 계정이 **Create a merge commit**으로 머지(Hobby 배포 조건). AX 기능은 `#ax-poc`·AX POC 사본에서 먼저 시험한 뒤 켠다. 새 유료 서비스·새 서비스 가입은 비용 비교 후 승인. 서버 설정 변경은 서버 관리자만.
 

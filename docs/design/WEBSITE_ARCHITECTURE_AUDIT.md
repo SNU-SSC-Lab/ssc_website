@@ -1,7 +1,7 @@
 # 홈페이지 구조 조사 (Website Architecture Audit)
 
 - 상태: 조사 완료 · 2026-11-22 · **v2 2026-11-24**: §1–5의 조사 사실은 그대로, 새 인증·예약 엔진이 더하는 요구사항을 §6에 추가
-- 대상: `snu-ssc/ssc_website` `main` = `3181a8c` (PR #9 머지 직후). 갤러리 화면은 이후 PR #11(리뷰 대기)에 구현됨
+- 대상: `SNU-SSC-Lab/ssc_website` `main` = `3181a8c` (PR #9 머지 직후). 갤러리 화면은 이후 PR #11(리뷰 대기)에 구현됨
 - 함께 보기: [전체 아키텍처](ARCHITECTURE_OVERVIEW.md) · [갤러리 자동화](GALLERY_AUTOMATION_DESIGN.md) · [서버 예약](SERVER_RESERVATION_DESIGN.md) · [AX 연동](SSC_AX_INTEGRATION_PLAN.md) · [로드맵](IMPLEMENTATION_ROADMAP.md)
 
 > 이 문서의 모든 항목은 저장소 파일을 직접 읽고 확인했다. 확인하지 못한 것은 "미확인"으로 적었다.
@@ -74,7 +74,7 @@ app/
 | --- | --- | --- |
 | 배포 | Vercel이 `main` push마다 Production, 브랜치마다 Preview | deployments API: `Production – ssc-website`, `Preview – ssc-website` (`vercel[bot]`) |
 | 플랜 | **Hobby** | SPEC A13 "커밋 계정" 행 |
-| 비공개 저장소 제약 | Hobby + 비공개 저장소에서는 **Vercel 계정 주인(`snu-ssc`)이 작성한 커밋만** 배포된다 | SPEC A13 l.21 |
+| 커밋 작성자 제약 (해소) | Hobby + 비공개 저장소에서는 Vercel 계정 주인의 커밋만 배포됐다. **2026-12-22 공개 저장소로 바꾼 뒤** 다른 작성자의 PR도 미리보기가 생긴다(#39에서 확인) | SPEC A13 l.21 |
 | → 사람 PR | Preview가 생기지 않는 경우가 많다. 화면 확인은 로컬 빌드 | 같은 곳 |
 | → AX 커밋 | 운영 계정의 fine-grained 토큰 `SSC_WEBSITE_TOKEN`(이 저장소만, Contents R/W)으로 커밋 → 배포됨 | AX `consumers/ssc/config.toml` `[routers.a13_schedule_publish]` |
 | GitHub Actions | 없음 | |
@@ -88,7 +88,7 @@ app/
 | --- | --- | --- |
 | 이미지 최적화: 월 5,000 변환, 캐시 읽기 30만, 캐시 쓰기 10만 (2026-11 확인, [Vercel 문서](https://vercel.com/docs/image-optimization/limits-and-pricing)). 넘으면 30일 대기 또는 새 최적화가 402로 실패한다는 문서가 있음(문서 간 표현이 다름) | 갤러리 사진이 늘면 변환 수가 늘어난다 | AX가 **미리 크기를 줄인 WebP**를 커밋하고, 갤러리 이미지는 `unoptimized`로 그대로 보낸다 (`node_modules/next/dist/docs/01-app/03-api-reference/02-components/image.md` `unoptimized` 항목) |
 | Hobby는 **비상업·개인 용도** | 동아리 비영리 사이트라 지금과 같음 | 변화 없음 (판단은 운영진) |
-| 비공개 저장소 커밋 작성자 제한 | 갤러리 커밋도 운영 계정 토큰으로 해야 배포 | A13과 같은 `ssc-website` 연결 재사용 |
+| 커밋 작성자 제한 (해소, 2026-12-22) | 갤러리 커밋은 `SNU-SSC-Lab` 소유 토큰이면 된다 | A13과 같은 `ssc-website` 연결 재사용 |
 | 함수 실행 시간·횟수 한도 | 예약 API는 요청이 적어 문제 없을 것 | 구현 시 Vercel 한도 페이지 재확인 |
 
 ## 4. 디자인·다국어 유지 원칙 (두 기능 공통)
@@ -149,4 +149,4 @@ app/
 | 권한 | 다른 사람 예약·매핑 조회 차단, 운영진 API | Route Handler 호출 테스트 |
 | 보안 리뷰 | 인증·세션·DB 코드 전체 | PR마다 사람 리뷰 + `/security-review` |
 
-Hobby + 비공개 저장소에서 사람 PR은 Preview가 잘 안 생기므로(§3) 로컬 Postgres와 **Preview용 Slack 앱·DB**로 시험한다. GitHub Actions가 없으므로 DB 통합 테스트를 자동으로 돌리려면 Actions 추가(무료 한도 안)를 검토한다(결정 사항).
+Preview에는 DB 환경변수를 두지 않으므로 로컬 Postgres와 **Preview용 Slack 앱·DB**로 시험한다. GitHub Actions가 없으므로 DB 통합 테스트를 자동으로 돌리려면 Actions 추가(무료 한도 안)를 검토한다(결정 사항).

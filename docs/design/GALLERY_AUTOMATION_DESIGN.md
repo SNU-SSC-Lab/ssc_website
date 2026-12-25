@@ -1,7 +1,7 @@
 # 갤러리 자동화 설계 (Feature A · SSC-A17 제안)
 
 - 상태: 설계안 · 2026-11-22 · **v2 보완 2026-11-24**(공개 취소·완전 삭제·동의 기록·권한 확인, 구현과 용어 맞춤 — 방향은 그대로)
-- 구현: 홈페이지 `snu-ssc/ssc_website#11`, AX A17 `SNU-SSC-Lab/ssc-ax#47`(`enabled = false`) — 리뷰 대기, 머지 전. AX 쪽 결정 표는 AX `SPEC/ssc/A17-gallery.md`
+- 구현: 홈페이지 `SNU-SSC-Lab/ssc_website#11`, AX A17 `SNU-SSC-Lab/ssc-ax#47`(`enabled = false`) — 리뷰 대기, 머지 전. AX 쪽 결정 표는 AX `SPEC/ssc/A17-gallery.md`
 - 결정됨: 이미지 저장소 = **GitHub 저장소** (사용자, 2026-11-22)
 - 함께 보기: [홈페이지 조사](WEBSITE_ARCHITECTURE_AUDIT.md) · [AX 연동](SSC_AX_INTEGRATION_PLAN.md) · [로드맵 Phase 1](IMPLEMENTATION_ROADMAP.md#phase-1--gallery-automation) · [전체 그림](ARCHITECTURE_OVERVIEW.md)
 
@@ -171,17 +171,17 @@ sequenceDiagram
 
 | 위치 | 남는 이유 | 누가 볼 수 있나 |
 | --- | --- | --- |
-| Git 이력 (`snu-ssc/ssc_website`) | 삭제 커밋도 이전 커밋의 blob을 지우지 않음 | 저장소 협업자 (비공개 저장소) |
+| Git 이력 (`SNU-SSC-Lab/ssc_website`) | 삭제 커밋도 이전 커밋의 blob을 지우지 않음 | 누구나 (2026-12-22부터 공개 저장소) |
 | **이전 Vercel 배포** | Vercel은 배포마다 고유 주소(`…-<해시>.vercel.app`)를 남기고, 그 배포는 옛 `public/gallery/` 파일을 계속 제공 | 그 주소를 아는 사람 (Vercel 배포 보호 설정에 따라 다름 — 구현 때 확인) |
 | 브라우저·CDN 캐시 | 정적 파일 캐시 | 이미 본 사람 |
-| 사람의 로컬 클론 | `git pull`한 사람 | 협업자 |
+| 사람의 로컬 클론·fork | `git pull`하거나 fork한 사람 | 누구나 (회수할 수 없음) |
 
 **완전 삭제 요청 절차** (자동으로 하지 않는다, 운영진 결정 후 운영 계정이 수행)
 
 1. Notion에서 `Public` 끄기 또는 사진을 섹션 밖으로 → 30분 안에 현재 사이트에서 사라짐 (먼저 이것부터)
 2. 해당 사진이 들어간 **이전 Vercel 배포를 삭제**(Vercel 대시보드 → Deployments). 현재 Production은 건드리지 않음
 3. Git 이력 정리가 필요하면: 그 경로만 `git filter-repo --path public/gallery/<행사해시>/<사진>.webp --invert-paths`로 다시 쓰고 force push. **force push는 사람 커밋·열린 PR·A13/A17 상태에 영향**을 주므로 운영진 승인 + A13·A17을 잠시 끄고 진행, 끝나면 협업자에게 다시 클론하도록 안내
-4. GitHub에 남은 캐시된 뷰가 걱정되면 GitHub 지원에 캐시 삭제 요청(비공개 저장소라 보통 불필요)
+4. GitHub에 남은 캐시된 뷰가 걱정되면 GitHub 지원에 캐시 삭제 요청(공개 저장소라 SHA를 아는 사람은 지운 커밋도 볼 수 있으므로, 완전 삭제라면 요청한다)
 5. 요청·처리를 운영진 Notion 기록에 남김(§3.3)
 
 저장소는 GitHub로 확정이므로(§4) 완전 삭제는 늘 이 절차로 한다. 그래서 **공개 승인 전에 동의를 확인하는 것**(§3.3)이 가장 중요한 보호 장치다.
@@ -191,13 +191,13 @@ sequenceDiagram
 | 규칙 | 내용 |
 | --- | --- |
 | 무엇을 저장하나 | **운영진이 `Public`을 켠 행사**의 `## Photo Gallery` 아래 사진만. A17이 WebP(1600 px + 640 px 썸네일)로 바꾸고 EXIF·GPS·XMP를 지운 것만 커밋한다. 원본·비공개 사진은 저장소에 넣지 않는다(비공개 행은 AX 서버에도 내려받지 않음) |
-| 어디에 | `snu-ssc/ssc_website`의 `public/gallery/<행사해시>/<사진해시>.webp`, 목록은 `data/gallery.json`. 다른 경로·다른 스토리지 없음 |
+| 어디에 | `SNU-SSC-Lab/ssc_website`의 `public/gallery/<행사해시>/<사진해시>.webp`, 목록은 `data/gallery.json`. 다른 경로·다른 스토리지 없음 |
 | 공개 취소 | `Public` 끄기·사진을 섹션 밖으로·행 삭제 → 다음 회차(최대 30분)에 **파일 삭제 커밋**. 현재 사이트에서는 사라진다 |
-| **과거 이력** | **삭제 커밋 뒤에도 이미지는 Git 이력(이전 커밋)에 남는다.** 저장소 협업자는 이전 커밋에서 볼 수 있고, 이전 Vercel 배포 주소도 옛 파일을 계속 제공한다. 완전히 지우려면 §6.3의 완전 삭제 절차(이전 배포 삭제 → 이력 다시 쓰기 → 필요 시 GitHub 지원)를 따른다 |
+| **과거 이력** | **삭제 커밋 뒤에도 이미지는 Git 이력(이전 커밋)에 남는다.** 공개 저장소라 누구나 이전 커밋에서 볼 수 있고, 이전 Vercel 배포 주소도 옛 파일을 계속 제공한다. 완전히 지우려면 §6.3의 완전 삭제 절차(이전 배포 삭제 → 이력 다시 쓰기 → 필요 시 GitHub 지원)를 따른다 |
 | 시험(PoC) | 시험은 테스트 브랜치에서만 하고 끝나면 브랜치와 Vercel Preview 배포를 지운다. 브랜치를 지워도 커밋은 SHA로 한동안 남을 수 있다(아래 기록) |
 | 켜는 조건 | 서버 설정(`scope.toml`, `config.local.toml`, 토큰)과 Notion integration 읽기 권한이 확인되고 공개 동의가 확인되기 전까지 A17은 `enabled = false` |
 
-**2026-11-25 PoC 기록**: 실제 사진 25장으로 테스트 브랜치 `poc/a17-gallery`에 커밋(`49e9cf6`, `6fbc41b`)한 뒤 브랜치를 지웠다. 두 커밋은 비공개 저장소 안에서 SHA로 한동안 남을 수 있고(GitHub가 정리할 때까지, 완전 제거는 GitHub 지원 요청), Vercel Preview 배포 2개는 Vercel 대시보드에서 따로 지워야 한다. `main`에는 커밋하지 않았다.
+**2026-11-25 PoC 기록**: 실제 사진 25장으로 테스트 브랜치 `poc/a17-gallery`에 커밋(`49e9cf6`, `6fbc41b`)한 뒤 브랜치를 지웠다. 두 커밋은 SHA로 한동안 남을 수 있고(GitHub가 정리할 때까지, 완전 제거는 GitHub 지원 요청), Vercel Preview 배포 2개는 Vercel 대시보드에서 따로 지워야 한다. `main`에는 커밋하지 않았다. 2026-12-22 저장소를 공개로 바꾸며 확인: 두 커밋은 SHA로 아직 열리지만, 사진 25장은 모두 `main`에 공개된 파일과 같다.
 
 **Notion integration 권한 확인** (켜기 전, Phase 0·1)
 
