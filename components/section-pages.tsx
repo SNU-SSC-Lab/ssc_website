@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { PageHead } from "@/components/page-head";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { landing, type Locale } from "@/lib/landing-data";
@@ -13,6 +14,7 @@ import { resolveNotice } from "@/lib/notice-resolver.mjs";
 import { observeRevealNodes } from "@/lib/reveal-observer.mjs";
 import { getHomeUiCopy } from "@/lib/home-ui-copy.mjs";
 import { GalleryEventGrid } from "@/components/gallery-event-grid";
+import { eventDate } from "@/lib/gallery.mjs";
 import { galleryEvents } from "@/lib/gallery-data";
 import "./home-page.module.css";
 
@@ -60,11 +62,10 @@ export function ProgramsPage({ locale }: { locale: Locale }) {
   const [active, setActive] = useState(0);
   const programs = getPrograms(locale);
   const filteredPrograms = filterPrograms(programs, program) as typeof programs;
-  return <SectionPage locale={locale} path="/programs"><section id="programs" className="section-v2 programs-v2">
-          <div className="container section-intro" data-reveal>
-            <div><p className="kicker">2 / PROGRAMS</p><h1>{copy.programSection.title}</h1></div>
-            <p>{copy.programSection.description}</p>
-          </div>
+  return <SectionPage locale={locale} path="/programs">
+        <PageHead id="programs-title" label="2 / PROGRAMS" title={copy.programSection.title} lead={copy.programSection.description}
+          spec={[["PROGRAMS", String(programs.length).padStart(2, "0")], ["CATEGORIES", copy.categories.slice(1).join(" · ")]]} />
+        <section id="programs" className="section-v2 programs-v2">
           <div className="container">
             <div className="filter-row" aria-label={ui.programFilter}>
               {copy.categories.map((category) => (
@@ -127,11 +128,14 @@ export function GalleryPage({ locale }: { locale: Locale }) {
     const trigger = lastFocusedElement.current;
     if (trigger) requestAnimationFrame(() => trigger.focus());
   }, [galleryItem]);
-  return <SectionPage locale={locale} path="/gallery"><section id="gallery" className="section-v2 gallery-v2">
-          <div className="container gallery-heading" data-reveal>
-            <div><p className="kicker">4 / GALLERY</p><h1>{copy.gallerySection.title}</h1></div>
-            <p>{copy.gallerySection.description}</p>
-          </div>
+  return <SectionPage locale={locale} path="/gallery">
+        <PageHead id="gallery-title" label="4 / GALLERY" title={copy.gallerySection.title} lead={copy.gallerySection.description}
+          spec={galleryEvents.length > 0 ? [
+            ["ALBUMS", String(galleryEvents.length).padStart(2, "0")],
+            ["PHOTOS", String(galleryEvents.reduce((n, event) => n + event.photos.length, 0)).padStart(2, "0")],
+            ["LATEST", eventDate(galleryEvents[0])],
+          ] : undefined} />
+        <section id="gallery" className="section-v2 gallery-v2">
           {galleryEvents.length > 0 ? <GalleryEventGrid locale={locale} /> : <div className="container mosaic">
             {copy.gallery.map((item, index) => (
               <button
@@ -197,11 +201,12 @@ export function NewsPage({ locale }: { locale: Locale }) {
     [notices, noticeType, query],
   );
 
-  return <SectionPage locale={locale} path="/news"><section id="news" className="section-v2 news-v2">
-          <div className="container section-intro" data-reveal>
-            <div><p className="kicker">5 / NEWS</p><h1>{copy.newsSection.title}</h1></div>
-            <p>{copy.newsSection.description} <Link className="news-schedule-link" href={`/${locale}/schedule`}>{locale === "ko" ? "일정 보기 →" : "View schedule →"}</Link></p>
-          </div>
+  const latest = groupByMonth(notices)[0];
+  return <SectionPage locale={locale} path="/news">
+        <PageHead id="news-title" label="5 / NEWS" title={copy.newsSection.title}
+          lead={<>{copy.newsSection.description} <Link className="news-schedule-link" href={`/${locale}/schedule`}>{locale === "ko" ? "일정 보기 →" : "View schedule →"}</Link></>}
+          spec={[["UPDATES", String(notices.length).padStart(2, "0")], ...(latest ? [["LATEST", `2026.${latest.mm}.${latest.items[0].date}`]] : [])]} />
+        <section id="news" className="section-v2 news-v2">
           <div className="container news-controls">
             <label className="search-field">
               <span>⌕</span>
@@ -250,10 +255,7 @@ export function ContactPage({ locale }: { locale: Locale }) {
   };
   const newTab = ko ? " (새 탭에서 열림)" : " (opens in a new tab)";
   return <SectionPage locale={locale} path="/contact">
-    <section id="contact" className="ds-head contact-v3" aria-labelledby="contact-title"><div className="container">
-      <p className="eyebrow">6 / CONTACT</p>
-      <div className="ds-head__grid">
-        <div><h1 id="contact-title">{copy.contact.title}</h1><p className="ds-head__lead">{copy.contact.description}</p></div>
+    <PageHead id="contact-title" label="6 / CONTACT" title={copy.contact.title} lead={copy.contact.description}>
         <ul className="ds-pins" aria-label={ko ? "연락 방법" : "Ways to reach SSC"}>
           <li>
             <span className="ds-pins__name">EMAIL</span>
@@ -266,8 +268,7 @@ export function ContactPage({ locale }: { locale: Locale }) {
             <i aria-hidden="true">↗</i>
           </li>
         </ul>
-      </div>
-    </div></section>
+    </PageHead>
     <section id="faq" className="ds-section faq-v3" aria-labelledby="faq-title"><div className="container faq-v3__grid">
       <div className="faq-v3__head">
         <p className="eyebrow">6.1 / FAQ</p>

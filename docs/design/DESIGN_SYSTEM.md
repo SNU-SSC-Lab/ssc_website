@@ -91,7 +91,7 @@
 SiteHeader            메뉴
 └ ChipPageBar         이 페이지가 칩의 어디인지 (lib/chip/targets.mjs에 등록하면 자동)
 main
-├ .ds-head            번호 라벨 → h1 → 설명 | 오른쪽에 스펙 표(.ds-spec)
+├ PageHead (.ds-head) 번호 라벨 → h1 → 설명 | 오른쪽에 스펙 표(.ds-spec)
 ├ .ds-section         n.1 / 이름 → h2 → 내용
 ├ .ds-section         n.2 / ...
 └ RecruitmentCta      선택
@@ -99,14 +99,10 @@ SiteFooter
 ```
 
 ```tsx
-<section className="ds-head" aria-labelledby="page-title"><div className="container">
-  <p className="eyebrow">8 / PAGE NAME</p>
-  <div className="ds-head__grid">
-    <div><h1 id="page-title">제목</h1><p className="ds-head__lead">설명</p></div>
-    <dl className="ds-spec"><div><dt>KEY</dt><dd>값</dd></div></dl>
-  </div>
-</div></section>
+<PageHead id="page-title" label="8 / PAGE NAME" title={"제목\n둘째 줄"} lead="설명" spec={[["KEY", "값"]]} />
 ```
+
+제목 영역은 모든 페이지가 [`components/page-head.tsx`](../../components/page-head.tsx) 하나를 쓴다. 직접 `h1`을 만들지 않는다. 하위 페이지는 `label` 앞부분을 상위 페이지 링크(`.ds-back`)로 쓰고, 버튼이나 연락처는 `children`으로 오른쪽에 넣는다.
 
 실제 예: [`components/about-page.tsx`](../../components/about-page.tsx)
 
@@ -202,13 +198,11 @@ SiteFooter
 
 | 순서 | 할 일 | 지금 |
 | --- | --- | --- |
-| 1 | 페이지 머리를 공용 `PageHead`로 통일 | 프로그램·일정·소식은 `section-intro`, 갤러리는 `gallery-heading`, 포털은 자체 스타일 |
-| 2 | 제목을 `--fs-h1`으로 | `ds-head`는 최대 83px, `section-intro`는 67px, 멤버는 56px |
-| 3 | 갤러리 앨범을 새 틀로 | 옛 `detail-hero` 사용 |
-| 4 | 10px 이하 글자를 `--fs-micro` 이상으로 | 라벨 곳곳에 9~10px |
-| 5 | Sheet의 `--chip-signal`을 `--signal`로 | `pages.css` 4곳 |
-| 6 | 글자 크기·분기점을 페이지별로 토큰으로 | 대부분 직접 적은 값 |
-| 7 | `globals.css`의 옛 규칙 삭제, 폐기 예정 토큰 제거 | 뒤 파일들이 덮어쓰는 중 |
+| 1 | `globals.css`에 남은 옛 색·둥근 모서리·그림자 삭제 | 뒤 파일이 덮어써 화면에는 보이지 않는다 |
+| 2 | 폐기 예정 토큰(`--blue`, `--cyan`, `--nav`) 정의 삭제 | 쓰는 곳은 없앴다 |
+| 3 | 랜딩의 글자 크기를 정리 | Stage는 화면 높이에 맞춘 값을 직접 쓴다 |
+
+2026-12-25에 끝난 것: 제목 영역 통일(`PageHead`), 갤러리 앨범을 Sheet로 이동, 11px보다 작은 글자 제거, Sheet의 글자 크기와 분기점을 토큰으로, 쓰지 않는 CSS 삭제.
 
 ## 12. 검사와 변경 절차
 

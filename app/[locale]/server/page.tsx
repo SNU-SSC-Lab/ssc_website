@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GoogleMark } from "@/components/google-mark";
+import { PageHead } from "@/components/page-head";
 import { SectionPage } from "@/components/section-pages";
 import { memberStats, portalCopy } from "@/lib/portal-copy";
 import { listMembers } from "@/lib/server/db";
@@ -34,15 +35,8 @@ export default async function ServerPortal({ params, searchParams }: RouteProps)
   const stats = hash ? memberStats(await listMembers(hash)) : null;
 
   return <SectionPage locale={locale} path="/server">
+    <PageHead id="portal-title" label={copy.kicker} title={copy.title} lead={copy.lead} />
     <section className={`section-v2 ${styles.portal}`}>
-      <div className={`container ${styles.intro}`}>
-        <div>
-          <p className="kicker">{copy.kicker}</p>
-          <h1 className={styles.title}>{copy.title}</h1>
-        </div>
-        <p className={styles.lead}>{copy.lead}</p>
-      </div>
-
       <div className="container">
         {message && <p className={styles.alert} role="alert">{message}</p>}
 

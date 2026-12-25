@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { DetailPageHero } from "@/components/detail-page-hero";
+import { PageHead } from "@/components/page-head";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { categoryLabel, eventDate, generationLabel, localized } from "@/lib/gallery.mjs";
@@ -24,8 +24,9 @@ export function GalleryAlbumPage({ locale, event }: { locale: Locale; event: Gal
   const trigger = useRef<HTMLElement | null>(null);
   const count = event.photos.length;
   const title = localized(event.title, locale) as string;
-  const meta = [categoryLabel(event.category, locale), generationLabel(event.generation, locale), eventDate(event)]
-    .filter(Boolean).join(" / ");
+  const spec = [["DATE", eventDate(event)], ["CATEGORY", categoryLabel(event.category, locale)],
+    ["GENERATION", generationLabel(event.generation, locale)], ["PHOTOS", String(count).padStart(2, "0")]]
+    .filter((row): row is string[] => Boolean(row[1]));
 
   useEffect(() => {
     if (open === null) {
@@ -50,15 +51,11 @@ export function GalleryAlbumPage({ locale, event }: { locale: Locale; event: Gal
 
   return <>
     <SiteHeader locale={locale} path="/gallery" />
-    <main className="detail-page">
-      <DetailPageHero eyebrow={meta} index={String(count).padStart(2, "0")} title={title}
-        summary={(localized(event.description, locale) as string | null) ?? ""} />
-      <section className="detail-section detail-gallery" aria-label={`${title} · ${text.photos}`}>
+    <main className="ds-page">
+      <PageHead id="album-title" label={<><Link className="ds-back" href={`/${locale}/gallery`}>4 / GALLERY</Link> / ALBUM</>}
+        title={title} lead={localized(event.description, locale) as string | null} spec={spec} />
+      <section className="ds-section" aria-label={`${title} · ${text.photos}`}>
         <div className="container">
-          <header className="detail-section__header gallery-album__header">
-            <p className="eyebrow">{text.photos} / {count}</p>
-            <Link href={`/${locale}/gallery`}>{text.back}</Link>
-          </header>
           <div className="gallery-album__grid">
             {event.photos.map((item, index) => {
               const alt = localized(item.alt, locale) as string;
@@ -72,6 +69,7 @@ export function GalleryAlbumPage({ locale, event }: { locale: Locale; event: Gal
               </figure>;
             })}
           </div>
+          <p className="gallery-album__back"><Link className="ds-back" href={`/${locale}/gallery`}>{text.back}</Link></p>
           {event.credit && <p className="gallery-album__credit">{text.credit}: {event.credit}</p>}
         </div>
       </section>

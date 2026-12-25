@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { MemberAdmin } from "@/components/member-admin";
+import { PageHead } from "@/components/page-head";
 import { SectionPage } from "@/components/section-pages";
 import { memberStats, plainCopy, portalCopy } from "@/lib/portal-copy";
 import { listMembers } from "@/lib/server/db";
@@ -39,15 +40,9 @@ export default async function MembersAdmin({ params, searchParams }: RouteProps)
   const ok = result === "updated" || result === "unchanged";
 
   return <SectionPage locale={locale} path="/server/admin">
+    <PageHead id="admin-title" label={<><Link className="ds-back" href={`/${locale}/server`} aria-label={copy.back}>{copy.kicker}</Link> / MEMBERS</>}
+      title={copy.adminTitle} lead={copy.adminLead} />
     <section className={`section-v2 ${styles.portal}`}>
-      <div className={`container ${styles.intro}`}>
-        <div>
-          <Link className={styles.back} href={`/${locale}/server`}>← {copy.back}</Link>
-          <p className="kicker">{copy.kicker}</p>
-          <h1 className={styles.title}>{copy.adminTitle}</h1>
-        </div>
-        <p className={styles.lead}>{copy.adminLead}</p>
-      </div>
       <div className="container">
         <dl className={`${styles.stats} ${styles.statsWide}`}>
           {(["total", "active", "pending", "operators"] as const).map((key) =>

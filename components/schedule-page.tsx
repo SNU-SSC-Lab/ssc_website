@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { PageHead } from "@/components/page-head";
 import { SectionPage } from "@/components/section-pages";
 import type { Locale } from "@/lib/site-data";
 import scheduleData from "@/data/schedule.json";
@@ -156,18 +157,15 @@ export function SchedulePage({ locale }: { locale: Locale }) {
     }
   };
 
-  return <SectionPage locale={locale} path="/schedule"><section id="schedule" className="section-v2 schedule-v2">
-    <div className="container section-intro" data-reveal>
-      <div><p className="kicker">{text.kicker}</p><h1>{text.title}</h1></div>
-      <div className="schedule-intro">
-        <p>{text.lead}</p>
-        <div className="schedule-subscribe">
-          <button type="button" className="cta schedule-cta" onClick={subscribe}>{copied ? text.copied : text.subscribe} <span>↗</span></button>
-          <a href="/schedule.ics" className="schedule-subscribe__file">.ics</a>
-          <small>{text.subscribeHint}</small>
-        </div>
-      </div>
+  return <SectionPage locale={locale} path="/schedule">
+  <PageHead id="schedule-title" label={text.kicker} title={text.title} lead={text.lead}>
+    <div className="schedule-subscribe">
+      <button type="button" className="cta schedule-cta" onClick={subscribe}>{copied ? text.copied : text.subscribe} <span>↗</span></button>
+      <a href="/schedule.ics" className="schedule-subscribe__file">.ics</a>
+      <small>{text.subscribeHint}</small>
     </div>
+  </PageHead>
+  <section id="schedule" className="section-v2 schedule-v2">
     <div className="container">
       <NextUp today={today} locale={locale} />
       {schedule.sample && <p className="schedule-sample" role="note">{text.sample}</p>}

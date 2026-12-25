@@ -1,3 +1,4 @@
+import { PageHead } from "@/components/page-head";
 import { RecruitmentCta } from "@/components/recruitment-cta";
 import { ScrollWords } from "@/components/scroll-words";
 import { SiteFooter } from "@/components/site-footer";
@@ -27,13 +28,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
   return <>
     <SiteHeader locale={locale} path="/about" />
     <main className="ds-page about-v3">
-      <section className="ds-head" aria-labelledby="about-title"><div className="container">
-        <p className="eyebrow">1 / ABOUT SSC</p>
-        <div className="ds-head__grid">
-          <div><h1 id="about-title">{copy.title}</h1><p className="ds-head__lead">{copy.summary}</p></div>
-          <dl className="ds-spec">{copy.spec.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        </div>
-      </div></section>
+      <PageHead id="about-title" label="1 / ABOUT SSC" title={copy.title} lead={copy.summary} spec={copy.spec} />
 
       <section className="ds-section" aria-labelledby="about-manifesto"><div className="container">
         <p className="eyebrow" id="about-manifesto">1.1 / {copy.manifesto.toUpperCase()}</p>

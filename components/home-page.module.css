@@ -1,35 +1,4 @@
-:global(.hero-v2__otter) {
-  position: absolute;
-  z-index: 2;
-  right: clamp(-130px, -3vw, -30px);
-  bottom: -4px;
-  width: min(58vw, 890px);
-  height: min(58vw, 590px);
-  pointer-events: none;
-  filter: drop-shadow(0 26px 40px rgba(0, 0, 0, 0.28));
-  animation: none; /* the otter stays, but nothing floats (DESIGN_SYSTEM.md) */
-}
-
-:global(.hero-v2__otter img) {
-  object-fit: contain;
-  object-position: center;
-}
-
-:global(.hero-v2__content),
-:global(.hero-v2__circuit),
-:global(.scroll-cue) {
-  z-index: 3;
-}
-
-:global(.hero-v2__content) {
-  position: relative;
-}
-
-@keyframes otter-float {
-  50% { transform: translate3d(-12px, -14px, 0) rotate(-1deg); }
-}
-
-@media (max-width: 800px) {
+@media (max-width: 900px) {
   :global(body.mobile-menu-open) { overflow: hidden; }
 
   :global(.topbar__inner) {
@@ -58,38 +27,11 @@
     border: 1px solid var(--line);
     background: var(--surface);
   }
-
-  :global(.hero-v2) { min-height: 700px; }
-
-  :global(.hero-v2__content) {
-    padding-top: 82px;
-    padding-bottom: 292px;
-  }
-
-  :global(.hero-v2__otter) {
-    display: block;
-    right: -78px;
-    bottom: -30px;
-    width: min(92vw, 490px);
-    height: min(92vw, 490px);
-    opacity: .62;
-    filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .22));
-    animation: none;
-  }
-
-  :global(.hero-v2__circuit) {
-    right: -150px;
-    bottom: 122px;
-    opacity: .42;
-  }
-
-  :global(.hero-v2__metrics) { position: relative; z-index: 4; }
-  :global(.scroll-cue) { bottom: 17px; }
 }
 
 :global(.topbar a:focus-visible),
 :global(.topbar button:focus-visible) {
-  outline: 3px solid var(--cyan);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
 
@@ -102,30 +44,12 @@
 :global(.main-nav a[aria-current="page"]),
 :global(.main-nav a[aria-current="page"]:hover) {
   color: var(--paper);
-  background: var(--blue);
-  border-color: var(--blue);
+  background: var(--ink);
+  border-color: var(--ink);
   box-shadow: none;
 }
 
 :global(.section-page) {
-  min-height: calc(100svh - 78px);
-}
-
-:global(.section-intro h1),
-:global(.gallery-heading h1),
-:global(.contact-v2 h1) {
-  margin: 0;
-  white-space: pre-line;
-  font-size: clamp(2.55rem, 5vw, 4.9rem);
-  line-height: 1.04;
-  letter-spacing: -.065em;
-}
-
-:global(.contact-v2 h1) {
-  font-size: clamp(3rem, 6vw, 5.8rem);
-}
-
-:global(.home-only .hero-v2) {
   min-height: calc(100svh - 78px);
 }
 
@@ -158,14 +82,12 @@
   }
 }
 
-@media (max-width: 800px) {
-  :global(.home-only .hero-v2) { min-height: max(700px, calc(100svh - 70px)); }
+@media (max-width: 900px) {
   :global(.section-page) { min-height: calc(100svh - 70px); }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 560px) {
   :global(.topbar .locale-button) { display: grid; }
-  :global(.section-intro h1), :global(.gallery-heading h1) { font-size: 2.55rem; }
 }
 
 /* ---- grouped navigation: SSC · 활동 · 인프라 (site-header.tsx). Square, ruled, no shadow (DESIGN_SYSTEM.md) */
@@ -180,11 +102,11 @@
   border-radius: 0;
   background: transparent;
   color: var(--muted);
-  font-size: .88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   transition: color .15s, border-color .15s;
 }
-:global(.nav-group__toggle span) { font-size: .6rem; transition: transform .15s; }
+:global(.nav-group__toggle span) { font-size: var(--fs-micro); transition: transform .15s; }
 :global(.nav-group.is-current .nav-group__toggle) { color: var(--ink); }
 :global(.main-nav a[aria-current="page"]) { border-radius: 0; }
 
@@ -224,7 +146,7 @@
     margin: 0 0 8px;
     color: var(--muted);
     font-family: var(--font-label);
-    font-size: .72rem;
+    font-size: var(--fs-micro);
     letter-spacing: .14em;
     text-transform: uppercase;
   }
