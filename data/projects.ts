@@ -1,4 +1,4 @@
-// MyChip chip-design project (2026 fall), shown at /[locale]/programs/chip-design.
+// MyChip chip-design project (2026 fall), shown at /[locale]/programs/chip-design/mychip-2026-fall.
 //
 // Every number below comes from a team repository under the SNU-SSC-Lab organisation; `source` names the file
 // (repository@ref:path). Sources and members are kept for the officers and never rendered: the page is a server
@@ -379,6 +379,13 @@ export const overview = {
     en: "Like an integrated device manufacturer: the chip-design team designs, the process & device team builds",
   },
 };
+
+/** The chip-design program's projects, newest first: the list at /programs/chip-design. `number` is the project's place
+ *  in the numbering (2.2.1) and never changes, so a new project takes the next number and goes on top. */
+export type ProjectEntry = { slug: string; number: number; name: string; term: string; title: Text; summary: Text };
+export const projectList: ProjectEntry[] = [
+  { slug: "mychip-2026-fall", number: 1, name: "MyChip", term: "2026 FALL", title: overview.title, summary: overview.summary },
+];
 
 /** Dates in Korea time. The last entry has no date on purpose: chips come back sometime in the first half of 2027. */
 export const timeline: { when: Text; what: Text }[] = [

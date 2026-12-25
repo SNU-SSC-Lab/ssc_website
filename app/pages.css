@@ -252,7 +252,7 @@ html[lang="ko"] .sched-next small { font-family: var(--font-sans); font-weight: 
 /* Korean in label styles (mono-tracked): set close, like the other Korean labels */
 html[lang="ko"] :is(.rev-entry__action, .recruitment-cta .eyebrow, .prog-fig__panel--empty > span) { letter-spacing: .02em; font-family: var(--font-sans); }
 
-/* ── chip-design program (2.2): MyChip chip cards, timeline, figures ───────────────────────────────────────────── */
+/* ── MyChip project (2.2.1): MyChip chip cards, timeline, figures ───────────────────────────────────────────── */
 .pj-spec div { grid-template-columns: 112px 1fr; }
 .pj-spec dd { font-weight: 500; line-height: 1.5; }
 .pj-vision { color: var(--on-band); font-weight: 500; }

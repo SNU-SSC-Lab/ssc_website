@@ -76,7 +76,7 @@ const programs: Record<Locale, readonly ProgramDetail[]> = {
       title: "칩 설계 프로젝트",
       summary: "아이디어에서 RTL과 검증까지 직접 만드는 설계 프로젝트",
       overview: "관심 주제를 설계 과제로 구체화하고 구현과 검증을 반복해 결과물로 완성합니다.",
-      sections: [],   // its page is components/projects-page.tsx, from data/projects.ts
+      sections: [],   // its page lists projects instead: components/project-list-page.tsx, data/projects.ts
     },
     {
       slug: "process-device",
@@ -176,7 +176,7 @@ const programs: Record<Locale, readonly ProgramDetail[]> = {
       title: "Chip Design Project",
       summary: "Hands-on projects from initial ideas through RTL and verification.",
       overview: "Turn an area of interest into a concrete design challenge, then iterate through implementation and validation.",
-      sections: [],   // its page is components/projects-page.tsx, from data/projects.ts
+      sections: [],   // its page lists projects instead: components/project-list-page.tsx, data/projects.ts
     },
     {
       slug: "process-device",

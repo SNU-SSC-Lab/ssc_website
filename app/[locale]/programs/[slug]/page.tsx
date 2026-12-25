@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProgramDetailPage } from "@/components/program-detail-page";
-import { ProjectsPage } from "@/components/projects-page";
-import { overview } from "@/data/projects";
+import { ProjectListPage } from "@/components/project-list-page";
 import { getProgram, getPrograms, programSlugs, type ProgramSlug } from "@/lib/program-data";
 import { isLocale, locales } from "@/lib/site-data";
 
@@ -28,7 +27,7 @@ export async function generateMetadata({ params }: ProgramRouteProps): Promise<M
   const { locale, program } = await resolveProgram(params);
   return {
     title: program.title,
-    description: program.slug === "chip-design" ? overview.summary[locale] : program.summary,
+    description: program.summary,
     alternates: {
       canonical: `/${locale}/programs/${program.slug}`,
       languages: { ko: `/ko/programs/${program.slug}`, en: `/en/programs/${program.slug}` },
@@ -38,7 +37,7 @@ export async function generateMetadata({ params }: ProgramRouteProps): Promise<M
 
 export default async function ProgramRoute({ params }: ProgramRouteProps) {
   const { locale, program } = await resolveProgram(params);
-  // the chip-design program is the MyChip project page (it used to be /projects; next.config.ts redirects there)
-  if (program.slug === "chip-design") return <ProjectsPage locale={locale} program={program} />;
+  // chip design lists its projects; each has its own page under it ([project]/page.tsx)
+  if (program.slug === "chip-design") return <ProjectListPage locale={locale} program={program} />;
   return <ProgramDetailPage locale={locale} program={program} />;
 }
