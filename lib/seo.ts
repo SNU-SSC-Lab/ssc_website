@@ -123,8 +123,18 @@ export const languageGateMetadata: Metadata = {
   ...socialMetadata("ko", siteUrl, gateTitle, gateDescription),
 };
 
-export const organizationJsonLd = {
-  "@context": "https://schema.org",
+// Google takes the site name shown above a search result from this WebSite entry.
+// The domain comes last in alternateName as Google's suggested fallback.
+const websiteJsonLd = {
+  "@type": "WebSite",
+  "@id": `${siteUrl}/#website`,
+  name: siteName,
+  alternateName: ["SSC", "SNU SSC", "snussc.com"],
+  url: `${siteUrl}/`,
+  publisher: { "@id": `${siteUrl}/#organization` },
+};
+
+const organizationJsonLd = {
   "@type": "Organization",
   "@id": `${siteUrl}/#organization`,
   name: siteName,
@@ -134,3 +144,5 @@ export const organizationJsonLd = {
   // This account is linked in the existing site footer and contact page.
   sameAs: ["https://www.instagram.com/snu.ssc/"],
 };
+
+export const siteJsonLd = { "@context": "https://schema.org", "@graph": [websiteJsonLd, organizationJsonLd] };
